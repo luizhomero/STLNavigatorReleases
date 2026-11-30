@@ -1,0 +1,1648 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STL Navigator</title>
+<style>
+:root{
+  --bg:#f4f5f7;--panel:#fff;--ink:#16181d;--ink2:#5b6270;--ink3:#8b919c;--line:#e3e6eb;
+  --acc:#0e9f6e;--acc-ink:#fff;--acc-soft:#e3f6ee;--chip:#f0f2f5;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
+  --r:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1115;--panel:#181b21;--ink:#eceef2;--ink2:#a7adb8;--ink3:#737a86;--line:#272b33;
+  --acc:#2fc48d;--acc-ink:#06130d;--acc-soft:#173327;--chip:#22262e;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+
+/* topo */
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;padding:10px 20px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;white-space:nowrap}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:var(--acc-ink);font-style:normal;font-size:15px}
+.search{flex:1;max-width:720px;position:relative}
+.search input{width:100%;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 44px 0 40px;outline:none}
+.search input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.search svg{position:absolute;left:14px;top:12px;width:16px;height:16px;color:var(--ink3)}
+.search kbd{position:absolute;right:12px;top:10px;font-size:11px;color:var(--ink3);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.stats{color:var(--ink2);white-space:nowrap;font-size:13px}
+.menu-btn{display:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;height:36px;padding:0 12px;cursor:pointer}
+
+/* layout */
+.wrap{display:grid;grid-template-columns:clamp(260px,22vw,320px) 1fr;gap:0;min-height:calc(100vh - 61px)}
+aside{border-right:1px solid var(--line);background:var(--panel);padding:14px 10px 40px;position:sticky;top:61px;height:calc(100vh - 61px);overflow:auto}
+aside h4{margin:16px 10px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.cat{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.cat:hover{background:var(--chip)}
+.cat.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.cat .n{margin-left:auto;color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
+.cat .car{width:18px;height:18px;display:grid;place-items:center;color:var(--ink3);transition:transform .15s;flex:none;border-radius:5px;margin-left:-4px}
+.cat .car.tg{cursor:pointer}.cat .car.tg:hover{background:var(--line);color:var(--ink)}
+.cat.open .car{transform:rotate(90deg)}
+.cat .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subs{display:none;margin:2px 0 4px 14px;border-left:1px solid var(--line);padding-left:4px}
+.cat.grp{font-weight:600}
+.cats-h{display:flex;align-items:center}.cats-h h4{flex:1}
+.cats-h button{border:0;background:none;color:var(--ink3);font-size:11px;cursor:pointer;margin:16px 6px 6px;padding:2px 6px;border-radius:5px}.cats-h button:hover{background:var(--chip);color:var(--ink)}
+.subs.show{display:block}
+.subs .cat{font-size:13px;padding:5px 10px}
+.facet{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:12.5px}
+.pill.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+
+main{padding:18px 22px 60px;min-width:0}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{margin:0;font-size:20px}
+.crumbs{color:var(--ink3);font-size:13px}
+.bar .sp{flex:1}
+.bar select{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px}
+.active{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
+.active .pill::after{content:" ×";color:var(--ink3)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--panel);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s;border:0;padding:0;text-align:left}
+.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,24,40,.08),0 12px 28px rgba(16,24,40,.12)}
+.card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.thumb{aspect-ratio:1/1;background:var(--chip);position:relative;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .noimg{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink3);font-size:34px}
+.thumb .tags{position:absolute;left:8px;top:8px;display:flex;gap:4px}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.62);color:#fff}
+.tag.pend{background:#d97706}
+.body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.title{font-weight:600;font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.sub{color:var(--ink3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;gap:10px;color:var(--ink2);font-size:12px;margin-top:auto;padding-top:4px;font-variant-numeric:tabular-nums;flex-wrap:wrap;row-gap:2px}
+.meta>span{white-space:nowrap}
+.preco{display:flex;align-items:baseline;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.preco .pv{font-weight:700;color:var(--ink)}
+.preco .lucro{margin-left:auto;padding-left:6px;color:var(--acc);font-weight:600;font-size:12px}
+.preco .lucro.neg{color:#dc2626}
+.preco small{color:var(--ink3);font-size:11px}
+.empty{padding:80px 20px;text-align:center;color:var(--ink2)}
+.more[hidden]{display:none}
+.more{display:block;margin:24px auto 0;height:38px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+
+/* detalhe */
+dialog{border:0;padding:0;border-radius:16px;width:min(1080px,94vw);max-height:92vh;background:var(--panel);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,16,.55)}
+.dl{display:grid;grid-template-columns:1.15fr 1fr;max-height:92vh}
+.gal{background:#0b0c0f;display:flex;flex-direction:column;min-height:0}
+.gal .main{flex:1;display:grid;place-items:center;min-height:320px;max-height:68vh}
+.gal .main img{max-width:100%;max-height:68vh;object-fit:contain}
+.gal .strip{display:flex;gap:6px;padding:8px;overflow-x:auto}
+.gal .strip img{width:58px;height:58px;object-fit:cover;border-radius:6px;opacity:.55;cursor:pointer;flex:none;border:2px solid transparent}
+.gal .strip img.on{opacity:1;border-color:var(--acc)}
+.info{padding:22px 24px;overflow:auto}
+.info h3{margin:0 0 4px;font-size:19px;line-height:1.3}
+.info .x{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:var(--chip);cursor:pointer;font-size:18px}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.kv div{background:var(--chip);border-radius:9px;padding:8px 10px}
+.kv b{display:block;font-size:11px;color:var(--ink3);font-weight:500}
+.desc{color:var(--ink2);font-size:13px}
+.acts{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-weight:600;font-size:13px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.files{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.files a{display:flex;gap:10px;align-items:center;padding:8px 12px;text-decoration:none;border-top:1px solid var(--line);font-size:13px}
+.files a:first-child{border-top:0}
+.files a:hover{background:var(--chip)}
+.files .ext{font-size:10.5px;font-weight:700;min-width:38px;text-align:center;padding:2px 0;border-radius:5px;background:var(--chip);color:var(--ink2)}
+.files .ext.m{background:var(--acc-soft);color:var(--acc)}
+.files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .sz{color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
+.inz{font-size:12px;color:var(--ink2);margin-top:8px}
+.hint{font-size:12px;color:var(--ink3);margin-top:10px}
+
+/* classificação */
+.tag.hot{background:#dc2626}
+.score{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff}
+.score.s3{background:#0e9f6e}.score.s2{background:#2563eb}.score.s1{background:#6b7280}
+.mine{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.mine span{font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.92);color:#111}
+.meta .lucro{color:var(--acc);font-weight:600}
+.meta .lucro.neg{color:#dc2626}
+.meta .u1{font-size:10px;padding:0 4px;border-radius:4px;background:var(--acc);color:#fff;font-weight:700}
+#cfg select{width:100%;margin-top:4px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.box h5{margin:0 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.stars{display:flex;gap:2px;font-size:26px;line-height:1}
+.stars button{border:0;background:none;cursor:pointer;padding:0 2px;color:var(--line)}
+.stars button.on{color:#f59e0b}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row .pill.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.box input[type=text],.box textarea,.cfg input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:7px 9px;outline:none}
+.box textarea{min-height:56px;resize:vertical;margin-top:8px}
+.why{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink2);columns:2;column-gap:14px}
+.why li{break-inside:avoid}
+.why li.neg{color:#dc2626}
+.meter{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:4px 0 2px}
+.meter i{display:block;height:100%;background:var(--acc)}
+.cost{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.cost td{padding:3px 0}.cost td:last-child{text-align:right}.cost td:not(:first-child){white-space:nowrap;padding-left:12px;text-align:right}
+.cost td small{opacity:.65;font-weight:400}
+.cost tr.tot td{border-top:1px solid var(--line);font-weight:700;padding-top:6px}
+.side-acts{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px 0}
+.side-acts .btn{height:30px;padding:0 10px;font-size:12px}
+.small{font-size:11.5px;color:var(--ink3);padding:4px 10px 0}
+.cfg{width:min(460px,92vw);padding:20px 22px;max-height:90vh;overflow:auto}
+.cfg select{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:7px 9px}
+.cfg label{display:block;font-size:12px;color:var(--ink2);margin:10px 0 4px}
+.cfg h3{margin:0 0 4px}
+.icon-btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;height:36px;padding:0 12px;cursor:pointer;white-space:nowrap}
+
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  aside{position:fixed;left:0;top:61px;width:280px;z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow)}
+  aside.show{transform:none}
+  .menu-btn{display:block}
+  .stats,.brand,.search kbd{display:none}
+  header{padding:10px 12px;gap:10px}
+  .search{min-width:0}
+  main{padding:14px 12px 50px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+  .dl{grid-template-columns:1fr}
+  .gal .main{min-height:240px}
+}
+.gal .main{position:relative}
+.v3d{position:absolute;inset:0;background:#15171c}
+.v3d canvas{display:block;width:100%;height:100%;cursor:grab}
+.v3bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:#fff;font-size:12px;text-shadow:0 1px 2px #000;pointer-events:none}
+.v3bar>*{pointer-events:auto}
+.v3bar button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 8px;cursor:pointer}
+.v3msg{position:absolute;inset:0;display:grid;place-items:center;color:#ccc;font-size:14px;padding:20px;text-align:center}
+.v3b{margin-left:6px;border:1px solid var(--line);background:var(--panel);color:var(--acc);border-radius:6px;font-size:11px;padding:2px 6px;cursor:pointer;flex:none;font-weight:600}
+.pn{width:min(1100px,95vw);padding:18px 22px;max-height:92vh;overflow:auto}
+.pn h3{margin:0}
+.pn .tabs{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--ink2)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl th{font-size:11.5px;color:var(--ink2);font-weight:600}.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl input,.tbl select,.pn .frm input,.pn .frm select{border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit;padding:4px 6px;width:100%;min-width:50px;font:inherit}
+.pn .frm{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0 14px}.pn .frm label{font-size:11.5px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:6px 0 2px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.bars i{display:block;width:70%;max-width:46px;background:var(--acc);border-radius:4px 4px 0 0;min-height:1px}
+.bars i.neg{background:#dc2626}
+.bars div:hover i{filter:brightness(1.15)}
+.bars div:hover::after{content:attr(data-tip);position:absolute;bottom:100%;white-space:pre;background:var(--ink);color:var(--panel);font-size:11.5px;padding:5px 8px;border-radius:6px;z-index:2;pointer-events:none}
+.barsx{display:flex;gap:6px;font-size:10.5px;color:var(--ink3);margin-bottom:12px}.barsx span{flex:1;text-align:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--line);vertical-align:middle;margin-right:4px}
+.warn{color:#dc2626}
+.sync{font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.prob{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}.prob b{font-size:18px;min-width:70px;font-variant-numeric:tabular-nums}.prob div{flex:1;font-size:13px}.prob small{color:var(--ink2)}
+#vpBox input,#vpBox select{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit;min-width:0}
+.v3open{position:absolute;top:12px;left:12px;z-index:3;background:rgba(15,17,21,.78);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;backdrop-filter:blur(4px)}
+.v3open:hover{background:var(--acc);border-color:var(--acc)}
+.xb{border:0;background:none;color:var(--ink3);cursor:pointer;font-size:15px}
+.card.sel{outline:3px solid var(--acc);outline-offset:-3px}
+.card.sel::after{content:"✓";position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;z-index:3}
+.card{position:relative}
+.bulk{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:94vw;font-size:13px}
+.bulk input,.bulk select{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit}
+.bulk .sep{width:1px;align-self:stretch;background:var(--line)}
+.help-btn{border:1px solid var(--line);background:var(--panel);border-radius:50%;width:30px;height:30px;cursor:pointer;color:var(--ink2);flex:none;font-weight:700}
+.ajuda{width:min(620px,94vw);padding:18px 22px}.ajuda code{background:var(--chip);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.ajuda table{width:100%;border-collapse:collapse;font-size:13px}.ajuda td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.dtabs{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.dt{display:none}.dt.on{display:block}
+.topacts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.topacts .btn{padding:6px 10px;font-size:13px}
+.ext-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ext-links a{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none;color:inherit}
+.ext-links a:hover{border-color:var(--acc);color:var(--acc)}
+.ren{border:0;background:none;color:var(--ink3);cursor:pointer;font-size:14px;padding:0 4px;vertical-align:middle}
+.ren:hover{color:var(--acc)}
+#renIn{font:inherit;font-size:18px;font-weight:700;width:100%;border:1px solid var(--acc);border-radius:8px;background:var(--bg);color:inherit;padding:4px 8px}
+.navpos{float:right;color:var(--ink3);font-size:12px;margin-right:44px}
+.orb{margin-left:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:6px;font-size:11px;padding:2px 6px;cursor:pointer;flex:none}
+.orb:hover{color:var(--acc);border-color:var(--acc)}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
+</head>
+<body>
+<header>
+  <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
+  <div class="brand" title="STL Navigator v0.1.4"><i>▲</i>STL Navigator</div>
+  <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
+    <kbd>/</kbd>
+  </label>
+  <button class="help-btn" id="ajudaBtn" title="Como buscar (filtros avançados)">?</button>
+  <div class="stats" id="stats"></div>
+  <span class="sync" id="sync"></span>
+  <button class="icon-btn" id="pnBtn" title="Vendas, produção, filamentos e problemas">📊 Painel</button>
+  <button class="icon-btn" id="cfgBtn" title="Custos de impressão">⚙ Custos</button>
+</header>
+
+<div class="wrap">
+  <aside id="side">
+    <button class="cat" data-sec="" id="allBtn"><span class="car"></span>Todos os modelos<span class="n" id="nAll"></span></button>
+    <div class="cats-h"><h4>Categorias</h4><button id="catsFecha" title="Recolher todas as categorias">⊟ Recolher</button></div>
+    <div id="cats"></div>
+    <h4>Tipo de arquivo</h4>
+    <div class="facet" id="fType"></div>
+    <h4>Classificação</h4>
+    <div class="facet" id="fRank"></div>
+    <h4>Mostrar</h4>
+    <div class="facet" id="fShow"></div>
+    <h4>Minhas avaliações</h4>
+    <div class="facet" id="fMine"></div>
+    <div class="facet" id="fTags" style="margin-top:6px"></div>
+    <div class="side-acts">
+      <button class="btn" id="expBtn" title="Baixa avaliacoes.json — salve na pasta Kit STL">⬇ Salvar no kit</button>
+      <button class="btn" id="impBtn">⬆ Importar</button>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="small" id="avalInfo"></div>
+  </aside>
+
+  <main>
+    <div class="bar">
+      <div>
+        <div class="crumbs" id="crumbs"></div>
+        <h2 id="heading">Todos os modelos</h2>
+      </div>
+      <div class="sp"></div>
+      <button class="icon-btn" id="selBtn" title="Selecionar vários modelos para editar de uma vez">☑ Selecionar</button>
+      <select id="sort" aria-label="Ordenar">
+        <optgroup label="Geral">
+          <option value="rel">Mais relevantes</option>
+          <option value="rec">Adicionados recentemente</option>
+          <option value="az">Nome (A–Z)</option>
+          <option value="za">Nome (Z–A)</option>
+        </optgroup>
+        <optgroup label="Fatiados e precificados">
+          <option value="vender">💰 Prontos para vender (U1 + lucro/h)</option>
+          <option value="u1">⚙ Fatiados na U1 primeiro</option>
+          <option value="lucroh">Maior lucro por hora de impressora</option>
+          <option value="lucro">Maior lucro por peça</option>
+          <option value="preco">Maior preço de venda</option>
+          <option value="custo">Menor custo de produção</option>
+          <option value="custoD">Maior custo de produção</option>
+          <option value="vendas">💵 Mais vendidos (meus)</option>
+        </optgroup>
+        <optgroup label="Impressão">
+          <option value="fast">Menor tempo de impressão</option>
+          <option value="light">Menos filamento</option>
+          <option value="pq">Mais prontos para imprimir</option>
+          <option value="tri">Mais detalhados (triângulos)</option>
+        </optgroup>
+        <optgroup label="Arquivos e avaliação">
+          <option value="big">Maior tamanho</option>
+          <option value="small">Menor tamanho</option>
+          <option value="stars">Minhas estrelas</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="active" id="active"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>Nenhum modelo encontrado. Tente outro termo ou limpe os filtros.</div>
+    <button class="more" id="more" hidden>Mostrar mais</button>
+  </main>
+</div>
+
+<dialog id="dlg"></dialog>
+<dialog id="cfg" class="cfg"></dialog>
+<dialog id="pn" class="pn"></dialog>
+<dialog id="ajuda" class="ajuda"></dialog>
+<div class="bulk" id="bulk" hidden></div>
+
+<script src="data.js"></script>
+<script src="compactados.js" onerror="window.KIT_ARQ={}"></script>
+<script src="avaliacoes.js" onerror="window.KIT_AVAL={}"></script>
+<script>
+(async () => {
+const D = window.KIT, ITEMS = D.itens;
+// ---- onde ficam seus ajustes ----
+// Aberto por "Abrir Navegador.command" (http://127.0.0.1): tudo é gravado em Kit STL/_meus_dados/meus_dados.json
+// (com cópias em _meus_dados/backup e uma cópia diária no disco interno). Aberto direto do Finder (file://):
+// fica só neste navegador (localStorage) e o botão "Salvar no kit" exporta as avaliações.
+const SERVER = location.protocol.startsWith('http');
+let SRV = null;
+if (SERVER) { try { const r = await fetch('/api/dados', {cache:'no-store'}); if (r.ok) SRV = await r.json(); } catch {} }
+// dados trazidos do modo file:// (botão "Levar para a pasta"): chegam no #importar=...
+let IMPORT = null;
+if (SRV && location.hash.startsWith('#importar=')) {
+  try { IMPORT = JSON.parse(decodeURIComponent(location.hash.slice(10))); } catch {}
+  history.replaceState(null, '', location.pathname);
+}
+const LS = k => { try { return JSON.parse(localStorage.getItem('kitstl-' + k) || 'null'); } catch { return null; } };
+const salvarT = {};
+function syncMsg(t, erro){ const e = document.getElementById('sync'); if (e) { e.textContent = t; e.classList.toggle('warn', !!erro); } }
+function salvar(chave, valor){
+  try { localStorage.setItem('kitstl-' + chave, JSON.stringify(valor)); } catch {}
+  if (!SRV) return;
+  clearTimeout(salvarT[chave]);
+  syncMsg('Salvando…');
+  salvarT[chave] = setTimeout(() => fetch('/api/dados', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({chave, valor})})
+    .then(r => { if (!r.ok) throw 0; syncMsg('✓ Salvo na pasta ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})); })
+    .catch(() => syncMsg('⚠ Não salvou na pasta: o servidor foi fechado?', true)), 350);
+}
+// lista guardada: servidor > navegador; se o servidor ainda não tem e o navegador tem, migra
+function carregar(chave, padrao){
+  if (IMPORT?.[chave] != null && SRV?.[chave] == null) { salvar(chave, IMPORT[chave]); return IMPORT[chave]; }
+  const s = SRV?.[chave], l = LS(chave);
+  if (s != null) return s;
+  if (l != null && SRV) salvar(chave, l);
+  return l ?? padrao;
+}
+const $ = s => document.querySelector(s);
+const MODEL = ['.stl','.3mf','.obj','.step','.stp'], ARCH = ['.zip','.rar','.7z','.001'];
+const norm = s => (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const fmtB = b => b < 1048576 ? (b/1024).toFixed(0)+' KB' : b < 1073741824 ? (b/1048576).toFixed(1)+' MB' : (b/1073741824).toFixed(2)+' GB';
+const href = p => '../' + p.split('/').map(encodeURIComponent).join('/');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- minhas avaliações: localStorage + avaliacoes.json do kit (o mais recente vence) ----
+const AV = {...(window.KIT_AVAL || {})};
+{ let mudou = false;
+  for (const fonte of [LS('avaliacoes') || {}, SRV?.avaliacoes || {}, IMPORT?.avaliacoes || {}])
+    for (const [id, a] of Object.entries(fonte)) if (!AV[id] || (a.u || '') >= (AV[id].u || '')) AV[id] = a;
+  if (SRV) for (const [id, a] of Object.entries(AV)) if ((SRV.avaliacoes || {})[id]?.u !== a.u) mudou = true;
+  if (mudou) salvar('avaliacoes', AV); }
+const VENDAS = carregar('vendas', []), PROD = carregar('producao', []), FILS = carregar('filamentos', []);
+let PRECOS = carregar('precos', null);   // tabela de preços salva (Painel › Tarefas › Recalcular preços)
+const PREF = Object.assign({horasDia: 16}, carregar('prefs', {}));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const hoje = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const av = id => AV[id] || {};
+function setAv(id, patch){
+  const a = {...av(id), ...patch, u: new Date().toISOString()};
+  for (const k of Object.keys(a)) if (a[k] === '' || a[k] == null || a[k] === 0 || a[k] === false || (Array.isArray(a[k]) && !a[k].length)) delete a[k];
+  AV[id] = a;  // sem campos além de "u" = avaliação apagada (o servidor junta por data, então precisa do registro)
+  salvar('avaliacoes', AV);
+  avInfo();
+}
+const STATUS = [['quero','Quero imprimir'],['feito','Já imprimi'],['falhou','Falhou']];
+
+// ---- custos (editáveis em ⚙ Custos) ----
+// padrões: filamento PLA/PETG ~R$ 90/kg; energia ~R$ 1,00/kWh; impressora ~R$ 12.000, vida útil estimada 5.000 h (ajuste em ⚙ Custos)
+// (a Snapmaker não publica vida útil da U1: ajuste em ⚙ Custos); taxas de marketplace de 10/2026 (conferir na central do vendedor)
+const CF_PAD = {fil:90, kwh:1.00, w:150, maq:12000, vida:5000, hr:0, falha:5, canal:'direto',
+  ml:12, mlp:17, mlfixo:6.5, ali:8, margem:100};
+const CF = Object.assign({}, CF_PAD, carregar('custos', {}));
+const CANAIS = [
+  ['direto', 'Venda direta', p => 0, () => 'sem taxa'],
+  ['ml', 'Mercado Livre Clássico', p => p * CF.ml / 100 + (p < 79 ? CF.mlfixo : 0), () => `${CF.ml}%` + (CF.mlfixo ? ` + ${brl(CF.mlfixo)} abaixo de R$ 79` : '')],
+  ['mlp', 'Mercado Livre Premium', p => p * CF.mlp / 100 + (p < 79 ? CF.mlfixo : 0), () => `${CF.mlp}%` + (CF.mlfixo ? ` + ${brl(CF.mlfixo)} abaixo de R$ 79` : '')],
+  ['shopee', 'Shopee', p => p < 80 ? p * .20 + 4.5 : p < 100 ? p * .14 + 16 : p < 200 ? p * .14 + 20 : p * .14 + 26, () => '20% + R$ 4,50 até R$ 79,99 · 14% + R$ 16/20/26 acima'],
+  ['ali', 'AliExpress', p => p * CF.ali / 100, () => `${CF.ali}%`],
+];
+const canal = k => CANAIS.find(c => c[0] === k) || CANAIS[0];
+// preço de anúncio para receber o mesmo valor líquido "alvo" depois da taxa
+// preço "redondo" terminado em ,90 que deixa pelo menos "alvo" líquido depois da taxa
+function precoSug(alvo, fee){ for (let p = Math.max(0.9, Math.ceil(alvo) - 0.1); p < alvo * 4 + 60; p += 1) if (p - fee(p) >= alvo - 1e-9) return Math.round(p * 100) / 100; return null; }
+function precoPara(alvo, fee){ for (let p = alvo; p < alvo * 4 + 50; p += 0.05) if (p - fee(p) >= alvo - 1e-9) return Math.ceil(p * 100) / 100; return null; }  // varredura: as faixas de taxa têm degraus
+const brl = v => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(v).toFixed(2).replace('.', ',');
+function custo(it){
+  if (!it.g && !it.h) return null;
+  const h = it.h || 0, maqH = CF.vida ? CF.maq / CF.vida : 0;
+  const fil = (it.g || 0) / 1000 * CF.fil, ene = h * CF.w / 1000 * CF.kwh, dep = h * maqH, hr = h * CF.hr;
+  const tot = (fil + ene + dep + hr) * (1 + CF.falha / 100);
+  // preço de venda: o do kit; sem ele (ex.: Pessoais), o sugerido pela margem em ⚙ Custos para o canal principal
+  const ps = precoSug(tot * (1 + CF.margem / 100), canal(CF.canal)[2]);
+  const preco = it.pr || ps, fonte = it.pr ? 'kit' : 'sugerido';
+  const taxa = preco ? canal(CF.canal)[2](preco) : 0;
+  const lucro = preco ? preco - taxa - tot : null;
+  return {fil, ene, dep, maqH, hr, tot, taxa, lucro, lh: lucro != null && h ? lucro / h : null, preco, ps, fonte, real: !!it.u1};
+}
+const nivel = pq => pq >= 80 ? [3,'Pronto'] : pq >= 60 ? [2,'Bom'] : [1,'Trabalhoso'];
+
+// pré-cálculo
+const ARQ = window.KIT_ARQ || {};
+for (const it of ITEMS) {
+  // conteúdo dos RAR/ZIP/7Z (gerado por listar_compactados.py): [nome, bytes, arquivo compactado]
+  it.arq = ARQ[it.dir] || [];
+  it.z = [...new Set([...(it.z || []), ...it.arq.map(a => a[0].split('/').pop()).filter(n => MODEL.includes(n.slice(n.lastIndexOf('.')).toLowerCase()))])];
+  it.size = it.f.reduce((a,f) => a + f.s, 0);
+  // tipos: arquivos soltos + o que há dentro dos ZIPs (ex.: STL dentro de um .zip conta como STL)
+  it.types = [...new Set([...it.f.map(f => f.e), ...(it.z||[]).map(n => n.slice(n.lastIndexOf('.')).toLowerCase())]
+    .filter(e => MODEL.includes(e) || ARCH.includes(e)))];
+  it.hay = norm([it.t, it.id, it.sec, it.sub, it.b, it.ct, it.sc, ...it.f.map(f => f.p.split('/').pop()), ...(it.z||[]), ...it.arq.map(a => a[0])].join(' '));
+  it.ht = norm(it.t);
+  it.hk = it.h; it.gk = it.g;           // valores informados pelo kit
+  if (it.u1 && it.u1.parcial) { it.u1p = it.u1; it.u1 = null; }  // fatiamento ainda incompleto: mantém o kit
+  if (it.u1) { it.h = it.u1.h; it.g = it.u1.g; }  // fatiado na Snapmaker U1 (fatiar_u1.py)
+  it.c = custo(it);
+}
+const hayMine = it => { const a = av(it.id); return a.n || a.t || a.nm ? norm((a.t || []).join(' ') + ' ' + (a.n || '') + ' ' + (a.nm || '')) : ''; };
+const T = it => av(it.id).nm || it.t;
+// fatiador escolhido em Painel › Tarefas › Sistema (servidor): nome completo e curto para os botões
+// ferramentas na web que recebem o arquivo arrastado (o site não aceita arquivo local por link)
+const WEB = [['Split3MF', 'https://split3mf.com/pt', '✂', 'dividir por cor, em peças, conectores, ajustar à impressora', 10]];
+const FAT = SRV?._fatiador?.nome || 'Snapmaker Orca', FATC = FAT.replace(/^Snapmaker\s+/, '').split(/\s+/)[0];   // nome de exibição (renomeado no navegador) ou o original
+// capas geradas no visualizador 3D (servidor: _meus_dados/capas)
+const seguroId = i => i.replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 120);
+if (SRV?._capas) for (const it of ITEMS) { const v = SRV._capas[seguroId(it.id)]; if (v) { it.thOrig = it.th; it.th = `/api/capa?id=${encodeURIComponent(it.id)}&v=${v}`; } }
+const totalSize = ITEMS.reduce((a,i) => a + i.size, 0);
+$('#stats').textContent = `${ITEMS.length.toLocaleString('pt-BR')} modelos · ${fmtB(totalSize)} · atualizado ${D.gerado}`;
+$('#nAll').textContent = ITEMS.length;
+
+// árvore de categorias
+// nó = {n: modelos (com os de dentro), k: {nome: nó}}; "Downloads / Clicker v2" vira Downloads › Clicker v2
+const tree = {};
+for (const it of ITEMS) {
+  let no = (tree[it.sec] ??= {n: 0, k: {}}); no.n++;
+  const partes = it.sub && !(it.sub === it.sec) ? it.sub.split(' / ') : [];
+  for (const p of partes) { no = (no.k[p] ??= {n: 0, k: {}}); no.n++; }
+}
+const nomeBonito = t => t.replace(/[_+]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+const abertos = new Set(); let ultimaSel = '';  // "sec|caminho" dos nós expandidos
+const chave = (sec, sub) => sec + '|' + sub;
+function noHTML(sec, caminho, nome, no, nivel){
+  const kids = Object.keys(no.k).sort((a,b) => a.localeCompare(b,'pt-BR'));
+  // seção com uma só subcategoria igual a ela mesma não precisa expandir
+  const temKids = kids.length > 1 || (kids.length === 1 && (nivel > 0 || Object.keys(no.k[kids[0]].k).length));
+  const bt = `<button class="cat${abertos.has(chave(sec, caminho)) ? ' open' : ''}" data-sec="${esc(sec)}" data-sub="${esc(caminho)}">`
+    + `<span class="car${temKids ? ' tg' : ''}" ${temKids ? `data-tg title="Expandir/recolher"` : ''}>${temKids ? '›' : ''}</span>`
+    + `<span class="lb" title="${esc(caminho || sec)}">${esc(nivel ? nomeBonito(nome) : nome)}</span><span class="n">${no.n}</span></button>`;
+  const sub = temKids ? `<div class="subs${abertos.has(chave(sec, caminho)) ? ' show' : ''}">${kids.map(k => noHTML(sec, caminho ? caminho + ' / ' + k : k, k, no.k[k], nivel + 1)).join('')}</div>` : '';
+  return `<div>${bt}${sub}</div>`;
+}
+// áreas: juntam as 31 categorias do kit em poucos grupos (seção nova do kit cai em "Outros")
+const GRUPOS_PAD = [
+  ['📁', 'Pessoais', ['Pessoais']],
+  ['🦸', 'Heróis, Animes & Filmes', ['Animes & Heróis', 'Séries & Cinema', 'Bustos HQ', 'Action Figures & Destaques', 'Dragon Ball', 'Bob Esponja']],
+  ['🎮', 'Games', ['GTA 6', 'Pokémon', 'Minecraft', 'Fallout', 'Canecas Gamer']],
+  ['🧸', 'Colecionáveis & Articulados', ['Funkos', 'Minifiguras Lego 500%', 'Lego 500% & DC', 'Articulados', 'Animais Articulados', 'Pocket Pals']],
+  ['⚽', 'Futebol', ['Canecas de Time', 'Mascotes & Clubes', 'Estádios de Futebol']],
+  ['🚗', 'Veículos', ['Carros & Veículos', 'Aeromodelos & RC']],
+  ['🏠', 'Casa, Presentes & Utilidades', ['Porta Copos & Latas', 'Monster', 'Chaveiros', 'Brinquedos & Jogos', 'Arte Sacra', 'Natal']],
+  ['🔥', 'Virais & Coleções', ['Modelos Virais', 'Coleções Mistas']],
+];
+// ---- organizador automático: palavras-chave no nome da categoria, subcategorias e títulos dos modelos ----
+const REGRAS = [   // [emoji, área, regex] — a primeira que pontuar mais vence
+  ['📁', 'Pessoais', /^pessoais$/],
+  ['⚽', 'Futebol', /futebol|\btime\b|clube|estadio|mascote|flamengo|corinthians|palmeiras|sao paulo|santos|gremio|vasco|cruzeiro|atletico/],
+  ['🚗', 'Veículos', /carro|veicul|\bmoto|caminh|aeromodel|aviao|aviac|\brc\b|tanque|blindad|onibus|trator|f1|formula/],
+  ['🎮', 'Games', /\bgta\b|pokemon|minecraft|fallout|gamer|\bgame|mario|zelda|sonic|playstation|xbox|nintendo|street fighter|halo|gears/],
+  ['🧸', 'Colecionáveis & Articulados', /funko|lego|articulad|pocket|minifig|chibi|\bpip\b|flexi/],
+  ['🦸', 'Heróis, Animes & Filmes', /anime|heroi|\bhq\b|busto|serie|cinema|filme|dragon ball|bob esponja|marvel|\bdc\b|action figure|naruto|one piece|star wars|disney/],
+  ['🎄', 'Datas & Festas', /natal|pascoa|halloween|dia das maes|dia dos pais|namorados|aniversario|festa/],
+  ['🏠', 'Casa, Presentes & Utilidades', /porta|copo|lata|caneca|chaveiro|vaso|organiz|suporte|utilit|monster|brinquedo|jogo|sacra|relig|decora|luminaria/],
+  ['🔥', 'Virais & Coleções', /viral|colec|mista|especial|tendencia/],
+];
+function classificar(sec, areasExistentes){
+  const nomes = new Set(areasExistentes);
+  const pont = {};
+  const texto = norm(sec);
+  // 1º: o nome da categoria — vence a primeira regra da lista (as mais específicas vêm antes: Futebol antes de Casa)
+  const porNome = REGRAS.find(([, area, re]) => (!areasExistentes || nomes.has(area)) && re.test(texto));
+  if (porNome) return porNome[1];
+  // 2º: votos das subcategorias e dos títulos dos modelos
+  const itens = ITEMS.filter(it => it.sec === sec);
+  for (const [, area, re] of REGRAS) {
+    if (areasExistentes && !nomes.has(area)) continue;
+    let p = re.test(texto) ? 100 : 0;                                    // nome da categoria vale muito
+    for (const sb of new Set(itens.map(it => norm(it.sub)))) if (re.test(sb)) p += 20;
+    for (const it of itens.slice(0, 200)) if (re.test(it.ht)) p += 1;    // títulos: voto de cada modelo
+    if (p) pont[area] = p;
+  }
+  const melhor = Object.entries(pont).sort((a, b) => b[1] - a[1])[0];
+  return melhor && melhor[1] >= 3 ? melhor[0] : null;
+}
+function organizarAuto(){
+  const areas = REGRAS.map(([ic, n]) => [ic, n, []]);
+  for (const sec of Object.keys(tree)) { const a = classificar(sec); if (a) areas.find(x => x[1] === a)[2].push(sec); }
+  return areas.filter(a => a[2].length);
+}
+
+// menu personalizado (Painel › Tarefas › Menu) salvo em _meus_dados (chave "menu"); senão o padrão acima
+let GRUPOS = JSON.parse(JSON.stringify(carregar('menu', null)?.areas || GRUPOS_PAD));
+const GRP_DE = {};
+function montaGrupos(){
+  for (const k in GRP_DE) delete GRP_DE[k];
+  GRUPOS = GRUPOS.filter(g => !g[3]);   // tira o "Outros" automático
+  for (const [, g, secs] of GRUPOS) for (const x of secs) GRP_DE[x] = g;
+  let resto = Object.keys(tree).filter(x => !GRP_DE[x]);
+  // categoria nova (ex.: kit atualizado): o organizador automático põe na área certa, se houver uma que combine
+  for (const x of resto) { const a = classificar(x, GRUPOS.map(g => g[1])); if (a) { GRUPOS.find(g => g[1] === a)[2].push(x); GRP_DE[x] = a; } }
+  resto = resto.filter(x => !GRP_DE[x]);
+  if (resto.length) { GRUPOS.push(['📦', 'Outros', resto, true]); for (const x of resto) GRP_DE[x] = 'Outros'; }
+}
+montaGrupos();
+const GRP = sec => GRP_DE[sec] || 'Outros';
+const chaveG = g => 'G|' + g;
+function renderCats(){
+  $('#cats').innerHTML = GRUPOS.map(([ic, g, secs]) => {
+    const ss = secs.filter(x => tree[x]).sort((a,b) => tree[b].n - tree[a].n);
+    if (!ss.length) return '';
+    if (ss.length === 1 && ss[0] === g) return noHTML(ss[0], '', `${ic} ${g}`, tree[ss[0]], 0);  // área de uma seção só (Pessoais)
+    const n = ss.reduce((a, x) => a + tree[x].n, 0), ab = abertos.has(chaveG(g));
+    return `<div><button class="cat grp${ab ? ' open' : ''}" data-grp="${esc(g)}"><span class="car tg" data-tg title="Expandir/recolher">›</span>`
+      + `<span class="lb" title="${esc(g)}">${ic} ${esc(g)}</span><span class="n">${n}</span></button>`
+      + `<div class="subs${ab ? ' show' : ''}">${ss.map(x => noHTML(x, '', x, tree[x], 0)).join('')}</div></div>`;
+  }).join('');
+}
+function marcaCats(){
+  document.querySelectorAll('.cat').forEach(b => b.classList.toggle('on', b.dataset.grp ? (st.grp === b.dataset.grp && !st.sec)
+    : ((b.dataset.sec || '') === st.sec && (b.dataset.sub || '') === st.sub && (!!b.dataset.sec || !st.grp))));
+}
+renderCats();
+
+const TYPES = [['.stl','STL'],['.3mf','3MF'],['.zip','ZIP'],['.rar','RAR'],['.7z','7Z']];
+$('#fType').innerHTML = TYPES.map(([e,l]) => `<button class="pill" data-type="${e}">${l}</button>`).join('');
+const SHOWS = [['img','Com foto'],['pend','Pendentes'],['big','> 100 MB'],
+  ['pronto','✓ Pronto p/ imprimir'],['hot','🔥 Em alta'],['furo','Malha com furos'],['u1','⚙ Fatiado na U1'],['lucro','💰 Dá lucro'],
+  ['dup','♊ Duplicado em outro modelo'],['u1x','⚠ Fatiamento suspeito (escala)'],['asc','STL em texto (ASCII)'],['semimg','Sem miniatura'],['vendido','💵 Já vendi'],['prod','🖨 Na produção'],
+  ['fav','❤ Favoritos'],['rated','★ Avaliados'],['quero','Quero imprimir'],['feito','Já imprimi'],['falhou','Falhou'],['nota','Com anotação']];
+const SHOW_FN = {
+  img: it => it.th, semimg: it => !it.th, u1x: it => !!it.u1x, dup: it => it.dup, asc: it => it.asc,
+  vendido: it => VENDAS.some(v => v.id === it.id), prod: it => PROD.some(p => p.id === it.id), pend: it => !it.ok, big: it => it.size > 104857600,
+  pronto: it => it.pq >= 80, hot: it => it.hot, furo: it => it.m && it.m[2] > 0, u1: it => !!it.u1, lucro: it => it.c && it.c.lucro > 0,
+  fav: it => av(it.id).f, rated: it => av(it.id).e, quero: it => av(it.id).s === 'quero', feito: it => av(it.id).s === 'feito',
+  falhou: it => av(it.id).s === 'falhou', nota: it => av(it.id).n,
+};
+const pills = ks => ks.map(k => `<button class="pill" data-show="${k}">${SHOWS.find(x => x[0] === k)[1]}</button>`).join('');
+$('#fRank').innerHTML = pills(['pronto','hot','lucro','u1','furo']);
+$('#fShow').innerHTML = pills(['img','pend','big']);
+$('#fMine').innerHTML = pills(['fav','rated','quero','feito','falhou','nota','vendido','prod']);
+function avInfo(){
+  const n = Object.values(AV).filter(a => Object.keys(a).length > 1).length;
+  $('#avalInfo').textContent = (n ? `${n} modelo${n > 1 ? 's' : ''} com avaliação. ` : 'Abra um modelo para dar estrelas, favoritar e anotar. ')
+    + (SRV ? 'Tudo é salvo automaticamente na pasta Kit STL/_meus_dados.' : 'Salvas só neste navegador: abra pelo “Abrir Navegador.command” (pasta Kit STL) para salvar na pasta automaticamente.');
+  const tags = {}; for (const a of Object.values(AV)) for (const t of a.t || []) tags[t] = (tags[t] || 0) + 1;
+  $('#fTags').innerHTML = Object.entries(tags).sort((a,b) => b[1] - a[1]).map(([t,n]) => `<button class="pill ${st.tags?.has(t) ? 'on' : ''}" data-tag="${esc(t)}"># ${esc(t)} <span style="opacity:.6">${n}</span></button>`).join('');
+}
+
+// estado (salvo na URL para poder voltar/compartilhar o link local)
+const st = {q:'', grp:'', sec:'', sub:'', types:new Set(), show:new Set(), tags:new Set(), sort:'rel'};
+function readHash(){
+  const p = new URLSearchParams(location.hash.slice(1));
+  st.q = p.get('q')||''; st.grp = p.get('grp')||''; st.sec = p.get('sec')||''; st.sub = p.get('sub')||'';
+  st.types = new Set((p.get('tipo')||'').split(',').filter(Boolean));
+  st.show = new Set((p.get('ver')||'').split(',').filter(Boolean));
+  st.tags = new Set((p.get('tag')||'').split(',').filter(Boolean));
+  st.sort = p.get('ord')||'rel';
+}
+function writeHash(){
+  const p = new URLSearchParams();
+  if (st.q) p.set('q', st.q); if (st.grp) p.set('grp', st.grp); if (st.sec) p.set('sec', st.sec); if (st.sub) p.set('sub', st.sub);
+  if (st.types.size) p.set('tipo', [...st.types].join(',')); if (st.show.size) p.set('ver', [...st.show].join(','));
+  if (st.tags.size) p.set('tag', [...st.tags].join(','));
+  if (st.sort !== 'rel') p.set('ord', st.sort);
+  history.replaceState(null, '', '#' + p.toString());
+}
+
+let list = [], shown = 0;
+const SEL = new Set(); let selModo = false;
+const PAGE = 60;
+
+// ---- busca avançada (ideia do Manyfold: SearchHelp) ----
+const CAMPOS = {h: it => it.h, g: it => it.g, lucro: it => it.c?.lucro, custo: it => it.c?.tot, pq: it => it.pq,
+  mb: it => it.size / 1048576, tri: it => it.m?.[3], estrelas: it => av(it.id).e || 0, preco: it => it.pr};
+const textoTem = (it, t) => it.hay.includes(t) || hayMine(it).includes(t);
+function parseBusca(q){
+  q = q.replace(/\b(tag|etiqueta)\s*[:=]\s*/gi, 'tag=').replace(/\b(h|g|lucro|custo|pq|mb|tri|estrelas|preco)\s*(<=|>=|<|>|=)\s*/gi, (m, a, b) => a.toLowerCase() + b);
+  const pos = [];
+  const alts = q.split(/\s+(?:ou|or)\s+/i).map(alt => {
+    const toks = alt.match(/-?tag="[^"]*"|-?"[^"]*"|\S+/g) || [];
+    const preds = []; let negNext = false;
+    for (let tk of toks) {
+      if (/^(não|nao|not)$/i.test(tk)) { negNext = true; continue; }
+      let neg = negNext; negNext = false;
+      if (tk.length > 1 && tk[0] === '-') { neg = true; tk = tk.slice(1); }
+      let m;
+      if ((m = tk.match(/^tag=(.+)$/))) { const v = norm(m[1].replace(/^"|"$/g, '')); preds.push({neg, f: it => (av(it.id).t || []).some(t => norm(t) === v)}); continue; }
+      if ((m = tk.match(/^(h|g|lucro|custo|pq|mb|tri|estrelas|preco)(<=|>=|<|>|=)(-?[\d.,]+)$/))) {
+        const [, c, op, n] = m, v = parseFloat(n.replace(',', '.'));
+        preds.push({neg, f: it => { const x = CAMPOS[c](it); if (x == null || isNaN(x)) return false;
+          return op === '<' ? x < v : op === '>' ? x > v : op === '<=' ? x <= v : op === '>=' ? x >= v : Math.abs(x - v) < 1e-9; }}); continue; }
+      const t = norm(tk.replace(/^"|"$/g, '')); if (!t) continue;
+      if (!neg) pos.push(...t.split(/\s+/));
+      preds.push({neg, f: it => textoTem(it, t)});
+    }
+    return preds;
+  });
+  return {alts, pos};
+}
+const casa = (B, it) => !B.alts.length || B.alts.some(ps => ps.every(p => p.neg ? !p.f(it) : p.f(it)));
+
+function apply(){
+  const B = parseBusca(st.q), terms = B.pos;
+  list = ITEMS.filter(it =>
+    (!st.grp || GRP(it.sec) === st.grp) && (!st.sec || it.sec === st.sec) && (!st.sub || it.sub === st.sub || it.sub.startsWith(st.sub + ' / ')) &&
+    (!st.types.size || it.types.some(t => st.types.has(t))) &&
+    [...st.show].every(k => SHOW_FN[k]?.(it)) &&
+    (!st.tags.size || (av(it.id).t || []).some(t => st.tags.has(t))) &&
+    casa(B, it));
+  const N = v => v ?? -1e9;
+  const score = it => { const ht = av(it.id).nm ? norm(T(it)) : it.ht; return terms.reduce((a,t) => a + (ht.startsWith(t) ? 3 : ht.includes(t) ? 2 : 0), 0); };
+  const cmp = {
+    rel: (a,b) => (score(b) - score(a)) || (!!b.th - !!a.th) || T(a).localeCompare(T(b),'pt-BR'),
+    rec: (a,b) => (b.ad || 0) - (a.ad || 0) || T(a).localeCompare(T(b),'pt-BR'),
+    az: (a,b) => T(a).localeCompare(T(b),'pt-BR'), za: (a,b) => T(b).localeCompare(T(a),'pt-BR'),
+    big: (a,b) => b.size - a.size, small: (a,b) => a.size - b.size,
+    fast: (a,b) => (a.h ?? 1e9) - (b.h ?? 1e9), light: (a,b) => (a.g ?? 1e9) - (b.g ?? 1e9),
+    pq: (a,b) => b.pq - a.pq || (!!b.th - !!a.th),
+    stars: (a,b) => (av(b.id).e || 0) - (av(a.id).e || 0) || (!!av(b.id).f - !!av(a.id).f) || b.pq - a.pq,
+    lucro: (a,b) => N(b.c?.lucro) - N(a.c?.lucro), lucroh: (a,b) => N(b.c?.lh) - N(a.c?.lh),
+    // fatiado na U1 (custo real) antes do estimado; depois os mais novos
+    u1: (a,b) => (!!b.u1 - !!a.u1) || (b.ad || 0) - (a.ad || 0) || T(a).localeCompare(T(b),'pt-BR'),
+    // prontos para vender: custo real (U1) > arquivo bom (pronto p/ imprimir) > maior lucro por hora > maior lucro
+    vender: (a,b) => (!!b.u1 - !!a.u1) || ((b.pq >= 60) - (a.pq >= 60)) || N(b.c?.lh) - N(a.c?.lh) || N(b.c?.lucro) - N(a.c?.lucro),
+    preco: (a,b) => N(b.c?.preco) - N(a.c?.preco),
+    custo: (a,b) => (a.c?.tot ?? 1e9) - (b.c?.tot ?? 1e9), custoD: (a,b) => N(b.c?.tot) - N(a.c?.tot),
+    vendas: (a,b) => vendidos(b.id) - vendidos(a.id) || N(b.c?.lucro) - N(a.c?.lucro),
+    tri: (a,b) => N(b.m?.[3]) - N(a.m?.[3]),
+  }[st.sort];
+  list.sort(cmp);
+  shown = 0; $('#grid').innerHTML = ''; more();
+  $('#empty').hidden = list.length > 0;
+  $('#heading').textContent = (st.sub && nomeBonito(st.sub.split(' / ').pop())) || st.sec || st.grp || (st.q ? 'Resultados da busca' : 'Todos os modelos');
+  $('#crumbs').textContent = `${list.length.toLocaleString('pt-BR')} modelo${list.length === 1 ? '' : 's'}` + (st.sub ? ` · ${st.sec}` : '');
+  marcaCats();
+  document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('on', st.types.has(b.dataset.type)));
+  document.querySelectorAll('[data-show]').forEach(b => b.classList.toggle('on', st.show.has(b.dataset.show)));
+  const selAtual = st.grp + '>' + chave(st.sec, st.sub);
+  if (st.grp && !st.sec && selAtual !== ultimaSel) { ultimaSel = selAtual; if (!abertos.has(chaveG(st.grp))) { abertos.add(chaveG(st.grp)); renderCats(); marcaCats(); } }
+  if (st.sec && selAtual !== ultimaSel) { ultimaSel = selAtual; const ps = st.sub ? st.sub.split(' / ') : []; let mudou = !abertos.has(chave(st.sec, '')) || !abertos.has(chaveG(GRP(st.sec)));
+    abertos.add(chave(st.sec, '')); abertos.add(chaveG(GRP(st.sec)));
+    for (let i = 1; i < ps.length; i++) { const k = chave(st.sec, ps.slice(0, i).join(' / ')); if (!abertos.has(k)) { abertos.add(k); mudou = true; } }
+    if (mudou) { renderCats(); marcaCats(); } }
+  const chips = [];
+  if (st.q) chips.push(['q', `“${st.q}”`]);
+  if (st.grp && !st.sec) chips.push(['grp', st.grp]);
+  if (st.sec) chips.push(['sec', st.sub ? `${st.sec} › ${nomeBonito(st.sub)}` : st.sec]);
+  st.types.forEach(t => chips.push(['type:'+t, t.slice(1).toUpperCase()]));
+  st.show.forEach(k => chips.push(['show:'+k, SHOWS.find(s => s[0] === k)[1]]));
+  st.tags.forEach(t => chips.push(['tag:'+t, '# ' + t]));
+  $('#active').innerHTML = chips.map(([k,l]) => `<button class="pill" data-clear="${esc(k)}">${esc(l)}</button>`).join('') +
+    (chips.length > 1 ? `<button class="pill" data-clear="all">Limpar tudo</button>` : '');
+  document.querySelectorAll('[data-tag]').forEach(b => b.classList.toggle('on', st.tags.has(b.dataset.tag)));
+  writeHash();
+}
+
+function card(it){
+  const tags = (it.hot ? '<span class="tag hot">🔥</span>' : '') + it.types.slice(0,3).map(t => `<span class="tag">${t.slice(1).toUpperCase()}</span>`).join('') + (it.ok ? '' : '<span class="tag pend">PENDENTE</span>');
+  const a = av(it.id), [nv, nl] = nivel(it.pq);
+  const mine = (a.e ? `<span>★ ${a.e}</span>` : '') + (a.f ? '<span>❤</span>' : '') + (a.s ? `<span>${a.s === 'feito' ? '✓ impresso' : a.s === 'quero' ? '⏳ quero' : '✗ falhou'}</span>` : '');
+  const dica = it.c ? `${canal(CF.canal)[1]}: vendendo por ${brl(it.c.preco || 0)} (${it.c.fonte === 'kit' ? 'preço sugerido pelo kit' : 'pela sua margem de ' + CF.margem + '%'}), custo ${brl(it.c.tot)} ${it.c.real ? 'real (fatiado na U1)' : 'estimado pelo kit'}` : '';
+  const preco = it.c?.preco ? `<div class="preco" title="${esc(dica)}"><span class="pv">${brl(it.c.preco)}</span>${it.c.fonte === 'kit' ? '' : '<small>*</small>'}
+    <span class="lucro ${it.c.lucro < 0 ? 'neg' : ''}">lucro ${brl(it.c.lucro)}</span></div>` : '';
+  const lucro = '';
+  const extra = st.sort === 'custo' || st.sort === 'custoD' ? (it.c ? `<span title="Custo de produção">custo ${brl(it.c.tot)}</span>` : '')
+    : st.sort === 'vendas' ? (vendidos(it.id) ? `<span>💵 ${vendidos(it.id)} vendido${vendidos(it.id) > 1 ? 's' : ''}</span>` : '') : '';
+  const meta = [it.u1 ? '<b class="u1" title="Tempo e peso fatiados na Snapmaker U1">U1</b>' : '', it.h ? `⏱ ${String(it.h).replace('.',',')} h` : '', it.g ? `⚖ ${Math.round(it.g)} g` : '', !preco && it.size ? fmtB(it.size) : ''].filter(Boolean).map(m => `<span>${m}</span>`).join('') + extra + lucro;
+  return `<button class="card${SEL.has(it.id) ? ' sel' : ''}" data-id="${esc(it.id)}">
+    <div class="thumb">${it.th ? `<img loading="lazy" src="${esc(it.th)}" alt="">` : '<div class="noimg">▲</div>'}<div class="tags">${tags}</div>${mine ? `<div class="mine">${mine}</div>` : ''}${it.ok ? `<span class="score s${nv}" title="Pronto para imprimir: ${it.pq}/100">${nl} · ${it.pq}</span>` : ''}</div>
+    <div class="body"><div class="title">${esc(T(it))}</div><div class="sub">${esc(it.sub)}</div><div class="meta">${meta}</div>${preco}</div></button>`;
+}
+function more(){
+  const chunk = list.slice(shown, shown + PAGE);
+  $('#grid').insertAdjacentHTML('beforeend', chunk.map(card).join(''));
+  shown += chunk.length;
+  $('#more').hidden = shown >= list.length;
+  $('#more').textContent = `Mostrar mais (${(list.length - shown).toLocaleString('pt-BR')} restantes)`;
+}
+new IntersectionObserver(e => { if (e[0].isIntersecting && shown < list.length) more(); }, {rootMargin:'600px'}).observe($('#more'));
+
+// caixa "Minha avaliação" (salva a cada clique)
+function myBox(it){
+  const a = av(it.id), box = $('#myBox');
+  box.innerHTML = `<h5>Minha avaliação</h5>
+    <div class="row" style="margin-top:0"><div class="stars">${[1,2,3,4,5].map(n => `<button data-e="${n}" class="${(a.e||0) >= n ? 'on' : ''}" title="${n} estrela${n > 1 ? 's' : ''}">★</button>`).join('')}</div>
+      <span style="flex:1"></span><button class="pill ${a.f ? 'on' : ''}" data-f>❤ Favorito</button></div>
+    <div class="row">${STATUS.map(([k,l]) => `<button class="pill ${a.s === k ? 'on' : ''}" data-s="${k}">${l}</button>`).join('')}</div>
+    <div class="row"><input type="text" id="tagIn" placeholder="Etiquetas separadas por vírgula (ex.: presente, venda, multicolor)" value="${esc((a.t||[]).join(', '))}"></div>
+    <textarea id="noteIn" placeholder="Anotações: configurações que funcionaram, cor, para quem…">${esc(a.n||'')}</textarea>
+    <div class="hint" style="margin-top:4px" id="savedAt">${a.u ? 'Salvo ' + new Date(a.u).toLocaleString('pt-BR') : 'Ainda não avaliado'}</div>`;
+  const save = patch => { setAv(it.id, patch); myBox(it); refreshCard(it); };
+  box.querySelectorAll('[data-e]').forEach(b => b.onclick = () => save({e: +b.dataset.e === a.e ? 0 : +b.dataset.e}));
+  box.querySelector('[data-f]').onclick = () => save({f: !a.f});
+  box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => save({s: a.s === b.dataset.s ? '' : b.dataset.s}));
+  $('#tagIn').onchange = e => save({t: [...new Set(e.target.value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean))]});
+  $('#noteIn').onchange = e => { setAv(it.id, {n: e.target.value.trim()}); refreshCard(it); $('#savedAt').textContent = 'Salvo agora'; };
+}
+function refreshCard(it){
+  const c = document.querySelector(`.card[data-id="${CSS.escape(it.id)}"]`);
+  if (c) c.outerHTML = card(it);
+}
+function qualBox(it){
+  const [nv, nl] = nivel(it.pq), m = it.m;
+  const mal = m ? `<div class="hint" style="margin-top:8px"><b>Malhas analisadas:</b> ${m[0]} arquivo${m[0] > 1 ? 's' : ''}${m[1] + m[2] ? ` · ${m[1]} fechada${m[1] === 1 ? '' : 's'}, ${m[2]} com furos` : ''} · ${m[3].toLocaleString('pt-BR')} triângulos${m[4] != null ? ` · maior peça ${m[4]} × ${m[5]} × ${m[6]} mm` : ''}</div>`
+    : it.ok ? '<div class="hint" style="margin-top:8px">Malhas ainda não analisadas (RAR/7Z ou análise em andamento).</div>' : '';
+  return `<div class="box"><h5>Pronto para imprimir · ${it.ok ? nl : 'pendente'}${it.hot ? ' · 🔥 Em alta' : ''}</h5>
+    <div style="display:flex;align-items:center;gap:10px"><div class="meter" style="flex:1"><i style="width:${it.pq}%"></i></div><b>${it.pq}/100</b></div>
+    <ul class="why">${(it.pw||[]).map(w => `<li class="${w[0] === '+' ? '' : 'neg'}">${esc(w)}</li>`).join('')}</ul>${mal}</div>`;
+}
+function costBox(it){
+  const c = it.c; if (!c) return '';
+  const num = v => String(v).replace('.', ',');
+  const fonte = it.u1 ? `<div class="hint"><b>Tempo e peso fatiados na Snapmaker U1</b> (0,20 mm Standard, ${esc(it.u1.fil || 'PLA')}, ${it.u1.n} de ${it.u1.nt} arquivo${it.u1.nt > 1 ? 's' : ''}${it.u1.ref ? ', ' + it.u1.ref : ''}).${it.u1.obs ? ' <b>Obs.:</b> ' + esc(it.u1.obs) : ''}`
+      + (it.hk || it.gk ? ` O kit informava ${it.hk ? num(it.hk) + ' h' : '–'} e ${it.gk ? Math.round(it.gk) + ' g' : '–'}.` : '') + '</div>'
+    : `<div class="hint">Tempo e peso são os informados pelo kit; ${it.u1x ? `<b>o fatiamento na U1 foi descartado</b>: deu ${String(it.u1x.g).replace('.', ',')} g em ${String(it.u1x.h).replace('.', ',')} h, contra ${Math.round(it.u1x.kg)} g do kit — o STL deve estar em outra escala (metros/polegadas). Confira abrindo no Orca.` : it.u1p ? `fatiamento na U1 em andamento (${it.u1p.nt} de ${it.u1p.esp} arquivos ${it.u1p.ref}).` : 'ainda não fatiado na U1.'}</div>`;
+  const alvo = c.tot * (1 + CF.margem / 100);
+  const tab = PRECOS?.itens?.[it.id], agora = precosDe(it);
+  const difere = tab && agora && CANAIS.some(([k]) => tab.p[k] !== agora.p[k]);
+  const tabTxt = tab ? `<div class="hint" style="margin-top:8px">📋 Tabela de preços de ${new Date(PRECOS.gerado).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}: ${CANAIS.map(([k, n]) => `${n.replace('Mercado Livre', 'ML')} ${brl(tab.p[k])}`).join(' · ')}.
+      ${difere ? '<br><b class="warn">⚠ Os custos ou parâmetros mudaram desde a tabela; os valores abaixo já são os novos. Rode “Recalcular preços” para atualizar a tabela.</b>' : '✓ Igual ao cálculo atual.'}</div>` : '';
+  const sug = `<h5 style="margin-top:14px">Preço sugerido por loja · lucro de ${CF.margem}% sobre o custo</h5><table class="cost">
+    <tr><td><b>Loja</b></td><td><b>Anunciar por</b></td><td><b>Taxa</b></td><td title="Lucro presumido por peça, já descontados custo e taxa"><b>Lucro</b></td></tr>
+    ${CANAIS.map(([k, nome, fee, desc]) => { const p = precoSug(alvo, fee); if (!p) return '';
+      const t = fee(p), l = p - t - c.tot;
+      return `<tr${k === CF.canal ? ' class="tot"' : ''}><td title="${esc(desc())}">${nome}</td><td>${brl(p)}</td><td>${brl(t)}</td><td style="color:${l < 0 ? '#dc2626' : 'var(--acc)'}">${brl(l)}${it.h ? `<br><small>${brl(l / it.h)}/h</small>` : ''}</td></tr>`; }).join('')}
+  </table><div class="hint">Preço arredondado para ,90 que garante o lucro desejado depois da taxa de cada loja. Ajuste o % em ⚙ Custos. Frete e anúncios pagos não incluídos.</div>${tabTxt}`;
+  const canais = it.pr ? `<h5 style="margin-top:14px">Vendendo por canal · preço do kit ${brl(it.pr)}</h5><table class="cost">
+    <tr><td><b>Canal</b></td><td><b>Taxa</b></td><td><b>Lucro</b></td><td title="Preço de anúncio para receber o mesmo que na venda direta"><b>Anunciar por</b></td></tr>
+    ${CANAIS.map(([k, nome, fee, desc]) => { const t = fee(it.pr), l = it.pr - t - c.tot;
+      return `<tr${k === CF.canal ? ' class="tot"' : ''}><td title="${esc(desc())}">${nome}</td><td>${brl(t)}</td><td style="color:${l < 0 ? '#dc2626' : 'var(--acc)'}">${brl(l)}</td><td>${k === 'direto' ? '–' : (v => v ? brl(v) : '–')(precoPara(it.pr, fee))}</td></tr>`; }).join('')}
+  </table><div class="hint">Linha em destaque = canal principal (⚙ Custos). Taxas de 10/2026; frete e anúncios pagos não incluídos.</div>` : '';
+  return `<div class="box"><h5>Custo e lucro estimados <a href="#" id="cfgLink" style="float:right;text-transform:none;letter-spacing:0">ajustar</a></h5><table class="cost">
+    <tr><td>Filamento (${Math.round(it.g||0)} g × ${brl(CF.fil)}/kg)</td><td>${brl(c.fil)}</td></tr>
+    <tr><td>Energia (${num(it.h||0)} h × ${CF.w} W × ${brl(CF.kwh)}/kWh)</td><td>${brl(c.ene)}</td></tr>
+    ${c.dep ? `<tr><td title="Preço da impressora ÷ vida útil × horas de impressão">Depreciação da impressora (R$ ${CF.maq.toLocaleString('pt-BR')} ÷ ${CF.vida.toLocaleString('pt-BR')} h = ${brl(c.maqH)}/h)</td><td>${brl(c.dep)}</td></tr>` : ''}
+    ${CF.hr ? `<tr><td>Manutenção/peças (${brl(CF.hr)}/h)</td><td>${brl(c.hr)}</td></tr>` : ''}
+    ${CF.falha ? `<tr><td>Margem para falhas (${CF.falha}%)</td><td>${brl(c.tot - c.tot / (1 + CF.falha/100))}</td></tr>` : ''}
+    <tr class="tot"><td>Custo total</td><td>${brl(c.tot)}</td></tr>
+    ${it.pr ? `<tr><td>Preço sugerido pelo kit</td><td>${brl(it.pr)}</td></tr>
+    ${c.taxa ? `<tr><td>Taxa ${canal(CF.canal)[1]}</td><td>${brl(-c.taxa)}</td></tr>` : ''}
+    <tr class="tot"><td>Lucro por peça (${canal(CF.canal)[1]})${c.lh != null ? ` · ${brl(c.lh)}/h de impressora` : ''}</td><td style="color:${c.lucro < 0 ? '#dc2626' : 'var(--acc)'}">${brl(c.lucro)}</td></tr>` : ''}
+  </table>${fonte}${sug}${canais}</div>`;
+}
+function cfgOpen(){
+  const campo = ([k,l,stp]) => `<label>${l}<input type="number" step="${stp}" min="0" data-k="${k}" value="${CF[k]}"></label>`;
+  const f = [['fil','Filamento (R$ por kg)','0.5'],['kwh','Energia (R$ por kWh)','0.01'],['w','Consumo médio da impressora (W)','10'],['falha','Margem para falhas (%)','1']];
+  const m = [['maq','Preço da impressora hoje (R$)','100'],['vida','Vida útil estimada (horas de impressão)','100'],['hr','Manutenção/peças extras (R$ por hora)','0.1']];
+  const mp = [['ml','Mercado Livre Clássico (%)','0.5'],['mlp','Mercado Livre Premium (%)','0.5'],['mlfixo','Mercado Livre: tarifa fixa abaixo de R$ 79 (R$)','0.25'],['ali','AliExpress (%)','0.5']];
+  const pz = [['margem','Lucro desejado (% sobre o custo total)','5']];
+  $('#cfg').innerHTML = `<h3>Custos de impressão</h3><div class="hint" style="margin-top:0">Usados no lucro estimado. Ficam salvos neste navegador.</div>
+    ${f.map(campo).join('')}
+    <div class="hint">Energia: use o valor do kWh da sua conta de luz (tarifa + tributos). Uma impressora FDM com mesa aquecida consome em média ~120–200 W.</div>
+    <h5 style="margin-top:14px">Impressora (Snapmaker U1)</h5>${m.map(campo).join('')}
+    <div class="hint">Depreciação = preço ÷ vida útil × horas de impressão. A Snapmaker não publica vida útil da U1 (o wiki só traz manutenção mensal de guias, fusos, correia e pogo pins); 5.000 h é uma estimativa — ajuste conforme seu uso.</div>
+    <h5 style="margin-top:14px">Preço sugerido</h5>${pz.map(campo).join('')}
+    <div class="hint">100% = vender pelo dobro do custo (lucro igual ao custo). Peças decorativas costumam aguentar 150–300%.</div>
+    <h5 style="margin-top:14px">Marketplaces</h5>
+    <label>Canal principal (lucro nos cards e na ordenação)<select data-k="canal">${CANAIS.map(c => `<option value="${c[0]}"${c[0] === CF.canal ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></label>
+    ${mp.map(campo).join('')}
+    <div class="hint">Shopee usa a tabela por faixa de 01/10/2026: 20% + R$ 4,50 até R$ 79,99; 14% + R$ 16 (R$ 80–99,99), + R$ 20 (R$ 100–199,99), + R$ 26 (R$ 200+). Mercado Livre e AliExpress variam por categoria; as fontes divergem sobre a tarifa fixa do ML abaixo de R$ 79 — confira na central do vendedor.</div>
+    <div class="acts"><button class="btn pri" id="cfgOk">Aplicar</button><button class="btn" id="cfgReset">Restaurar padrão</button></div>`;
+  $('#cfg').showModal();
+  $('#cfgOk').onclick = () => { $('#cfg').querySelectorAll('[data-k]').forEach(i => CF[i.dataset.k] = i.tagName === 'SELECT' ? i.value : Math.max(0, parseFloat(i.value) || 0));
+    salvar('custos', CF);
+    ITEMS.forEach(i => i.c = custo(i)); $('#cfg').close(); if ($('#dlg').open) $('#dlg').close(); apply(); };
+  $('#cfgReset').onclick = () => { Object.assign(CF, CF_PAD); salvar('custos', {}); cfgOpen(); };
+}
+$('#cfg').addEventListener('click', e => { if (e.target === $('#cfg')) $('#cfg').close(); });
+$('#cfgBtn').onclick = cfgOpen;
+$('#dlg').addEventListener('click', e => { if (e.target.id === 'cfgLink') { e.preventDefault(); cfgOpen(); } });
+
+// exportar / importar avaliações
+// com o servidor tudo já é salvo na pasta: o botão vira "Exportar backup" (tudo num arquivo só);
+// aberto pelo Finder continua "Salvar no kit" (avaliacoes.json, lido pelo gerar_navegador)
+if (SRV) { $('#expBtn').textContent = '⬇ Exportar backup'; $('#expBtn').title = 'Baixa um arquivo com avaliações, custos, vendas, produção e filamentos (para guardar ou levar para outro computador)'; }
+$('#expBtn').onclick = () => {
+  const a = document.createElement('a');
+  const dados = SRV ? {_backup: 'Kit STL', _exportado: new Date().toISOString(), avaliacoes: AV, custos: CF, vendas: VENDAS, producao: PROD, filamentos: FILS, prefs: PREF} : AV;
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 1)], {type:'application/json'}));
+  a.download = SRV ? `kit-stl-backup-${hoje()}.json` : 'avaliacoes.json'; a.click();
+};
+$('#impBtn').onclick = () => $('#impFile').click();
+$('#impFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); let n = 0, extra = [];
+    const avs = d._backup ? (d.avaliacoes || {}) : d;   // backup completo ou só avaliacoes.json
+    for (const [id, a] of Object.entries(avs)) if (!AV[id] || (a.u || '') >= (AV[id].u || '')) { AV[id] = a; n++; }
+    salvar('avaliacoes', AV);
+    if (d._backup && confirm('O backup também tem custos, vendas, produção e filamentos. Substituir os atuais por esses?')) {
+      if (d.custos) { Object.assign(CF, d.custos); salvar('custos', CF); ITEMS.forEach(i => i.c = custo(i)); extra.push('custos'); }
+      for (const [k, arr] of [['vendas', VENDAS], ['producao', PROD], ['filamentos', FILS]]) if (Array.isArray(d[k])) { arr.splice(0, arr.length, ...d[k]); salvar(k, arr); extra.push(k); }
+      if (d.prefs) { Object.assign(PREF, d.prefs); salvar('prefs', PREF); }
+    }
+    avInfo(); apply(); alert(`${n} avaliações importadas${extra.length ? '; também: ' + extra.join(', ') : ''}.`);
+  } catch { alert('Arquivo inválido.'); }
+  e.target.value = '';
+};
+
+// ---------- visualizador 3D (three.js, MIT; ideia do Manyfold) ----------
+let T3 = null, V3 = null;
+const U1_VOL = [270, 270, 270];  // volume de impressão da Snapmaker U1 (mm)
+function parar3d(){ if (V3) { cancelAnimationFrame(V3.raf); V3.ro?.disconnect(); V3.r.dispose(); V3.scene.traverse(o => { o.geometry?.dispose(); }); V3 = null; } }
+// primeiro arquivo visualizável do modelo: 3MF solto > maior STL solto > STL/3MF dentro de compactado
+function primeiro3d(it){
+  const solto = [...it.f].filter(f => ['.3mf','.stl'].includes(f.e)).sort((a,b) => (b.e === '.3mf') - (a.e === '.3mf') || b.s - a.s)[0];
+  if (solto) return {p: solto.p, m: '', n: solto.p.split('/').pop()};
+  const a = it.arq.find(([n]) => /\.(3mf|stl)$/i.test(n));
+  return a ? {p: it.dir + '/' + a[2], m: a[0], n: a[0].split('/').pop()} : null;
+}
+async function carregar3d(p, m){
+  T3 ??= await Promise.all([import('three'), import('./vendor/three/examples/jsm/loaders/STLLoader.js'),
+    import('./vendor/three/examples/jsm/loaders/3MFLoader.js'), import('./vendor/three/examples/jsm/controls/OrbitControls.js')]);
+  const [T, {STLLoader}, {ThreeMFLoader}] = T3;
+  const r = await fetch('/api/arquivo?p=' + encodeURIComponent(p) + (m ? '&m=' + encodeURIComponent(m) : ''));
+  if (!r.ok) throw new Error('não consegui ler o arquivo (HTTP ' + r.status + ')');
+  const buf = await r.arrayBuffer(), is3mf = /\.3mf$/i.test(m || p);
+  let obj;
+  if (is3mf) obj = new ThreeMFLoader().parse(buf);
+  else { const g = new STLLoader().parse(buf); g.computeVertexNormals(); obj = new T.Mesh(g, new T.MeshStandardMaterial({color: 0x2fc48d, roughness: .55, metalness: .05})); }
+  let tri = 0;
+  obj.traverse(o => { if (!o.isMesh) return; const g = o.geometry; tri += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    if (is3mf) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { mt.side = T.DoubleSide;
+      if (mt.color && mt.color.r > .97 && mt.color.g > .97 && mt.color.b > .97 && !g.attributes.color) mt.color.set(0x2fc48d); }); });
+  // Z para cima (como no fatiador), centrado e apoiado no chão
+  const pivot = new T.Group(); pivot.add(obj); pivot.rotation.x = -Math.PI / 2; pivot.updateMatrixWorld(true);
+  const bb = new T.Box3().setFromObject(pivot), c = bb.getCenter(new T.Vector3());
+  pivot.position.set(-c.x, -bb.min.y, -c.z); pivot.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(pivot);
+  const pecas = (is3mf && obj.children.length > 1 ? obj.children : [obj]).map(o => new T.Box3().setFromObject(o));
+  return {T, obj, pivot, tri, is3mf, box, pecas};
+}
+// cena + câmera enquadrando "alvo" (Box3)
+function cena(T, pivot, alvo, fundo, grade){
+  const scene = new T.Scene(); scene.background = new T.Color(fundo);
+  scene.add(new T.HemisphereLight(0xffffff, 0x334455, 1.6));
+  const dl = new T.DirectionalLight(0xffffff, 2.2); dl.position.set(1, 2, 1.5); scene.add(dl);
+  const dl2 = new T.DirectionalLight(0xffffff, .7); dl2.position.set(-1.5, .5, -1); scene.add(dl2);
+  scene.add(pivot);
+  const sz = alvo.getSize(new T.Vector3()), raio = Math.max(sz.length() / 2, 1), centro = alvo.getCenter(new T.Vector3());
+  if (grade) { const lado = Math.max(270, Math.ceil(Math.max(sz.x, sz.z) / 10) * 12); scene.add(new T.GridHelper(lado, Math.round(lado / 10), 0x3a3f4a, 0x262a33)); }
+  const cam = new T.PerspectiveCamera(35, 1, raio / 100, raio * 60);
+  const dist = raio / Math.sin(cam.fov * Math.PI / 360) * 1.12;
+  const pos = () => cam.position.copy(centro).add(new T.Vector3(1, .75, 1.25).normalize().multiplyScalar(dist));
+  pos(); cam.lookAt(centro);
+  return {scene, cam, centro, pos};
+}
+// peças da primeira "placa": a maior peça e as que estão a até ~200 mm dela (3MF de várias placas fica espalhado)
+function grupoPrincipal(T, pecas){
+  if (pecas.length < 2) return pecas[0];
+  const vol = b => { const s = b.getSize(new T.Vector3()); return s.x * s.y * s.z; };
+  const maior = pecas.reduce((a, b) => vol(b) > vol(a) ? b : a), c0 = maior.getCenter(new T.Vector3());
+  const u = maior.clone();
+  for (const b of pecas) { const c = b.getCenter(new T.Vector3()); if (Math.hypot(c.x - c0.x, c.z - c0.z) < 200) u.union(b); }
+  return u;
+}
+const liberar = (r, scene) => { scene.traverse(o => { o.geometry?.dispose(); (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(m => m.dispose()); }); r.dispose(); r.forceContextLoss?.(); };
+async function ver3d(p, m, nome){
+  const box = $('#dlg .gal .main');
+  if (!SERVER) { alert('O visualizador 3D precisa do servidor local.\n\nNa pasta Kit STL, dê duplo clique em “Abrir Navegador.command”.'); return; }
+  parar3d();
+  box.innerHTML = `<div class="v3d"><div class="v3msg">Carregando ${esc(nome)}…</div></div>`;
+  try {
+    const {T, obj, pivot, tri, box: bb, pecas} = await carregar3d(p, m);
+    const OrbitControls = T3[3].OrbitControls;
+    const W = box.clientWidth, H = box.clientHeight || 420;
+    const {scene, cam, centro, pos} = cena(T, pivot, bb, 0x15171c, true);
+    cam.aspect = W / H; cam.updateProjectionMatrix();
+    const rr = new T.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); rr.setPixelRatio(Math.min(devicePixelRatio, 2)); rr.setSize(W, H);
+    const ctl = new OrbitControls(cam, rr.domElement); ctl.enableDamping = true; ctl.target.copy(centro); ctl.update();
+    const dims = pecas.map(b => b.getSize(new T.Vector3()));   // mundo: x, z = mesa; y = altura
+    const maior = dims.reduce((a, b) => (b.x * b.y * b.z > a.x * a.y * a.z ? b : a));
+    const cabe = dims.every(d => Math.max(d.x, d.z) <= U1_VOL[0] && Math.min(d.x, d.z) <= U1_VOL[1] && d.y <= U1_VOL[2]);
+    const f1 = v => v.toFixed(1).replace('.', ','), tot = bb.getSize(new T.Vector3());
+    box.innerHTML = `<div class="v3d"></div>`;
+    const v = box.querySelector('.v3d'); v.appendChild(rr.domElement);
+    v.insertAdjacentHTML('beforeend', `<div class="v3bar"><span>${esc(nome)}<br>${dims.length > 1 ? `${dims.length} peças · maior ${f1(maior.x)} × ${f1(maior.z)} × ${f1(maior.y)} mm` : `${f1(tot.x)} × ${f1(tot.z)} × ${f1(tot.y)} mm`} · ${Math.round(tri).toLocaleString('pt-BR')} triângulos · ${cabe ? '✓ cabe na U1' : '⚠ alguma peça é maior que a mesa da U1 (270 mm)'}</span><span style="flex:1"></span>
+      <button data-a="fio">Arame</button><button data-a="reset">Centralizar</button>${SRV ? '<button data-a="capa" title="Salva esta vista como miniatura do modelo">📷 Usar como capa</button>' : ''}<button data-a="fechar">Fotos</button></div>`);
+    V3 = {r: rr, scene, raf: 0};
+    const loop = () => { V3.raf = requestAnimationFrame(loop); ctl.update(); rr.render(scene, cam); }; loop();
+    V3.ro = new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight; if (w && h) { rr.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); } }); V3.ro.observe(box);
+    v.querySelector('.v3bar').onclick = async e => { const a = e.target.dataset.a, it = byId[$('#dlg').dataset.id];
+      if (a === 'fio') obj.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => mt.wireframe = !mt.wireframe); });
+      if (a === 'reset') { pos(); ctl.target.copy(centro); ctl.update(); }
+      if (a === 'capa' && it) {   // recorta a vista atual em quadrado e salva
+        rr.render(scene, cam);
+        const c = document.createElement('canvas'), lado = Math.min(rr.domElement.width, rr.domElement.height);
+        c.width = c.height = 480;
+        c.getContext('2d').drawImage(rr.domElement, (rr.domElement.width - lado) / 2, (rr.domElement.height - lado) / 2, lado, lado, 0, 0, 480, 480);
+        await salvarCapa(it, c.toDataURL('image/jpeg', .85)); e.target.textContent = '✓ Capa salva';
+      }
+      if (a === 'fechar') { parar3d(); if (it) open(it.id); } };
+  } catch (e) { const el = box.querySelector('.v3msg'); if (el) el.textContent = 'Não foi possível mostrar em 3D: ' + (e.message || e); }
+}
+async function salvarCapa(it, dataUrl){
+  const r = await fetch('/api/capa', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id: it.id, img: dataUrl})});
+  if (!r.ok) throw new Error('não salvou a capa');
+  it.thOrig ??= it.th; it.th = `/api/capa?id=${encodeURIComponent(it.id)}&v=${Date.now()}`; refreshCard(it);
+}
+// miniatura sem abrir a janela: renderiza fora da tela, fundo claro, enquadrando a primeira "placa"
+async function gerarCapa(it){
+  const a = primeiro3d(it); if (!a) throw new Error('sem STL/3MF');
+  const {T, pivot, pecas, box} = await carregar3d(a.p, a.m);
+  const tam = box.getSize(new T.Vector3());
+  const alvo = Math.max(tam.x, tam.z) > 400 ? (grupoPrincipal(T, pecas) || box) : box;  // espalhado em várias placas? enquadra a 1ª
+  const {scene, cam} = cena(T, pivot, alvo, 0xeef0f3, false);
+  const r = new T.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.setSize(480, 480);
+  r.render(scene, cam); const url = r.domElement.toDataURL('image/jpeg', .85); liberar(r, scene);
+  await salvarCapa(it, url);
+}
+
+// ---------- vendas e produção do modelo ----------
+const vendidos = id => VENDAS.reduce((a, v) => a + (v.id === id ? v.q : 0), 0);
+const lucroV = v => (v.p - v.tx - v.c) * v.q - (v.fr || 0);
+function vpBox(it){
+  const box = $('#vpBox'); if (!box) return;
+  const vs = VENDAS.filter(v => v.id === it.id), pr = PROD.filter(p => p.id === it.id);
+  const q = vs.reduce((a, v) => a + v.q, 0), l = vs.reduce((a, v) => a + lucroV(v), 0);
+  const c = it.c, padrao = k => c ? (precoSug(c.tot * (1 + CF.margem / 100), canal(k)[2]) || it.pr || 0) : (it.pr || 0);
+  box.innerHTML = `<h5>Vender e produzir</h5>
+    ${vs.length ? `<div class="hint" style="margin-top:0">Vendido <b>${q}×</b> · lucro ${brl(l)} · última em ${vs.map(v => v.d).sort().pop().split('-').reverse().join('/')}</div>` : ''}
+    <div class="row" style="flex-wrap:wrap;gap:6px;align-items:end">
+      <select id="vC" style="flex:1 1 150px">${CANAIS.map(x => `<option value="${x[0]}" ${x[0] === CF.canal ? 'selected' : ''}>${x[1]}</option>`).join('')}</select>
+      <input id="vP" type="number" step="0.01" min="0" style="width:90px" title="Preço de venda (unidade)" value="${padrao(CF.canal).toFixed(2)}">
+      <input id="vQ" type="number" min="1" step="1" value="1" style="width:56px" title="Quantidade">
+      <input id="vD" type="date" value="${hoje()}" style="width:140px">
+      <button class="btn pri" id="vOk">💵 Registrar venda</button></div>
+    <div class="row" style="gap:6px;align-items:center">
+      <input id="pQ" type="number" min="1" step="1" value="1" style="width:56px" title="Quantidade a imprimir">
+      <select id="pF" style="flex:1">${['<option value="">Filamento: escolher depois</option>', ...FILS.map(f => `<option value="${f.i}">${esc(f.mat + ' ' + f.cor)} (${Math.round(f.rest)} g)</option>`)].join('')}</select>
+      <button class="btn" id="pOk">🖨 Adicionar à produção${pr.length ? ` (${pr.reduce((a, p) => a + p.q, 0)} na fila)` : ''}</button></div>
+    <div class="hint" id="vpMsg">O preço já vem com o sugerido para a loja escolhida; ajuste se vendeu por outro valor.</div>`;
+  $('#vC').onchange = e => $('#vP').value = padrao(e.target.value).toFixed(2);
+  $('#vOk').onclick = () => {
+    const k = $('#vC').value, p = parseFloat($('#vP').value) || 0, qq = Math.max(1, parseInt($('#vQ').value) || 1);
+    VENDAS.push({i: uid(), id: it.id, t: it.t, d: $('#vD').value || hoje(), k, p, q: qq, tx: +canal(k)[2](p).toFixed(2), c: +(c?.tot || 0).toFixed(2)});
+    salvar('vendas', VENDAS); vpBox(it); $('#vpMsg').textContent = '✓ Venda registrada. Veja em 📊 Painel › Vendas.';
+  };
+  $('#pOk').onclick = () => {
+    PROD.push({i: uid(), id: it.id, t: it.t, q: Math.max(1, parseInt($('#pQ').value) || 1), fil: $('#pF').value, d: hoje()});
+    salvar('producao', PROD); vpBox(it); $('#vpMsg').textContent = '✓ Na lista de produção. Veja em 📊 Painel › Produção.';
+  };
+}
+
+// ---------- painel: vendas, produção, filamentos, problemas ----------
+let pnAba = 'vendas', pnPer = 'tudo';
+const csvBaixar = (nome, linhas) => { const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + linhas.map(l => l.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(';')).join('\n')], {type: 'text/csv'}));
+  a.download = nome; a.click(); };
+function pnOpen(aba){
+  if (aba) pnAba = aba;
+  const abas = [['vendas','💵 Vendas'],['producao','🖨 Produção'],['filamentos','🧵 Filamentos'],['problemas','🩺 Problemas'], ...(SRV ? [['tarefas','🛠 Tarefas']] : [])];
+  clearInterval(tarefasT);
+  $('#pn').innerHTML = `<div style="display:flex;align-items:center;gap:10px"><h3>Painel</h3><span style="flex:1"></span><button class="xb" id="pnX" aria-label="Fechar" style="font-size:26px;line-height:1">×</button></div>
+    <div class="tabs">${abas.map(([k, l]) => `<button class="pill ${k === pnAba ? 'on' : ''}" data-aba="${k}">${l}</button>`).join('')}</div>
+    <div id="pnC"></div>`;
+  ({vendas: pnVendas, producao: pnProd, filamentos: pnFil, problemas: pnProb, tarefas: pnTarefas})[pnAba]();
+  if (!$('#pn').open) $('#pn').showModal();
+  $('#pnX').onclick = () => $('#pn').close();
+  $('#pn').querySelectorAll('[data-aba]').forEach(b => b.onclick = () => pnOpen(b.dataset.aba));
+}
+function pnVendas(){
+  const agora = hoje(), ini = {tudo: '', mes: agora.slice(0, 7), d30: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), ano: agora.slice(0, 4)}[pnPer];
+  const vs = VENDAS.filter(v => !ini || v.d >= ini || v.d.startsWith(ini)).sort((a, b) => b.d.localeCompare(a.d));
+  const rec = vs.reduce((a, v) => a + v.p * v.q, 0), luc = vs.reduce((a, v) => a + lucroV(v), 0), pcs = vs.reduce((a, v) => a + v.q, 0);
+  const tx = vs.reduce((a, v) => a + v.tx * v.q, 0);
+  // últimos 12 meses (lucro por mês)
+  const meses = [...Array(12)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 11 + i); return d.toISOString().slice(0, 7); });
+  const pm = Object.fromEntries(meses.map(m => [m, {l: 0, r: 0, q: 0}]));
+  for (const v of VENDAS) if (pm[v.d.slice(0, 7)]) { const x = pm[v.d.slice(0, 7)]; x.l += lucroV(v); x.r += v.p * v.q; x.q += v.q; }
+  const mx = Math.max(1, ...Object.values(pm).map(x => Math.abs(x.l)));
+  const nomeMes = m => new Date(m + '-15').toLocaleDateString('pt-BR', {month: 'short'}).replace('.', '');
+  const grp = (f) => { const o = {}; for (const v of vs) { const k = f(v); (o[k] ??= {q: 0, r: 0, l: 0}); o[k].q += v.q; o[k].r += v.p * v.q; o[k].l += lucroV(v); } return Object.entries(o).sort((a, b) => b[1].l - a[1].l); };
+  $('#pnC').innerHTML = `<div class="frm" style="margin-top:0"><label>Período<select id="per">${[['tudo','Tudo'],['mes','Este mês'],['d30','Últimos 30 dias'],['ano','Este ano']].map(([k, l]) => `<option value="${k}" ${k === pnPer ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <span style="flex:1"></span><button class="btn" id="vCsv">⬇ Exportar CSV</button></div>
+    <div class="kpis"><div class="kpi"><span>Faturamento</span><b>${brl(rec)}</b></div><div class="kpi"><span>Lucro</span><b style="color:${luc < 0 ? '#dc2626' : 'var(--acc)'}">${brl(luc)}</b></div>
+      <div class="kpi"><span>Peças vendidas</span><b>${pcs}</b></div><div class="kpi"><span>Ticket médio</span><b>${brl(pcs ? rec / pcs : 0)}</b></div><div class="kpi"><span>Taxas das lojas</span><b>${brl(tx)}</b></div></div>
+    <h5>Lucro por mês · últimos 12 meses</h5>
+    <div class="bars" role="img" aria-label="Lucro por mês">${meses.map(m => { const x = pm[m]; return `<div data-tip="${nomeMes(m)}: lucro ${brl(x.l)}\nfaturamento ${brl(x.r)} · ${x.q} peça(s)"><i class="${x.l < 0 ? 'neg' : ''}" style="height:${Math.abs(x.l) / mx * 100}%"></i></div>`; }).join('')}</div>
+    <div class="barsx">${meses.map(m => `<span>${nomeMes(m)}</span>`).join('')}</div>
+    ${vs.length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><h5>Por loja</h5><table class="tbl"><tr><th>Loja</th><th class="n">Peças</th><th class="n">Faturamento</th><th class="n">Lucro</th></tr>
+        ${grp(v => canal(v.k)[1]).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="n">${x.q}</td><td class="n">${brl(x.r)}</td><td class="n">${brl(x.l)}</td></tr>`).join('')}</table></div>
+      <div><h5>Modelos que mais dão lucro</h5><table class="tbl"><tr><th>Modelo</th><th class="n">Peças</th><th class="n">Lucro</th></tr>
+        ${grp(v => v.id).slice(0, 8).map(([k, x]) => `<tr><td><a href="#" data-abrir="${esc(k)}">${esc(byId[k]?.t || VENDAS.find(v => v.id === k)?.t || k)}</a></td><td class="n">${x.q}</td><td class="n">${brl(x.l)}</td></tr>`).join('')}</table></div></div>
+    <h5 style="margin-top:14px">Vendas registradas</h5><table class="tbl"><tr><th>Data</th><th>Modelo</th><th>Loja</th><th class="n">Qtd</th><th class="n">Preço</th><th class="n">Taxa</th><th class="n">Custo</th><th class="n">Frete pago</th><th class="n">Lucro</th><th></th></tr>
+      ${vs.map(v => `<tr><td>${v.d.split('-').reverse().join('/')}</td><td><a href="#" data-abrir="${esc(v.id)}">${esc(v.t)}</a></td><td>${esc(canal(v.k)[1])}</td><td class="n">${v.q}</td><td class="n">${brl(v.p)}</td><td class="n">${brl(v.tx)}</td><td class="n">${brl(v.c)}</td>
+        <td class="n"><input type="number" step="0.01" min="0" style="width:80px" data-fr="${v.i}" value="${v.fr || ''}" placeholder="0,00"></td><td class="n" style="color:${lucroV(v) < 0 ? '#dc2626' : 'var(--acc)'}">${brl(lucroV(v))}</td>
+        <td><button class="xb" data-delv="${v.i}" title="Apagar esta venda">×</button></td></tr>`).join('')}</table>`
+    : '<p class="hint">Nenhuma venda no período. Registre vendas na janela de cada modelo (caixa “Vender e produzir”).</p>'}
+    <div class="hint">Lucro = (preço − taxa da loja − custo de produção) × quantidade − frete pago por você. A taxa e o custo ficam congelados no dia da venda.</div>`;
+  $('#per').onchange = e => { pnPer = e.target.value; pnVendas(); };
+  $('#vCsv').onclick = () => csvBaixar('vendas.csv', [['data','modelo','id','loja','qtd','preco','taxa','custo','frete','lucro'],
+    ...vs.map(v => [v.d, v.t, v.id, canal(v.k)[1], v.q, v.p.toFixed(2).replace('.', ','), v.tx.toFixed(2).replace('.', ','), v.c.toFixed(2).replace('.', ','), (v.fr || 0).toFixed(2).replace('.', ','), lucroV(v).toFixed(2).replace('.', ',')])]);
+  $('#pnC').querySelectorAll('[data-fr]').forEach(i => i.onchange = () => { const v = VENDAS.find(x => x.i === i.dataset.fr); v.fr = parseFloat(i.value) || 0; salvar('vendas', VENDAS); pnVendas(); });
+  $('#pnC').querySelectorAll('[data-delv]').forEach(b => b.onclick = () => { if (!confirm('Apagar esta venda?')) return; VENDAS.splice(VENDAS.findIndex(x => x.i === b.dataset.delv), 1); salvar('vendas', VENDAS); pnVendas(); });
+}
+function pnProd(){
+  const linhas = PROD.map(p => { const it = byId[p.id] || {}; return {p, it, h: (it.h || 0) * p.q, g: (it.g || 0) * p.q, c: (it.c?.tot || 0) * p.q}; });
+  const H = linhas.reduce((a, x) => a + x.h, 0), G = linhas.reduce((a, x) => a + x.g, 0), C = linhas.reduce((a, x) => a + x.c, 0);
+  const porFil = {}; for (const x of linhas) porFil[x.p.fil || ''] = (porFil[x.p.fil || ''] || 0) + x.g;
+  const fil = id => FILS.find(f => f.i === id);
+  const falta = Object.entries(porFil).filter(([id, g]) => id && fil(id) && g > fil(id).rest);
+  const semDado = linhas.filter(x => !x.it.h).length;
+  $('#pnC').innerHTML = `<div class="kpis"><div class="kpi"><span>Peças na fila</span><b>${PROD.reduce((a, p) => a + p.q, 0)}</b></div>
+      <div class="kpi"><span>Horas de impressora</span><b>${String(H.toFixed(1)).replace('.', ',')} h</b></div>
+      <div class="kpi"><span>Dias de U1 (a ${PREF.horasDia} h/dia)</span><b>${String((H / (PREF.horasDia || 24)).toFixed(1)).replace('.', ',')}</b></div>
+      <div class="kpi"><span>Filamento</span><b>${(G / 1000).toFixed(2).replace('.', ',')} kg</b></div><div class="kpi"><span>Custo de produção</span><b>${brl(C)}</b></div></div>
+    ${falta.length ? `<p class="warn">⚠ Falta filamento: ${falta.map(([id, g]) => `${esc(fil(id).mat + ' ' + fil(id).cor)} precisa de ${Math.round(g)} g e tem ${Math.round(fil(id).rest)} g`).join(' · ')}</p>` : ''}
+    ${semDado ? `<p class="hint">${semDado} item(ns) sem tempo/peso conhecido (ainda não fatiados) não entram na soma.</p>` : ''}
+    ${PROD.length ? `<table class="tbl"><tr><th>Modelo</th><th class="n">Qtd</th><th>Filamento</th><th class="n">Tempo</th><th class="n">Peso</th><th class="n">Custo</th><th></th><th></th></tr>
+      ${linhas.map(({p, it, h, g, c}) => `<tr><td><a href="#" data-abrir="${esc(p.id)}">${esc(p.t)}</a>${it.u1 ? ' <b class="u1" style="font-size:10px">U1</b>' : ''}</td>
+        <td class="n"><input type="number" min="1" step="1" style="width:60px" data-pq="${p.i}" value="${p.q}"></td>
+        <td><select data-pf="${p.i}"><option value="">—</option>${FILS.map(f => `<option value="${f.i}" ${f.i === p.fil ? 'selected' : ''}>${esc(f.mat + ' ' + f.cor)}</option>`).join('')}</select></td>
+        <td class="n">${h ? String(h.toFixed(1)).replace('.', ',') + ' h' : '–'}</td><td class="n">${g ? Math.round(g) + ' g' : '–'}</td><td class="n">${c ? brl(c) : '–'}</td>
+        <td><button class="btn" data-pok="${p.i}" title="Marca como impresso e desconta o filamento">✓ Impresso</button></td><td><button class="xb" data-pdel="${p.i}" title="Tirar da lista">×</button></td></tr>`).join('')}</table>`
+    : '<p class="hint">Lista vazia. Na janela de um modelo, use “🖨 Adicionar à produção”.</p>'}
+    <div class="frm"><label>Horas de impressora por dia<input type="number" min="1" max="24" step="1" id="hDia" value="${PREF.horasDia}" style="width:90px"></label></div>
+    <div class="hint">“✓ Impresso” tira o item da lista, marca o modelo como “Já imprimi” e desconta o peso do rolo escolhido.</div>`;
+  const P = id => PROD.find(x => x.i === id);
+  $('#hDia').onchange = e => { PREF.horasDia = Math.min(24, Math.max(1, +e.target.value || 16)); salvar('prefs', PREF); pnProd(); };
+  $('#pnC').querySelectorAll('[data-pq]').forEach(i => i.onchange = () => { P(i.dataset.pq).q = Math.max(1, parseInt(i.value) || 1); salvar('producao', PROD); pnProd(); });
+  $('#pnC').querySelectorAll('[data-pf]').forEach(i => i.onchange = () => { P(i.dataset.pf).fil = i.value; salvar('producao', PROD); pnProd(); });
+  $('#pnC').querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { PROD.splice(PROD.findIndex(x => x.i === b.dataset.pdel), 1); salvar('producao', PROD); pnProd(); });
+  $('#pnC').querySelectorAll('[data-pok]').forEach(b => b.onclick = () => {
+    const p = P(b.dataset.pok), it = byId[p.id], f = fil(p.fil);
+    if (f && it?.g) { f.rest = Math.max(0, f.rest - it.g * p.q); salvar('filamentos', FILS); }
+    if (it) setAv(it.id, {s: 'feito'});
+    PROD.splice(PROD.indexOf(p), 1); salvar('producao', PROD); pnProd();
+  });
+}
+function pnFil(){
+  const usoFila = id => PROD.filter(p => p.fil === id).reduce((a, p) => a + (byId[p.id]?.g || 0) * p.q, 0);
+  $('#pnC').innerHTML = `${FILS.length ? `<table class="tbl"><tr><th>Material</th><th>Cor</th><th>Marca</th><th class="n">Restante (g)</th><th class="n">R$/kg</th><th class="n">Reservado na fila</th><th></th></tr>
+      ${FILS.map(f => { const u = usoFila(f.i); return `<tr><td><input data-fk="mat" data-fi="${f.i}" value="${esc(f.mat)}" style="width:80px"></td>
+        <td><span class="sw" style="background:${esc(f.hex || '#888')}"></span><input type="color" data-fk="hex" data-fi="${f.i}" value="${esc(f.hex || '#888888')}" style="width:34px;padding:0;min-width:0;vertical-align:middle"> <input data-fk="cor" data-fi="${f.i}" value="${esc(f.cor)}" style="width:110px;display:inline-block"></td>
+        <td><input data-fk="marca" data-fi="${f.i}" value="${esc(f.marca || '')}" style="width:110px"></td>
+        <td class="n"><input type="number" min="0" step="10" data-fk="rest" data-fi="${f.i}" value="${Math.round(f.rest)}" style="width:80px" class="${f.rest < 200 ? 'warn' : ''}"></td>
+        <td class="n"><input type="number" min="0" step="1" data-fk="kg" data-fi="${f.i}" value="${f.kg || ''}" style="width:70px"></td>
+        <td class="n ${u > f.rest ? 'warn' : ''}">${u ? Math.round(u) + ' g' : '–'}</td><td><button class="xb" data-fdel="${f.i}" title="Apagar rolo">×</button></td></tr>`; }).join('')}</table>`
+    : '<p class="hint">Nenhum rolo cadastrado ainda.</p>'}
+    <div class="frm"><label>Material<select id="nfM">${['PLA','PLA Silk','PLA Matte','PETG','TPU','ABS','ASA','Outro'].map(x => `<option>${x}</option>`).join('')}</select></label>
+      <label>Cor<input id="nfC" placeholder="Preto"></label><label>Hex<input id="nfH" type="color" value="#222222" style="width:44px;padding:0"></label>
+      <label>Marca<input id="nfB" placeholder="3DPrime"></label><label>Restante (g)<input id="nfR" type="number" value="1000" style="width:90px"></label>
+      <label>R$/kg<input id="nfK" type="number" value="${CF.fil}" style="width:80px"></label><button class="btn pri" id="nfOk">＋ Adicionar rolo</button></div>
+    <div class="hint">Rolos abaixo de 200 g ficam em vermelho. Ao marcar uma impressão como feita (aba Produção), o peso é descontado do rolo escolhido.</div>`;
+  $('#nfOk').onclick = () => { if (!$('#nfC').value.trim()) return $('#nfC').focus();
+    FILS.push({i: uid(), mat: $('#nfM').value, cor: $('#nfC').value.trim(), hex: $('#nfH').value, marca: $('#nfB').value.trim(), rest: +$('#nfR').value || 0, kg: +$('#nfK').value || 0});
+    salvar('filamentos', FILS); pnFil(); };
+  $('#pnC').querySelectorAll('[data-fk]').forEach(i => i.onchange = () => { const f = FILS.find(x => x.i === i.dataset.fi), k = i.dataset.fk;
+    f[k] = ['rest','kg'].includes(k) ? Math.max(0, +i.value || 0) : i.value.trim(); salvar('filamentos', FILS); pnFil(); });
+  $('#pnC').querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => { if (!confirm('Apagar este rolo?')) return; FILS.splice(FILS.findIndex(x => x.i === b.dataset.fdel), 1); salvar('filamentos', FILS); pnFil(); });
+}
+function pnProb(){
+  const n = k => ITEMS.filter(SHOW_FN[k]).length, du = D.dup || {};
+  const P = [
+    ['dup', n('dup'), 'modelos com arquivos idênticos a outro modelo', du.grupos ? `${du.grupos} grupos de arquivos repetidos no total, ${fmtB(du.bytes || 0)} que poderiam ser liberados (inclui ZIP + soltos do mesmo modelo).` : 'Rode duplicatas.py para analisar.'],
+    ['asc', n('asc'), 'modelos com STL em texto (ASCII)', `${du.ascii || 0} arquivos, ${fmtB(du.ascii_b || 0)}. STL ASCII ocupa ~5× mais que o binário; salvar de novo como binário (ou 3MF) no Orca economiza espaço.`],
+    ['furo', n('furo'), 'modelos com malha aberta (furos)', 'O fatiador costuma reparar; se a peça sair com falhas, repare no Orca (botão direito › Consertar modelo).'],
+    ['pend', n('pend'), 'modelos com download pendente', 'Veja FALHAS.md na pasta Kit STL.'],
+    ['u1x', n('u1x'), 'modelos com fatiamento suspeito', 'O resultado da U1 deu menos de 5% do peso informado pelo kit (STL em metros/polegadas ou peça errada); o navegador usa os números do kit. Abra no Orca e confira a escala.'],
+    ['semimg', n('semimg'), 'modelos sem miniatura', 'Sem foto no kit e sem imagem dentro do 3MF.'],
+  ];
+  $('#pnC').innerHTML = P.map(([k, q, t, d]) => `<div class="prob"><b>${q.toLocaleString('pt-BR')}</b><div>${t}<br><small>${d}</small></div>${q ? `<button class="btn" data-ver="${k}">Ver modelos</button>` : ''}</div>`).join('')
+    + (SRV ? `<div class="prob"><b>🖼</b><div>Gerar miniaturas em 3D para os modelos sem imagem<br><small id="capaMsg">${ITEMS.filter(it => !it.th && primeiro3d(it)).length} modelos sem miniatura têm STL/3MF para renderizar. Roda no navegador, um por vez; pode continuar usando.</small></div><button class="btn" id="capaGo">Gerar</button></div>` : '')
+    + `<div class="hint">Verificações inspiradas no painel de problemas do Manyfold. Duplicatas: atualizadas em ${esc(du.gerado || '—')} (rode “duplicatas.py” de novo depois de baixar arquivos).</div>`;
+  $('#pnC').querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { st.show = new Set([b.dataset.ver]); st.grp = st.sec = st.sub = ''; $('#pn').close(); apply(); window.scrollTo({top: 0}); });
+  if ($('#capaGo')) $('#capaGo').onclick = () => capasLote();
+  capaUI();
+}
+// ---- tabela de preços: fatiamento (ou kit) + parâmetros de ⚙ Custos, para todos os modelos ----
+function precosDe(it){
+  const c = it.c; if (!c) return null;
+  const alvo = c.tot * (1 + CF.margem / 100), p = {}, l = {};
+  for (const [k, , fee] of CANAIS) { const v = precoSug(alvo, fee); p[k] = v; l[k] = v ? +(v - fee(v) - c.tot).toFixed(2) : null; }
+  return {tot: +c.tot.toFixed(2), h: it.h || 0, g: Math.round(it.g || 0), real: !!it.u1, p, l};
+}
+function recalcularPrecos(soU1){
+  const ini = Date.now();
+  ITEMS.forEach(i => i.c = custo(i));   // parâmetros atuais
+  const itens = {}; let n = 0, mud = 0;
+  for (const it of ITEMS) {
+    if (soU1 && !it.u1) continue;
+    const x = precosDe(it); if (!x) continue;
+    const ant = PRECOS?.itens?.[it.id]; if (ant && CANAIS.some(([k]) => ant.p[k] !== x.p[k])) mud++;
+    itens[it.id] = x; n++;
+  }
+  PRECOS = {gerado: new Date().toISOString(), soU1, params: {...CF}, itens};
+  salvar('precos', PRECOS);
+  const resumo = `${n} modelos precificados (${soU1 ? 'só fatiados na U1' : 'U1 + estimados pelo kit'}) · margem ${CF.margem}% · ${mud} preço(s) mudaram`;
+  post('/api/tarefas', {acao: 'registrar', registro: {tarefa: 'precos', titulo: 'Recalcular preços', ini: Math.round(ini / 1000), fim: Math.round(Date.now() / 1000), status: 'ok', itens: String(n), resumo}}).catch(() => {});
+  apply();
+  return resumo;
+}
+function tabelaPrecosCSV(){
+  if (!PRECOS) return alert('Rode “Recalcular preços” antes.');
+  const num = v => v == null ? '' : String(v.toFixed ? v.toFixed(2) : v).replace('.', ',');
+  const linhas = [['id','modelo','categoria','subcategoria','custo_origem','tempo_h','peso_g','custo', ...CANAIS.flatMap(([k, n]) => [`${n} preço`, `${n} lucro`])]];
+  for (const [id, x] of Object.entries(PRECOS.itens)) { const it = byId[id]; if (!it) continue;
+    linhas.push([id, T(it), it.sec, it.sub, x.real ? 'U1 (fatiado)' : 'kit (estimado)', num(x.h), x.g, num(x.tot), ...CANAIS.flatMap(([k]) => [num(x.p[k]), num(x.l[k])])]); }
+  csvBaixar(`tabela-precos-${hoje()}.csv`, linhas);
+}
+let capaRodando = false;
+const CAPA = {i: 0, n: 0, ok: 0, er: 0, atual: '', ini: 0, fim: ''};
+const capasFaltando = () => ITEMS.filter(it => !it.th && primeiro3d(it));
+function capaUI(){
+  const txt = capaRodando ? `${CAPA.i} de ${CAPA.n}: ${CAPA.atual} · ${CAPA.ok} ok, ${CAPA.er} sem sucesso`
+    : CAPA.fim || `${capasFaltando().length} modelos sem miniatura têm STL/3MF para renderizar. Roda no navegador, um por vez; pode continuar usando.`;
+  for (const id of ['capaMsg', 'capaMsg2']) { const e = document.getElementById(id); if (e) e.textContent = txt; }
+  for (const id of ['capaGo', 'capaGo2']) { const e = document.getElementById(id); if (e) e.textContent = capaRodando ? '■ Parar' : '▶ Gerar'; }
+  const b = document.getElementById('capaBar'); if (b) { b.hidden = !capaRodando; b.querySelector('i').style.width = (CAPA.n ? 100 * CAPA.i / CAPA.n : 0) + '%'; }
+}
+async function capasLote(){
+  if (capaRodando) { capaRodando = false; capaUI(); return; }
+  const fila = capasFaltando(); if (!fila.length) { CAPA.fim = 'Nenhum modelo sem miniatura com STL/3MF.'; return capaUI(); }
+  capaRodando = true; Object.assign(CAPA, {i: 0, n: fila.length, ok: 0, er: 0, ini: Date.now(), fim: ''});
+  for (const it of fila) {
+    if (!capaRodando) break;
+    CAPA.i++; CAPA.atual = T(it); capaUI();
+    try { await gerarCapa(it); CAPA.ok++; } catch { CAPA.er++; }
+    await new Promise(r => setTimeout(r, 50));
+  }
+  const parado = !capaRodando || CAPA.i < CAPA.n; capaRodando = false;
+  CAPA.fim = `${parado ? 'Parado' : 'Pronto'}: ${CAPA.ok} miniaturas geradas, ${CAPA.er} sem sucesso${CAPA.er ? ' (arquivo grande demais ou formato que o navegador não lê)' : ''}.`;
+  capaUI();
+  post('/api/tarefas', {acao: 'registrar', registro: {tarefa: 'capas', titulo: 'Gerar miniaturas 3D', ini: Math.round(CAPA.ini / 1000), fim: Math.round(Date.now() / 1000),
+    status: parado ? 'parado' : (CAPA.er && !CAPA.ok ? 'erro' : 'ok'), itens: `${CAPA.i}/${CAPA.n}`, resumo: CAPA.fim}}).catch(() => {});
+}
+// ---- tarefas manuais (servidor roda os scripts de _ferramentas; lista fixa em tarefas.py) ----
+let tarefasT = 0, tarefaLog = '';
+const durTxt = sg => sg == null ? '' : sg < 60 ? `${sg}s` : sg < 3600 ? `${Math.floor(sg / 60)} min ${sg % 60 ? (sg % 60) + 's' : ''}` : `${Math.floor(sg / 3600)} h ${Math.round(sg % 3600 / 60)} min`;
+const dataTxt = t => t ? new Date(t * 1000).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '—';
+const STS = {ok: ['✓', 'Concluída', 'var(--acc)'], erro: ['⚠', 'Erro', '#dc2626'], parado: ['■', 'Parada', 'var(--ink2)'], rodando: ['⏳', 'Rodando', 'var(--acc)'],
+  interrompido: ['⚠', 'Interrompida (servidor fechou)', '#d97706'], 'no terminal': ['🖥', 'No Terminal', 'var(--ink2)']};
+const post = (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
+function barra(pr){
+  if (!pr || pr.pct == null) return pr?.ultima ? `<small style="opacity:.8">${esc(pr.ultima)}</small>` : '';
+  return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div class="meter" style="flex:1"><i style="width:${pr.pct}%"></i></div>
+    <b style="font-variant-numeric:tabular-nums">${pr.n.toLocaleString('pt-BR')} de ${pr.total.toLocaleString('pt-BR')} · ${String(pr.pct).replace('.', ',')}%</b></div>
+    <small style="opacity:.8">${pr.resta_s != null ? `Faltam ~${durTxt(pr.resta_s)} (${String(pr.por_item_s).replace('.', ',')} s por item) · ` : ''}${esc(pr.ultima || '')}</small>`;
+}
+async function pnTarefas(){
+  let d; try { d = await (await fetch('/api/tarefas', {cache:'no-store'})).json(); } catch { $('#pnC').innerHTML = '<p class="warn">Servidor sem resposta.</p>'; return; }
+  if (pnAba !== 'tarefas' || !$('#pn').open) return;
+  if (!d?.tarefas) { $('#pnC').innerHTML = '<p class="hint">Servidor reiniciando… tentando de novo.</p>'; return setTimeout(pnTarefas, 1500); }
+  const rod = d.tarefas.filter(t => t.rodando);
+  const emAnd = (d.externo ? `<div class="prob" style="align-items:flex-start"><b style="font-size:16px;min-width:22px">⏳</b><div style="flex:1"><b>Fatiador em loop</b> <small>· iniciado fora do painel (PID ${d.externo.pids.join(', ')})</small>${barra(d.externo)}</div>
+      <div style="display:flex;gap:6px;flex:none"><button class="btn" data-log="externo">📄 Log</button><button class="btn" id="pararExt">■ Parar</button></div></div>` : '')
+    + rod.map(t => `<div class="prob" style="align-items:flex-start"><b style="font-size:16px;min-width:22px">⏳</b><div style="flex:1"><b>${esc(t.titulo)}</b> <small>· há ${durTxt(Math.round(Date.now() / 1000 - t.inicio))}</small>${barra(t.progresso)}</div>
+      <div style="display:flex;gap:6px;flex:none"><button class="btn" data-log="${t.run}">📄 Log</button><button class="btn" data-ta="parar" data-ti="${t.id}">■ Parar</button></div></div>`).join('');
+  const grupos = [...new Set(d.tarefas.map(t => t.grupo))];
+  const hist = d.historico;
+  $('#pnC').innerHTML = `<div class="tabs" style="margin-top:0">${[['acoes','▶ Executar'],['hist',`📋 Histórico (${hist.length})`],['perfil','🎛 Perfil de fatiamento'],['menu','🗂 Menu'],['cfg','⚙ Sistema']].map(([k, l]) => `<button class="pill ${k === tarefaSub ? 'on' : ''}" data-sub="${k}">${l}</button>`).join('')}</div>
+    ${emAnd ? `<h5>Em andamento</h5>${emAnd}` : ''}
+    <div id="tSub"></div>
+    <div id="logBox" ${tarefaLog ? '' : 'hidden'}><h5 style="margin-top:12px">Log: <span id="logNome"></span> <button class="xb" id="logX" title="Fechar log">×</button></h5><pre id="logPre" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto;font-size:11.5px;white-space:pre-wrap"></pre></div>`;
+  const sub = $('#tSub');
+  if (tarefaSub === 'acoes') {
+    sub.innerHTML = grupos.map(g => `<h5 style="margin-top:12px">${esc(g)}</h5>` + d.tarefas.filter(t => t.grupo === g).map(t => { const u = t.ultima_exec, ss = u ? STS[u.status] || ['▫', u.status, ''] : null;
+      return `<div class="prob" style="align-items:flex-start">
+      <div style="flex:1"><b>${esc(t.titulo)}</b>${t.pesado ? ' <small>· pesada</small>' : ''}<br><small>${esc(t.desc)}</small>
+        <br><small style="opacity:.85">${t.rodando ? '⏳ Rodando agora' : u ? `<span style="color:${ss[2]}">${ss[0]} ${ss[1]}</span> em ${dataTxt(u.ini)}${u.dur != null ? ' · ' + durTxt(u.dur) : ''}${u.itens ? ' · ' + u.itens : ''}` : 'Nunca rodou pelo painel'}</small>
+        ${t.bloqueio && !t.rodando ? `<br><small class="warn">${esc(t.bloqueio)}</small>` : ''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:260px">
+        ${t.rodando ? `<button class="btn" data-ta="parar" data-ti="${t.id}">■ Parar</button>` : `<button class="btn pri" data-ta="rodar" data-ti="${t.id}" ${t.bloqueio ? 'disabled' : ''}>▶ Rodar</button>`}
+        <button class="btn" data-ta="terminal" data-ti="${t.id}" title="Abre numa janela própria do Terminal">🖥 Terminal</button>
+        ${u?.log ? `<button class="btn" data-log="${u.run}">📄 Log</button>` : ''}
+      </div></div>`; }).join('')).join('')
+      + `<h5 style="margin-top:12px">No navegador</h5>
+      <div class="prob" style="align-items:flex-start"><div style="flex:1"><b>💲 Recalcular preços</b><br><small>Custo (fatiamento na U1 ou, sem ele, os números do kit) + parâmetros de ⚙ Custos (filamento, energia, depreciação, falhas, margem e taxas) → preço por loja para todos os modelos. Salva a tabela e avisa nos modelos quando algo mudar depois.</small>
+        <br><label style="font-size:12px"><input type="checkbox" id="prSoU1"> só modelos fatiados na U1 (custo real)</label>
+        <br><small id="prMsg" style="opacity:.85">${PRECOS ? `Última tabela: ${new Date(PRECOS.gerado).toLocaleString('pt-BR')} · ${Object.keys(PRECOS.itens).length} modelos · margem ${PRECOS.params?.margem}%` : 'Nenhuma tabela salva ainda.'}</small></div>
+        <div style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:260px"><button class="btn pri" id="prGo">▶ Recalcular</button><button class="btn" id="prCsv" ${PRECOS ? '' : 'disabled'}>⬇ Tabela (CSV)</button><button class="btn" id="prCfg">⚙ Parâmetros</button></div></div>
+      <div class="prob" style="align-items:flex-start"><div style="flex:1"><b>Gerar miniaturas 3D que faltam</b><br><small>Renderiza capas para os modelos sem imagem, um por vez, aqui no navegador (o servidor só guarda as imagens). Fica no histórico.</small>
+        <div class="meter" id="capaBar" hidden style="margin:6px 0"><i style="width:0"></i></div><br><small id="capaMsg2" style="opacity:.85"></small></div>
+        <div style="display:flex;gap:6px;flex:none"><button class="btn pri" id="capaGo2">▶ Gerar</button><button class="btn" id="irCapas" title="Ver a lista em Problemas">Problemas</button></div></div>
+      <div class="hint">“Rodar” executa em segundo plano (log e progresso aqui); “Terminal” abre uma janela própria. Só os scripts desta lista podem ser executados.</div>`;
+  } else if (tarefaSub === 'hist') {
+    const tot = hist.length, ok = hist.filter(h => h.status === 'ok').length, er = hist.filter(h => ['erro','interrompido'].includes(h.status)).length;
+    sub.innerHTML = `<div class="kpis"><div class="kpi"><span>Execuções</span><b>${tot}</b></div><div class="kpi"><span>Concluídas</span><b style="color:var(--acc)">${ok}</b></div>
+        <div class="kpi"><span>Com erro / interrompidas</span><b style="color:${er ? '#dc2626' : 'inherit'}">${er}</b></div>
+        <div class="kpi"><span>Tempo total</span><b>${durTxt(hist.reduce((a, h) => a + (h.dur || 0), 0)) || '0s'}</b></div></div>
+      ${tot ? `<table class="tbl"><tr><th>Início</th><th>Tarefa</th><th>Resultado</th><th class="n">Duração</th><th class="n">Itens</th><th>Resumo</th><th></th></tr>
+      ${hist.map(h => { const ss = STS[h.status] || ['▫', h.status, '']; return `<tr><td style="white-space:nowrap">${dataTxt(h.ini)}</td><td>${esc(h.titulo)}${h.origem === 'terminal' ? ' <small>(Terminal)</small>' : ''}</td>
+        <td style="color:${ss[2]};white-space:nowrap">${ss[0]} ${ss[1]}${h.rc != null && h.rc !== 0 ? ` (código ${h.rc})` : ''}</td><td class="n">${durTxt(h.dur)}</td><td class="n">${h.itens || ''}</td>
+        <td><small>${esc((h.resumo || '').slice(-140))}</small></td><td>${h.log ? `<button class="xb" data-log="${h.run}" title="Ver log">📄</button>` : ''}</td></tr>`; }).join('')}</table>
+      <div class="frm"><button class="btn" id="histCsv">⬇ Exportar relatório (CSV)</button></div>` : '<p class="hint">Nenhuma execução registrada ainda.</p>'}
+      <div class="hint">Cada execução pelo painel fica registrada com o log completo (em _ferramentas/tarefas/historico). Execuções no Terminal aparecem como “No Terminal”.</div>`;
+    if ($('#histCsv')) $('#histCsv').onclick = () => csvBaixar('tarefas-relatorio.csv', [['inicio','fim','tarefa','resultado','codigo','duracao_s','itens','resumo','origem'],
+      ...hist.map(h => [dataTxt(h.ini), dataTxt(h.fim), h.titulo, (STS[h.status] || [, h.status])[1], h.rc ?? '', h.dur ?? '', h.itens || '', h.resumo || '', h.origem || ''])]);
+  } else if (tarefaSub === 'menu') {
+    menuEditor(sub);
+  } else if (tarefaSub === 'perfil') {
+    perfilEditor(sub);
+  } else {
+    const c = await (await fetch('/api/config', {cache:'no-store'})).json(), e = c.efetiva, a = c.arquivo;
+    const campo = (k, rot, v, pad, ok) => `<label style="display:block;margin:8px 0 3px;font-size:12px;color:var(--ink2)">${rot} ${ok === false ? '<span class="warn">· não encontrado</span>' : ok ? '· ✓ encontrado' : ''}</label>
+      <input data-cfg="${k}" value="${esc(v || '')}" placeholder="${esc(pad || '')}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">`;
+    const APPS = [['orca_cli','Snapmaker Orca — executável (fatiar pela linha de comando)'],['orca_app','Snapmaker Orca — app (abrir arquivos)'],['orca_perfis_app','Perfis do Orca (pasta do programa)'],['orca_perfis_usuario','Perfis do Orca (seus perfis)'],['openscad','OpenSCAD (miniaturas de STL)']];
+    sub.innerHTML = `<div id="atuCard"></div><div class="prob"><b>🧭</b><div style="flex:1"><b>Assistente de configuração</b><br><small>Trocar a pasta da biblioteca ou refazer a configuração (fatiador, perfil, custos). Seus dados continuam na biblioteca.</small></div><a class="btn" href="/setup">Abrir assistente</a></div>
+      <div class="prob"><b>${{mac:'🍎', windows:'🪟', linux:'🐧'}[e.so] || '💻'}</b><div style="flex:1">Sistema em uso: <b>${{mac:'macOS', windows:'Windows', linux:'Linux'}[e.so] || e.so}</b> ${a.plataforma === 'auto' || !a.plataforma ? '(detectado automaticamente)' : '(forçado na configuração)'}<br>
+      <small>Arquivo: <code>${esc(c.caminho)}</code>. Campo vazio = padrão do sistema (aparece em cinza). Pensado para compartilhar: cada pessoa ajusta só o que for diferente no computador dela.</small></div></div>
+      <label style="display:block;margin:8px 0 3px;font-size:12px;color:var(--ink2)">Plataforma</label>
+      <select data-cfg="plataforma" style="border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px">${[['auto','Automático'],['mac','macOS'],['windows','Windows'],['linux','Linux']].map(([k, l]) => `<option value="${k}" ${(a.plataforma || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <h5 style="margin-top:14px">Fatiador que você usa</h5>
+      <label style="display:block;margin:4px 0 3px;font-size:12px;color:var(--ink2)">Usado nos botões “Abrir no …” de cada modelo e arquivo</label>
+      <select data-cfg="fatiador" style="border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;min-width:280px">
+        <option value="" ${!a.fatiador ? 'selected' : ''}>Automático (o primeiro instalado: ${esc(e.fatiador.nome)})</option>
+        ${Object.entries(c.fatiadores).map(([k, f]) => `<option value="${k}" ${a.fatiador === k ? 'selected' : ''}>${esc(f.nome)} ${f.caminho ? '· ✓ instalado' : '· não encontrado'}</option>`).join('')}
+        <option value="personalizado" ${a.fatiador === 'personalizado' ? 'selected' : ''}>Outro (informar o caminho)…</option></select>
+      <div id="fatOutro" ${a.fatiador === 'personalizado' ? '' : 'hidden'}>${campo('fatiador_nome', 'Nome do programa', a.fatiador_nome, 'ex.: Lychee, ChituBox, IdeaMaker')}
+        ${campo('fatiador_caminho', 'Caminho do programa (Mac: /Applications/Programa.app · Windows: C:\\Program Files\\…\\programa.exe)', a.fatiador_caminho, '')}</div>
+      <p class="hint">Em uso agora: <b>${esc(e.fatiador.nome)}</b>${e.fatiador.caminho ? ` (${esc(e.fatiador.caminho)})` : ' · <span class="warn">não encontrado neste computador</span>'}. O cálculo automático de tempo e peso (fatiar_u1) continua usando o executável do Snapmaker Orca/OrcaSlicer configurado em Programas.</p>
+      ${campo('importar_de', 'Pastas para importar (uma por linha; ex.: Downloads)', (a.importar_de || []).join('\n'), e.importar_de.join(' | '))}
+      ${campo('backup_externo', 'Pasta do backup diário (de preferência em outro disco)', a.backup_externo, e.backup_externo)}
+      <h5 style="margin-top:14px">Programas</h5>
+      ${APPS.map(([k, l]) => campo('apps.' + k, l, a.apps?.[k], e.apps[k], c.existe[k])).join('')}
+      ${campo('porta', 'Porta do servidor local (precisa reiniciar o servidor)', a.porta, '8765')}
+      <div class="frm"><button class="btn pri" id="cfgSalvar">Salvar configuração</button><span id="cfgMsg" class="hint"></span></div>`;
+    sub.querySelector('[data-cfg="importar_de"]').outerHTML = `<textarea data-cfg="importar_de" rows="3" placeholder="${esc(e.importar_de.join('\n'))}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">${esc((a.importar_de || []).join('\n'))}</textarea>`;
+    sub.querySelector('[data-cfg="fatiador"]').onchange = ev => { $('#fatOutro').hidden = ev.target.value !== 'personalizado'; };
+    cardAtualizar();
+    $('#cfgSalvar').onclick = async () => {
+      const v = k => sub.querySelector(`[data-cfg="${k}"]`).value;
+      const body = {plataforma: v('plataforma'), fatiador: v('fatiador'), fatiador_nome: v('fatiador_nome'), fatiador_caminho: v('fatiador_caminho'), importar_de: v('importar_de').split('\n'), backup_externo: v('backup_externo'), porta: v('porta'),
+        apps: Object.fromEntries(APPS.map(([k]) => [k, v('apps.' + k)]))};
+      const r = await post('/api/config', body); $('#cfgMsg').textContent = r.ok ? '✓ Salvo. Recarregue a página (Cmd+R) para os botões usarem o novo fatiador.' : '⚠ ' + (r.erro || 'falhou');
+      setTimeout(pnTarefas, 800);
+    };
+  }
+  $('#pnC').querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { tarefaSub = b.dataset.sub; pnTarefas(); });
+  if ($('#pararExt')) $('#pararExt').onclick = async () => { if (!confirm('Parar o fatiador que está rodando em background? O que já foi fatiado fica salvo.')) return;
+    await post('/api/tarefas', {acao: 'parar_fatiador'}); setTimeout(pnTarefas, 800); };
+  if ($('#irCapas')) $('#irCapas').onclick = () => pnOpen('problemas');
+  if ($('#capaGo2')) $('#capaGo2').onclick = () => capasLote();
+  if ($('#prGo')) $('#prGo').onclick = () => { $('#prMsg').textContent = '✓ ' + recalcularPrecos($('#prSoU1').checked); $('#prCsv').disabled = false; setTimeout(pnTarefas, 600); };
+  if ($('#prCsv')) $('#prCsv').onclick = () => tabelaPrecosCSV();
+  if ($('#prCfg')) $('#prCfg').onclick = () => { $('#pn').close(); cfgOpen(); };
+  capaUI();
+  if ($('#logX')) $('#logX').onclick = () => { tarefaLog = ''; $('#logBox').hidden = true; };
+  $('#pnC').querySelectorAll('[data-log]').forEach(b => b.onclick = () => { tarefaLog = b.dataset.log; mostraLog(); $('#logBox').scrollIntoView({block: 'nearest'}); });
+  $('#pnC').querySelectorAll('[data-ta]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.ti, ac = b.dataset.ta;
+    if (ac === 'parar' && !confirm('Parar esta tarefa?')) return;
+    if (ac === 'rodar' && id === 'perfis' && !confirm('Reler os perfis muda a assinatura e o fatiador vai refazer TODOS os arquivos. Continuar?')) return;
+    b.disabled = true;
+    const r = await post('/api/tarefas', {id, acao: ac});
+    if (r.erro) alert(r.erro);
+    if (ac === 'rodar' && r.run) tarefaLog = r.run;
+    setTimeout(pnTarefas, 500);
+  });
+  mostraLog();
+  clearInterval(tarefasT);
+  if (rod.length || d.externo) tarefasT = setInterval(() => { if ($('#pn').open && pnAba === 'tarefas' && !['cfg','menu','perfil'].includes(tarefaSub)) pnTarefas(); else clearInterval(tarefasT); }, 3000);
+}
+let tarefaSub = 'acoes';
+// ---- atualizações do STL Navigator (git pull ou zip do GitHub) ----
+async function cardAtualizar(verificar){
+  const box = $('#atuCard'); if (!box) return;
+  box.innerHTML = `<div class="prob"><b>🔄</b><div style="flex:1">${verificar ? 'Verificando…' : 'Carregando…'}</div></div>`;
+  let v; try { v = await (await fetch('/api/versao' + (verificar ? '?verificar=1' : ''), {cache:'no-store'})).json(); } catch { v = {erro: 'servidor sem resposta'}; }
+  const quando = v.quando ? new Date(v.quando * 1000).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : 'nunca';
+  box.innerHTML = `<div class="prob" style="align-items:flex-start"><b>🔄</b><div style="flex:1"><b>STL Navigator ${esc(v.local || '?')}</b> <small>(${v.modo === 'git' ? 'instalado com git' : 'instalado de um zip'})</small><br>
+      ${v.erro ? `<small class="warn">${esc(v.erro)}</small>` : v.ha_nova ? `<b style="color:var(--acc)">Versão ${esc(v.remota)} disponível</b>${v.atras ? ` <small>(${v.atras} mudança${v.atras > 1 ? 's' : ''})</small>` : ''}`
+        : `<small>✓ Você está na versão mais nova${v.remota ? ' (' + esc(v.remota) + ')' : ''}.</small>`}
+      <br><small style="opacity:.75">Última verificação: ${quando}${v.mudancas_locais?.length ? ' · <span class="warn">há mudanças locais no código: atualize pelo git</span>' : ''}</small>
+      ${v.ha_nova && v.novidades ? `<details style="margin-top:6px" open><summary><small>O que muda</small></summary><pre style="white-space:pre-wrap;font-size:11.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:220px;overflow:auto">${esc(v.novidades)}</pre></details>` : ''}
+      <div id="atuMsg" class="hint"></div></div>
+    <div style="display:flex;gap:6px;flex:none">${v.ha_nova ? '<button class="btn pri" id="atuGo">⬆ Atualizar agora</button>' : ''}<button class="btn" id="atuVer">Verificar agora</button></div></div>`;
+  $('#atuVer').onclick = () => cardAtualizar(true);
+  if ($('#atuGo')) $('#atuGo').onclick = async () => {
+    if (!confirm(`Atualizar para a versão ${v.remota}? O servidor reinicia sozinho (leva alguns segundos). Seus dados não mudam.`)) return;
+    $('#atuGo').disabled = $('#atuVer').disabled = true; $('#atuMsg').textContent = 'Baixando e instalando…';
+    const r = await post('/api/atualizar', {}).catch(e => ({erro: String(e)}));
+    if (!r.ok) { $('#atuMsg').innerHTML = `<span class="warn">⚠ ${esc(r.erro || 'falhou')}</span>`; $('#atuGo').disabled = $('#atuVer').disabled = false; return; }
+    $('#atuMsg').textContent = `✓ Atualizado de ${r.de} para ${r.para}. Reiniciando o servidor…`;
+    for (let i = 0; i < 60; i++) { await new Promise(x => setTimeout(x, 1000));
+      try { const x = await (await fetch('/api/versao', {cache:'no-store'})).json(); if (x.local === r.para && i > 1) { location.reload(); return; } } catch {} }
+  };
+}
+// ---- editor do menu: áreas (emoji, nome, ordem) e em qual área cada categoria fica ----
+let menuRasc = null;
+// ---- perfil de fatiamento: Fatiador › Fabricante › Impressora › Bico › Processo › Filamento ----
+let PF = null;
+async function perfilEditor(sub){
+  const q = PF ? `?f=${encodeURIComponent(PF.fatiador)}&fab=${encodeURIComponent(PF.fabricante || '')}&maq=${encodeURIComponent(PF.maquina || '')}` : '';
+  const r = await (await fetch('/api/perfis' + q, {cache:'no-store'})).json();
+  if (!PF) { PF = {...r.atual, filamentos: [...r.atual.filamentos]}; return perfilEditor(sub); }
+  const maqs = r.maquinas, imps = [...new Set(maqs.map(m => m.impressora))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const maqSel = maqs.find(m => m.nome === PF.maquina);
+  const imp = maqSel?.impressora || PF.impressora || imps[0];
+  const bicos = maqs.filter(m => m.impressora === imp);
+  const est = 'border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit;width:100%';
+  const sel = (id, rot, opts, val, extra = '') => `<label style="display:block;margin:10px 0 3px;font-size:12px;color:var(--ink2)">${rot}</label>
+    <select id="${id}" style="${est}" ${extra}>${opts.map(([v, l, dis]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''} ${dis ? 'disabled' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const ordena = arr => [...arr].sort((a, b) => (b.usuario - a.usuario) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  const filOpts = [['', '— nenhum —'], ...ordena(r.filamentos).map(f => [f.nome, `${f.usuario ? '★ ' : ''}${f.nome}${f.tipo ? ' · ' + f.tipo : ''}`])];
+  const ap = r.aplicado, igual = ap && ['fatiador','fabricante','maquina','processo'].every(k => ap[k] === PF[k]) && JSON.stringify(ap.filamentos) === JSON.stringify(PF.filamentos.filter(Boolean));
+  sub.innerHTML = `<p class="hint" style="margin-top:0">Perfil usado no <b>cálculo automático</b> de tempo e peso (fatiar_u1) — os mesmos presets do seu fatiador, inclusive os que você criou (★). A ordem segue o fatiador: Fatiador › Fabricante › Impressora › Bico › Processo › Filamento.</p>
+    <div class="prob"><b>🎛</b><div style="flex:1">Em uso agora: <b>${ap ? esc(`${ap.maquina} · ${ap.processo} · ${ap.filamentos.join(', ')}`) : 'perfil padrão (Snapmaker U1 0,4 · 0,20 mm Standard · 3DPrime PLA)'}</b>
+      <br><small>Presets lidos de: ${esc(r.perfis_app || 'não encontrado')}${r.perfis_usuario?.length ? ' + seus presets em ' + esc(r.perfis_usuario.join(', ')) : ''}</small></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
+      <div>${sel('pfF', '1. Fatiador', Object.entries(r.fatiadores).map(([k, f]) => [k, f.nome + (f.caminho ? '' : ' (não instalado)'), !f.caminho]), PF.fatiador)}</div>
+      <div>${sel('pfFab', '2. Fabricante', r.fabricantes.map(x => [x, x]), PF.fabricante)}</div>
+      <div>${sel('pfImp', '3. Impressora', imps.map(x => [x, x]), imp)}</div>
+      <div>${sel('pfMaq', '4. Bico / variante', bicos.map(m => [m.nome, `${m.bico ? m.bico + ' mm · ' : ''}${m.nome}${m.usuario ? ' ★' : ''}`]), PF.maquina)}</div>
+      <div style="grid-column:1/-1">${sel('pfProc', '5. Processo (camada / qualidade)', ordena(r.processos).map(p => [p.nome, (p.usuario ? '★ ' : '') + p.nome]), PF.processo)}</div>
+      <div>${sel('pfFil1', '6. Filamento principal (usado no cálculo)', filOpts.slice(1), PF.filamentos[0])}</div>
+      <div>${sel('pfFil2', 'Filamento extra (opcional, ex.: PETG)', filOpts, PF.filamentos[1] || '')}</div>
+    </div>
+    <div class="frm"><button class="btn pri" id="pfAplicar" ${igual ? 'disabled' : ''}>Aplicar perfil</button><button class="btn" id="pfDesfaz">Desfazer</button>
+      <span id="pfMsg" class="hint">${igual ? '✓ É o perfil em uso.' : '⚠ Diferente do perfil em uso — aplique para valer.'}</span></div>
+    <div class="hint">Trocar o perfil muda a “assinatura” do fatiamento: o fatiador refaz <b>todos</b> os arquivos com o perfil novo (horas). Os resultados antigos ficam guardados e voltam se você reaplicar o perfil antigo. Não dá para aplicar com o fatiador rodando.</div>`;
+  const muda = async (campo, v) => { PF[campo] = v;
+    if (campo === 'fatiador') { PF.fabricante = ''; PF.maquina = ''; PF.processo = ''; }
+    if (campo === 'fabricante') { PF.maquina = ''; PF.processo = ''; }
+    if (campo === 'maquina') PF.processo = '';
+    await perfilEditor(sub);
+    // escolhe o primeiro válido quando o anterior sumiu
+    const ajusta = (id, campoPF) => { const s = $(id); if (s && !PF[campoPF] && s.options.length) { PF[campoPF] = s.value; return true; } };
+    if (ajusta('#pfFab', 'fabricante') || ajusta('#pfMaq', 'maquina') || ajusta('#pfProc', 'processo')) perfilEditor(sub);
+  };
+  $('#pfF').onchange = e => muda('fatiador', e.target.value);
+  $('#pfFab').onchange = e => muda('fabricante', e.target.value);
+  $('#pfImp').onchange = e => { const m = maqs.find(x => x.impressora === e.target.value); muda('maquina', m ? m.nome : ''); };
+  $('#pfMaq').onchange = e => muda('maquina', e.target.value);
+  $('#pfProc').onchange = e => { PF.processo = e.target.value; perfilEditor(sub); };
+  $('#pfFil1').onchange = e => { PF.filamentos[0] = e.target.value; perfilEditor(sub); };
+  $('#pfFil2').onchange = e => { PF.filamentos = [PF.filamentos[0], e.target.value].filter(Boolean); perfilEditor(sub); };
+  $('#pfDesfaz').onclick = () => { PF = null; perfilEditor(sub); };
+  $('#pfAplicar').onclick = async () => {
+    if (!confirm('Aplicar este perfil? O fatiador vai refazer TODOS os arquivos com ele (pode levar horas). Os resultados antigos ficam guardados.')) return;
+    const body = {...PF, filamentos: PF.filamentos.filter(Boolean)};
+    const res = await post('/api/perfis', body);
+    $('#pfMsg').textContent = res.ok ? `✓ Perfil aplicado (assinatura ${res.assinatura}). Rode “Fatiar o que falta” em Executar para recalcular.` : '⚠ ' + res.erro;
+    if (res.ok) setTimeout(() => perfilEditor(sub), 1200);
+  };
+}
+function menuEditor(sub){
+  menuRasc ??= GRUPOS.filter(g => !g[3]).map(([ic, n, secs]) => [ic, n, [...secs]]);
+  const R = menuRasc, todas = Object.keys(tree).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const areaDe = x => R.findIndex(g => g[2].includes(x));
+  const semArea = todas.filter(x => areaDe(x) < 0);
+  const inp = 'border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:5px 7px;font:inherit';
+  sub.innerHTML = `<p class="hint" style="margin-top:0">Categorias novas do kit já entram sozinhas na área que combinar (organizador automático). Organize o menu da esquerda: renomeie as áreas, mude a ordem e escolha em que área cada categoria aparece. As subcategorias continuam automáticas (as repetidas ficam escondidas). Salvo na pasta, vale para este navegador e os próximos.</p>
+    <h5>Áreas</h5>
+    ${R.map(([ic, n, secs], i) => `<div class="prob" style="padding:6px 10px">
+      <input data-ic="${i}" value="${esc(ic)}" style="${inp};width:48px;text-align:center" title="Emoji">
+      <input data-nm="${i}" value="${esc(n)}" style="${inp};flex:1">
+      <small style="min-width:120px;text-align:right">${secs.length} categoria${secs.length === 1 ? '' : 's'} · ${secs.reduce((a, x) => a + (tree[x]?.n || 0), 0)} modelos</small>
+      <button class="btn" data-up="${i}" ${i ? '' : 'disabled'} title="Subir">↑</button><button class="btn" data-dn="${i}" ${i < R.length - 1 ? '' : 'disabled'} title="Descer">↓</button>
+      <button class="xb" data-rm="${i}" title="Apagar área (as categorias vão para “Outros”)">✕</button></div>`).join('')}
+    <div class="frm"><button class="btn" id="mnNova">＋ Nova área</button><button class="btn" id="mnAuto" title="Sugere áreas pelas palavras dos nomes das categorias, subcategorias e modelos">✨ Organizar automaticamente</button></div>
+    <h5>Categorias</h5>
+    <table class="tbl"><tr><th>Categoria</th><th class="n">Modelos</th><th>Área</th></tr>
+      ${todas.map(x => `<tr><td>${esc(x)}</td><td class="n">${tree[x].n}</td><td><select data-sec="${esc(x)}" style="${inp}">${R.map(([ic, n], i) => `<option value="${i}" ${areaDe(x) === i ? 'selected' : ''}>${esc(ic + ' ' + n)}</option>`).join('')}<option value="-1" ${areaDe(x) < 0 ? 'selected' : ''}>📦 Outros</option></select></td></tr>`).join('')}</table>
+    ${semArea.length ? `<p class="hint">Em “Outros”: ${semArea.map(esc).join(', ')}.</p>` : ''}
+    <div class="frm"><button class="btn pri" id="mnSalvar">Salvar menu</button><button class="btn" id="mnDesfaz">Desfazer alterações</button><button class="btn" id="mnPadrao">Restaurar padrão</button><span id="mnMsg" class="hint"></span></div>`;
+  const re = () => menuEditor(sub);
+  sub.querySelectorAll('[data-ic]').forEach(i => i.onchange = () => { R[+i.dataset.ic][0] = i.value.trim() || '•'; });
+  sub.querySelectorAll('[data-nm]').forEach(i => i.onchange = () => { R[+i.dataset.nm][1] = i.value.trim() || 'Sem nome'; re(); });
+  sub.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [R[i - 1], R[i]] = [R[i], R[i - 1]]; re(); });
+  sub.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [R[i + 1], R[i]] = [R[i], R[i + 1]]; re(); });
+  sub.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const i = +b.dataset.rm; if (!confirm(`Apagar a área “${R[i][1]}”? As categorias dela vão para “Outros”.`)) return; R.splice(i, 1); re(); });
+  sub.querySelectorAll('select[data-sec]').forEach(s => s.onchange = () => { const x = s.dataset.sec; R.forEach(g => g[2] = g[2].filter(y => y !== x)); if (+s.value >= 0) R[+s.value][2].push(x); re(); });
+  $('#mnNova').onclick = () => { const n = prompt('Nome da nova área:'); if (n?.trim()) { R.push(['📁', n.trim(), []]); re(); } };
+  $('#mnDesfaz').onclick = () => { menuRasc = null; re(); };
+  $('#mnAuto').onclick = () => { menuRasc = organizarAuto(); re();
+    const n = menuRasc.reduce((a, g) => a + g[2].length, 0), tot = Object.keys(tree).length;
+    $('#mnMsg').textContent = `✨ Sugestão: ${menuRasc.length} áreas, ${n} de ${tot} categorias classificadas${n < tot ? ' (o resto fica em “Outros”)' : ''}. Revise e clique em “Salvar menu”.`; };
+  $('#mnPadrao').onclick = () => { if (!confirm('Voltar ao menu padrão?')) return; menuRasc = JSON.parse(JSON.stringify(GRUPOS_PAD)); re(); };
+  $('#mnSalvar').onclick = () => {
+    const nomes = R.map(g => g[1]); if (new Set(nomes).size !== nomes.length) return alert('Há duas áreas com o mesmo nome.');
+    GRUPOS = JSON.parse(JSON.stringify(R)); montaGrupos();
+    salvar('menu', {areas: GRUPOS.filter(g => !g[3]), em: new Date().toISOString()});
+    if (st.grp && !GRUPOS.some(g => g[1] === st.grp)) st.grp = '';
+    renderCats(); apply(); $('#mnMsg').textContent = '✓ Menu salvo e aplicado.';
+  };
+}
+async function mostraLog(){
+  if (!tarefaLog || !$('#logPre')) return;
+  $('#logBox').hidden = false; $('#logNome').textContent = tarefaLog === 'externo' ? 'fatiador em loop (fatiar_u1.log)' : tarefaLog;
+  const t = await (await fetch('/api/tarefas/log?id=' + encodeURIComponent(tarefaLog), {cache:'no-store'})).text();
+  const pre = $('#logPre'); if (!pre) return; const fim = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 20 || !pre.textContent;
+  pre.textContent = t || '(vazio)'; if (fim) pre.scrollTop = pre.scrollHeight;
+}
+$('#pn').addEventListener('close', () => clearInterval(tarefasT));
+$('#pnBtn').onclick = () => pnOpen();
+$('#pn').addEventListener('click', e => {
+  if (e.target === $('#pn')) return $('#pn').close();
+  const a = e.target.closest('[data-abrir]'); if (a) { e.preventDefault(); $('#pn').close(); open(a.dataset.abrir); }
+});
+
+// detalhe
+const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+let abaDet = 'geral';
+function open(id){
+  const it = byId[id]; if (!it) return;
+  parar3d();
+  const pics = it.imgs.length ? it.imgs.map(href) : (it.th ? [it.th] : []);
+  const files = [...it.f].filter(f => !['.jpg','.jpeg','.png','.webp'].includes(f.e) || !it.imgs.length).sort((a,b) => (MODEL.includes(b.e)||ARCH.includes(b.e)) - (MODEL.includes(a.e)||ARCH.includes(a.e)) || b.s - a.s);
+  const kv = [['Categoria', it.sec], ['Subcategoria', it.sub], ['Escala', it.sc], ['Tempo de impressão', it.h ? String(it.h).replace('.',',') + ' h' : ''],
+    ['Filamento', it.g ? Math.round(it.g) + ' g' : ''], ['Preenchimento', it.inf], ['Cores', it.ct], ['Tamanho total', it.size ? fmtB(it.size) : ''],
+    ['Preço sugerido', it.pr ? 'R$ ' + it.pr.toFixed(2).replace('.',',') : '']].filter(x => x[1]);
+  const v3 = primeiro3d(it);
+  const idx = list.findIndex(x => x.id === it.id);
+  const nArq = files.length + it.arq.length;
+  const qx = encodeURIComponent(nomeBonito(T(it)).replace(/\.(3mf|stl|zip)$/i, '').replace(/\s*\(\d+\)\s*$/, ''));
+  const sites = [['MakerWorld', `https://makerworld.com/en/search/models?keyword=${qx}`], ['Printables', `https://www.printables.com/search/models?q=${qx}`],
+    ['Thingiverse', `https://www.thingiverse.com/search?q=${qx}`], ['Yeggi', `https://www.yeggi.com/q/${qx}/`]];
+  const v3btn = v3 ? `<button class="v3open" data-v3p="${esc(v3.p)}" data-v3m="${esc(v3.m)}" data-v3n="${esc(v3.n)}" title="${esc(v3.n)}">🧊 Ver em 3D</button>` : '';
+  $('#dlg').innerHTML = `<div class="dl">
+    <div class="gal">
+      <div class="main">${v3btn}${pics.length ? `<img id="big" src="${esc(pics[0])}" alt="">` : '<div class="noimg" style="color:#666;font-size:60px">▲</div>'}</div>
+      ${pics.length > 1 ? `<div class="strip">${pics.map((p,i) => `<img src="${esc(p)}" data-i="${i}" class="${i ? '' : 'on'}" loading="lazy" alt="">`).join('')}</div>` : ''}
+    </div>
+    <div class="info" style="position:relative">
+      <button class="x" id="close" aria-label="Fechar">×</button>
+      ${idx >= 0 ? `<span class="navpos" title="Use as setas ← → do teclado">← ${idx + 1} de ${list.length} →</span>` : ''}
+      <div class="crumbs">${esc(it.id)}${it.b ? ' · ' + esc(it.b) : ''}</div>
+      <h3 id="titBox"><span id="tit">${esc(T(it))}</span><button class="ren" id="renBtn" title="Renomear (só no navegador; o arquivo não muda)">✎</button></h3>
+      ${av(it.id).nm ? `<div class="hint" style="margin-top:0">Nome original: ${esc(it.t)}</div>` : ''}
+      ${it.ok ? '' : '<div class="tag pend" style="display:inline-block;margin-top:4px">Download pendente</div>'}
+      <div class="topacts">
+        ${v3 && SRV ? `<button class="btn pri" data-orp="${esc(v3.p)}" data-orm="${esc(v3.m)}" title="${esc(v3.n)}">🖨 Abrir no ${esc(FAT)}</button>` : ''}
+        ${v3 && SRV ? WEB.map(([n, u, ic, d], i) => `<button class="btn" data-web="${i}" data-wp="${esc(v3.p)}" data-wm="${esc(v3.m)}" title="${esc(n)}: ${esc(d)} — abre o site e mostra o arquivo para arrastar">${ic} ${esc(n)}</button>`).join('') : ''}
+        ${SRV ? '<button class="btn" id="abrirPasta">📂 Abrir pasta</button>' : `<a class="btn" href="${esc(href(it.dir))}/" target="_blank">📂 Abrir pasta</a>`}
+        ${SRV ? '<button class="btn" id="finder">Mostrar no Finder</button>' : ''}
+        <button class="btn" id="copy">Copiar caminho</button>
+        ${it.drive ? `<a class="btn" href="${esc(it.drive)}" target="_blank" rel="noopener">Google Drive ↗</a>` : ''}
+      </div>
+      <div class="dtabs">${[['geral','Visão geral'],['arq',`Arquivos (${nArq})`],['custo','Custo e venda']].map(([k,l]) => `<button class="pill ${k === abaDet ? 'on' : ''}" data-dt="${k}">${l}</button>`).join('')}</div>
+      <div class="dt ${abaDet === 'geral' ? 'on' : ''}" data-dt="geral">
+      <div class="box" id="myBox"></div>
+      <div class="kv">${kv.map(([k,v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>
+      ${qualBox(it)}
+      ${it.dup ? `<div class="box"><h5>♊ Arquivos repetidos em outros modelos</h5><div class="files">${it.dup.map(([o, n, s]) => `<a href="#" data-goto="${esc(o)}"><span class="ext">↗</span><span class="nm">${esc(n)} · em <b>${esc(byId[o]?.t || o)}</b></span><span class="sz">${fmtB(s)}</span></a>`).join('')}</div>
+        <div class="hint">Mesmo conteúdo (tamanho + CRC32). Pode apagar uma das cópias para liberar espaço.</div></div>` : ''}
+      <div class="box"><h5>Procurar este modelo em outros sites</h5><div class="ext-links">${sites.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n} ↗</a>`).join('')}</div>
+        <div class="hint">Busca pelo nome “${esc(decodeURIComponent(qx))}”: acha versões, fotos de quem imprimiu e remixes.</div></div>
+      ${it.d ? `<p class="desc">${esc(it.d)}</p>` : ''}
+      </div>
+      <div class="dt ${abaDet === 'arq' ? 'on' : ''}" data-dt="arq">
+      <div class="files">${files.map(f => { const ext = f.e.slice(1).toUpperCase() || '?'; const m = MODEL.includes(f.e) || ARCH.includes(f.e);
+        const v3 = ['.stl','.3mf'].includes(f.e) ? `<button class="v3b" data-v3p="${esc(f.p)}" title="Ver em 3D">3D</button>${SRV ? `<button class="orb" data-orp="${esc(f.p)}" data-orm="" title="Abrir no ${esc(FAT)}">${esc(FATC)}</button>${WEB.map(([n, , ic], i) => `<button class="orb" data-web="${i}" data-wp="${esc(f.p)}" data-wm="" title="Abrir no ${esc(n)}">${ic}</button>`).join('')}` : ''}` : '';
+        return `<a href="${esc(href(f.p))}" target="_blank"><span class="ext ${m ? 'm' : ''}">${esc(ext)}</span><span class="nm" title="${esc(f.p)}">${esc(f.p.split('/').slice(2).join('/'))}</span><span class="sz">${fmtB(f.s)}</span>${v3}</a>`; }).join('') || '<a>Nenhum arquivo baixado ainda.</a>'}</div>
+      ${it.arq.length ? `<details class="inz" ${it.arq.length <= 12 ? 'open' : ''}><summary><b>Dentro dos compactados</b> · ${it.arq.length} arquivo${it.arq.length > 1 ? 's' : ''}, ${it.z.length} de modelo 3D</summary>
+        <div class="files" style="margin-top:6px;max-height:260px;overflow:auto">${it.arq.slice(0,400).map(([n,s,a]) => { const e = n.slice(n.lastIndexOf('.')).toLowerCase(); const m = MODEL.includes(e);
+          const v3 = ['.stl','.3mf'].includes(e) ? `<button class="v3b" data-v3p="${esc(it.dir + '/' + a)}" data-v3m="${esc(n)}" title="Ver em 3D sem extrair">3D</button>${SRV ? `<button class="orb" data-orp="${esc(it.dir + '/' + a)}" data-orm="${esc(n)}" title="Extrai só este arquivo e abre no ${esc(FAT)}">${esc(FATC)}</button>${WEB.map(([n, , ic], i) => `<button class="orb" data-web="${i}" data-wp="${esc(it.dir + '/' + a)}" data-wm="${esc(n)}" title="Extrai este arquivo e abre no ${esc(n)}">${ic}</button>`).join('')}` : ''}` : '';
+          return `<a title="em ${esc(a)}"><span class="ext ${m ? 'm' : ''}">${esc(e.slice(1).toUpperCase() || '?')}</span><span class="nm">${esc(n)}</span><span class="sz">${fmtB(s)}</span>${v3}</a>`; }).join('')}</div>
+        <div class="hint">Os botões 3D e ${esc(FATC)} abrem o arquivo sem extrair o compactado inteiro.</div></details>`
+        : it.z?.length ? `<div class="inz"><b>Dentro dos ZIPs:</b> ${esc(it.z.slice(0,40).join(', '))}</div>` : ''}
+      <div class="hint">Dica: “${esc(FATC)}” abre o arquivo direto no ${esc(FAT)}; “3D” mostra a peça aqui. Troque o fatiador em Painel › Tarefas › Sistema.</div>
+      </div>
+      <div class="dt ${abaDet === 'custo' ? 'on' : ''}" data-dt="custo">
+      ${costBox(it) || '<p class="hint">Sem tempo e peso ainda (modelo não fatiado e sem dados do kit).</p>'}
+      <div class="box" id="vpBox"></div>
+      </div>
+    </div></div>`;
+  myBox(it); vpBox(it);
+  $('#dlg').dataset.id = it.id;
+  if (!$('#dlg').open) $('#dlg').showModal();
+  $('#close').onclick = () => $('#dlg').close();
+  $('#dlg').querySelectorAll('[data-dt]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { abaDet = b.dataset.dt;
+    $('#dlg').querySelectorAll('button[data-dt]').forEach(x => x.classList.toggle('on', x === b));
+    $('#dlg').querySelectorAll('div.dt').forEach(x => x.classList.toggle('on', x.dataset.dt === abaDet)); }; });
+  $('#renBtn').onclick = () => {
+    $('#titBox').innerHTML = `<input id="renIn" value="${esc(T(it))}">`; const i = $('#renIn'); i.focus(); i.select();
+    const fim = salva => { if (salva) { const v = i.value.trim(); setAv(it.id, {nm: v && v !== it.t ? v : ''}); refreshCard(it); } open(it.id); };
+    i.onkeydown = e => { if (e.key === 'Enter') fim(true); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fim(false); } };
+    i.onblur = () => fim(true);
+  };
+
+  // caminho completo no disco: o arquivo (se o modelo tem um só arquivo de modelo) ou a pasta
+  const modelos = it.f.filter(f => MODEL.includes(f.e) || ARCH.includes(f.e)), alvoRel = modelos.length === 1 ? modelos[0].p : it.dir;
+  const caminhoAbs = SRV?._kit ? SRV._kit + '/' + alvoRel : decodeURIComponent(new URL(href(alvoRel), location.href).pathname);
+  $('#copy').title = caminhoAbs;
+  if ($('#finder')) $('#finder').onclick = () => revelar(it.f[0]?.p || it.dir);
+  $('#copy').onclick = e => { navigator.clipboard?.writeText(caminhoAbs); e.target.textContent = 'Copiado ✓'; };
+  const revelar = p => fetch('/api/revelar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({p})});
+  if ($('#abrirPasta')) $('#abrirPasta').onclick = () => revelar(it.dir);
+  $('#dlg').querySelectorAll('.strip img').forEach(im => im.onclick = () => {
+    $('#big').src = im.src; $('#dlg').querySelectorAll('.strip img').forEach(x => x.classList.toggle('on', x === im)); });
+}
+$('#dlg').addEventListener('click', e => {
+  if (e.target === $('#dlg')) return $('#dlg').close();
+  const b = e.target.closest('[data-v3p]'); if (b) { e.preventDefault(); e.stopPropagation(); ver3d(b.dataset.v3p, b.dataset.v3m || '', b.dataset.v3n || b.closest('a')?.querySelector('.nm')?.textContent || ''); return; }
+  const g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); open(g.dataset.goto); return; }
+  const w = e.target.closest('[data-web]'); if (w) { e.preventDefault(); e.stopPropagation(); abrirWeb(+w.dataset.web, w.dataset.wp, w.dataset.wm || '', w); return; }
+  const o = e.target.closest('[data-orp]'); if (o) { e.preventDefault(); e.stopPropagation(); abrirOrca(o.dataset.orp, o.dataset.orm || '', o); }
+});
+async function abrirWeb(i, p, m, bt){
+  const [nome, url, , , limite] = WEB[i];
+  window.open(url, '_blank', 'noopener');   // abre já no clique (senão o navegador bloqueia o pop-up)
+  const t = bt.textContent; bt.disabled = true;
+  try {
+    const r = await post('/api/preparar', {p, m});
+    if (r.erro) throw new Error(r.erro);
+    alert(`${nome} aberto numa aba nova.\n\nO arquivo “${r.arquivo}” está selecionado no ${navigator.platform.startsWith('Win') ? 'Explorer' : 'Finder'}: arraste-o para a página do ${nome}.`
+      + (limite && r.mb > limite ? `\n\nAtenção: o arquivo tem ${String(r.mb).replace('.', ',')} MB; o ${nome} avisa que acima de ${limite} MB pode ficar lento ou falhar.` : ''));
+  } catch (e) { alert('Não consegui preparar o arquivo: ' + (e.message || e)); }
+  bt.disabled = false; bt.textContent = t;
+}
+async function abrirOrca(p, m, bt){
+  if (!SRV) return alert('Precisa do servidor local (Abrir Navegador.command).');
+  const t = bt.textContent; bt.textContent = 'Abrindo…'; bt.disabled = true;
+  try { const r = await (await fetch('/api/orca', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({p, m})})).json();
+    bt.textContent = r.ok ? '✓ Enviado ao ' + (r.fatiador || FATC) : '⚠ ' + (r.erro || 'falhou'); if (r.erro) alert(r.erro); }
+  catch { bt.textContent = '⚠ falhou'; }
+  setTimeout(() => { bt.textContent = t; bt.disabled = false; }, 2500);
+}
+$('#dlg').addEventListener('close', () => parar3d());
+$('#dlg').addEventListener('close', () => { if ([...st.show].some(k => ['fav','rated','quero','feito','falhou','nota','vendido','prod'].includes(k)) || st.tags.size || st.sort === 'stars') apply(); });
+
+// eventos
+let tq;
+$('#q').addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => { st.q = e.target.value.trim(); apply(); }, 120); });
+$('#sort').addEventListener('change', e => { st.sort = e.target.value; apply(); });
+$('#more').onclick = more;
+$('#grid').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return;
+  if (selModo) { const id = c.dataset.id; SEL.has(id) ? SEL.delete(id) : SEL.add(id); c.classList.toggle('sel', SEL.has(id)); bulkBar(); return; }
+  open(c.dataset.id); });
+$('#side').addEventListener('click', e => {
+  const c = e.target.closest('.cat');
+  if (c) {
+    const g = c.dataset.grp || '', sec = c.dataset.sec || '', sub = c.dataset.sub || '', k = g ? chaveG(g) : chave(sec, sub), subs = c.nextElementSibling?.classList.contains('subs') ? c.nextElementSibling : null;
+    const alterna = abrir => { abrir ? abertos.add(k) : abertos.delete(k); c.classList.toggle('open', abrir); subs?.classList.toggle('show', abrir); };
+    if (e.target.closest('[data-tg]')) { alterna(!abertos.has(k)); return; }   // seta: só expande/recolhe
+    if (g) { if (subs) alterna(st.grp === g && !st.sec ? !abertos.has(k) : true); st.grp = g; st.sec = st.sub = ''; apply(); window.scrollTo({top:0}); return; }
+    if (!sec) { st.grp = st.sec = st.sub = ''; apply(); return; }                // "Todos os modelos"
+    if (subs) alterna(st.sec === sec && st.sub === sub ? !abertos.has(k) : true); // 2º clique no mesmo = recolhe
+    st.grp = ''; st.sec = sec; st.sub = sub; apply(); window.scrollTo({top:0}); $('#side').classList.remove('show'); return;
+  }
+  const t = e.target.closest('[data-type]'); if (t) { st.types.has(t.dataset.type) ? st.types.delete(t.dataset.type) : st.types.add(t.dataset.type); apply(); return; }
+  const tg = e.target.closest('[data-tag]'); if (tg) { st.tags.has(tg.dataset.tag) ? st.tags.delete(tg.dataset.tag) : st.tags.add(tg.dataset.tag); apply(); return; }
+  const s = e.target.closest('[data-show]'); if (s) { st.show.has(s.dataset.show) ? st.show.delete(s.dataset.show) : st.show.add(s.dataset.show); apply(); }
+});
+$('#active').addEventListener('click', e => {
+  const k = e.target.closest('[data-clear]')?.dataset.clear; if (!k) return;
+  if (k === 'all') { st.q = ''; st.grp = st.sec = st.sub = ''; st.types.clear(); st.show.clear(); st.tags.clear(); }
+  else if (k === 'q') st.q = ''; else if (k === 'sec') st.sec = st.sub = ''; else if (k === 'grp') st.grp = '';
+  else if (k.startsWith('tag:')) st.tags.delete(k.slice(4));
+  else if (k.startsWith('type:')) st.types.delete(k.slice(5)); else if (k.startsWith('show:')) st.show.delete(k.slice(5));
+  $('#q').value = st.q; apply();
+});
+$('#catsFecha').onclick = () => { abertos.clear(); renderCats(); marcaCats(); };
+$('#menuBtn').onclick = () => $('#side').classList.toggle('show');
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('#q') && !$('#dlg').open) { e.preventDefault(); $('#q').focus(); }
+  const digitando = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
+  if ($('#dlg').open && !digitando && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    const i = list.findIndex(x => x.id === $('#dlg').dataset.id); if (i < 0) return;
+    const j = i + (e.key === 'ArrowRight' ? 1 : -1); if (j < 0 || j >= list.length) return;
+    e.preventDefault(); if (j >= shown) more(); open(list[j].id);
+  }
+});
+
+// ---- ajuda da busca ----
+$('#ajudaBtn').onclick = () => {
+  const L = [['caneca time', 'tem as duas palavras (em qualquer ordem)'], ['"caneca de time"', 'frase exata'], ['funko ou pokemon', 'uma OU outra'],
+    ['-funko  ou  não funko', 'sem a palavra'], ['tag="pote monjaro"', 'com a etiqueta (use aspas se tiver espaço)'], ['-tag=venda', 'sem a etiqueta'],
+    ['h<2', 'tempo de impressão menor que 2 h (também h>, h<=, h>=)'], ['g<50', 'menos de 50 g de filamento'], ['lucro>15', 'lucro por peça acima de R$ 15'],
+    ['custo<10', 'custo de produção abaixo de R$ 10'], ['pq>=80', 'nota “pronto para imprimir” 80 ou mais'], ['mb>100', 'arquivos com mais de 100 MB'],
+    ['estrelas>=4', 'que você deu 4 ou 5 estrelas'], ['tri>500000', 'malhas muito detalhadas'], ['monjaro h<3 lucro>10', 'combine à vontade']];
+  $('#ajuda').innerHTML = `<div style="display:flex;align-items:center"><h3 style="margin:0;flex:1">Como buscar</h3><button class="xb" style="font-size:24px" onclick="this.closest('dialog').close()">×</button></div>
+    <p class="hint">A busca procura no nome, categoria, arquivos (inclusive dentro de ZIP/RAR), etiquetas, anotações e nome que você deu. Clique num exemplo para testar.</p>
+    <table>${L.map(([c, d]) => `<tr><td><code data-ex="${esc(c.split('  ')[0])}" style="cursor:pointer">${esc(c)}</code></td><td>${esc(d)}</td></tr>`).join('')}</table>`;
+  $('#ajuda').showModal();
+  $('#ajuda').querySelectorAll('[data-ex]').forEach(c => c.onclick = () => { $('#q').value = st.q = c.dataset.ex; $('#ajuda').close(); apply(); });
+};
+$('#ajuda').addEventListener('click', e => { if (e.target === $('#ajuda')) $('#ajuda').close(); });
+
+// ---- seleção em massa (ideia do Manyfold: bulk edit) ----
+function bulkBar(){
+  const b = $('#bulk'); b.hidden = !selModo; if (!selModo) return;
+  b.innerHTML = `<b>${SEL.size}</b> selecionado${SEL.size === 1 ? '' : 's'}
+    <button class="btn" data-b="todos">Selecionar os ${list.length} da lista</button><button class="btn" data-b="limpar">Limpar</button><span class="sep"></span>
+    <input id="bTag" placeholder="etiqueta" style="width:130px" list="bTags"><datalist id="bTags">${[...new Set(Object.values(AV).flatMap(a => a.t || []))].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+    <button class="btn" data-b="tag+">＋ Etiqueta</button><button class="btn" data-b="tag-">− Etiqueta</button><span class="sep"></span>
+    <select id="bSt"><option value="">Status…</option>${STATUS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}<option value="-">(limpar status)</option></select>
+    <button class="btn" data-b="fav">❤ Favoritar</button><button class="btn" data-b="prod">🖨 Produção</button><span class="sep"></span>
+    <button class="btn pri" data-b="sair">Concluir</button>`;
+  $('#bSt').onchange = e => { const v = e.target.value; if (!v) return; aplicaSel(id => setAv(id, {s: v === '-' ? '' : v}), `Status aplicado`); };
+}
+function aplicaSel(fn, msg){
+  if (!SEL.size) return alert('Selecione modelos primeiro (clique nos cards).');
+  for (const id of SEL) fn(id);
+  avInfo(); apply(); bulkBar(); syncMsg('✓ ' + msg + ` em ${SEL.size} modelo(s)`);
+}
+$('#selBtn').onclick = () => { selModo = !selModo; if (!selModo) SEL.clear(); $('#selBtn').classList.toggle('on', selModo);
+  $('#selBtn').textContent = selModo ? '✕ Sair da seleção' : '☑ Selecionar'; apply(); bulkBar(); };
+$('#bulk').addEventListener('click', e => {
+  const k = e.target.dataset?.b; if (!k) return;
+  const tag = ($('#bTag')?.value || '').trim().toLowerCase();
+  if (k === 'todos') { list.forEach(it => SEL.add(it.id)); apply(); bulkBar(); }
+  if (k === 'limpar') { SEL.clear(); apply(); bulkBar(); }
+  if (k === 'sair') $('#selBtn').click();
+  if (k === 'tag+' && tag) aplicaSel(id => setAv(id, {t: [...new Set([...(av(id).t || []), tag])]}), `Etiqueta “${tag}” adicionada`);
+  if (k === 'tag-' && tag) aplicaSel(id => setAv(id, {t: (av(id).t || []).filter(t => t !== tag)}), `Etiqueta “${tag}” removida`);
+  if (k === 'fav') aplicaSel(id => setAv(id, {f: true}), 'Favoritado');
+  if (k === 'prod') aplicaSel(id => { const it = byId[id]; PROD.push({i: uid(), id, t: T(it), q: 1, fil: '', d: hoje()}); }, 'Adicionado à produção'), salvar('producao', PROD);
+});
+
+readHash(); $('#q').value = st.q; $('#sort').value = st.sort; avInfo();
+if (SRV) fetch('/api/versao', {cache:'no-store'}).then(r => r.json()).then(v => { if (!v.ha_nova) return;
+  const b = document.createElement('button'); b.className = 'icon-btn'; b.textContent = `⬆ Versão ${v.remota}`; b.title = 'Há uma versão nova do STL Navigator — clique para ver e atualizar';
+  b.style.cssText = 'border-color:var(--acc);color:var(--acc)'; b.onclick = () => { tarefaSub = 'cfg'; pnOpen('tarefas'); };
+  $('#pnBtn').before(b); }).catch(() => {});
+syncMsg(SRV ? (IMPORT ? '✓ Dados do Safari trazidos para a pasta' : '✓ Salvando na pasta') : (SERVER ? '⚠ Servidor sem resposta' : ''), SERVER && !SRV);
+if (!SERVER) {  // aberto direto do Finder: oferece levar tudo para o servidor (que salva em disco)
+  const b = document.createElement('button'); b.className = 'icon-btn'; b.textContent = '💾 Levar para a pasta';
+  b.title = 'Antes: dê duplo clique em “Abrir Navegador.command” na pasta Kit STL. Leva avaliações, custos, vendas e produção deste navegador para Kit STL/_meus_dados.';
+  b.onclick = () => { const d = {}; for (const k of ['avaliacoes','custos','vendas','producao','filamentos','prefs']) { const v = LS(k); if (v != null) d[k] = v; }
+    location.href = 'http://127.0.0.1:8765/Navegador/index.html#importar=' + encodeURIComponent(JSON.stringify(d)); };
+  $('#sync').replaceWith(b);
+}
+const deep = new URLSearchParams(location.hash.slice(1)).get('m');
+apply();
+if (deep) open(deep);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+"""Servidor local do navegador do Kit STL (só nesta máquina: 127.0.0.1).
+
+Uso:  python3 servidor.py ["<pasta Kit STL>"] [--porta 8765] [--sem-abrir]
+      (ou dê duplo clique em "Abrir Navegador.command" na pasta Kit STL)
+
+Por que existe:
+- Seus ajustes (avaliações, custos, vendas, produção, filamentos) passam a ser salvos em
+  disco, em Kit STL/_meus_dados/meus_dados.json, e não só no Safari (que pode apagar).
+- Permite o visualizador 3D: lê STL/3MF soltos e de dentro de ZIP/RAR/7Z sem extrair.
+
+Rotas:
+  GET  /                         -> redireciona para /Navegador/index.html
+  GET  /<caminho>                -> arquivos da pasta Kit STL
+  GET  /api/dados                -> {"avaliacoes":..., "custos":..., ...}
+  POST /api/dados                -> {"chave": "...", "valor": ...}  grava uma chave
+  GET  /api/arquivo?p=..&m=..    -> arquivo p (ou o membro m dentro do compactado p)
+  POST /api/revelar              -> {"p": "..."} mostra o arquivo no Finder
+
+Backup: cada gravação guarda uma cópia em _meus_dados/backup/ (no máximo 1 a cada 10 min,
+mantém as 60 últimas) e, 1 vez por dia, copia _meus_dados e os caches caros (fatiamento,
+malhas) para ~/Documents/Kit STL - backup/ (no disco interno, outro disco = proteção extra).
+"""
+import base64, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse, webbrowser, zipfile
+import tempfile
+if sys.stdout is None or sys.stderr is None:   # pythonw (Windows) não tem console: manda saída para um log
+    _log = open(os.path.join(tempfile.gettempdir(), 'stlnavigator-servidor.log'), 'a', encoding='utf-8', buffering=1)
+    sys.stdout = sys.stdout or _log; sys.stderr = sys.stderr or _log
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import plataforma as P   # Mac / Windows / Linux (config.json)
+
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+PORTA = int(sys.argv[sys.argv.index('--porta') + 1]) if '--porta' in sys.argv else int(P.CFG.get('porta') or 8765)
+args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and sys.argv[i - 1] != '--porta']
+# biblioteca (pasta dos modelos): argumento > config.json › biblioteca. Sem ela: assistente de primeiro uso.
+_bib = args[0] if args else P.CFG.get('biblioteca')
+if not _bib or not os.path.isdir(_bib):
+    import primeiro_uso
+    primeiro_uso.rodar(PORTA, abrir='--sem-abrir' not in sys.argv)
+    sys.exit(0)
+KIT = os.path.realpath(_bib)
+import primeiro_uso
+import atualizar as ATUALIZAR
+DADOS_DIR = os.path.join(KIT, '_meus_dados')
+DADOS = os.path.join(DADOS_DIR, 'meus_dados.json')
+BKP_DIR = os.path.join(DADOS_DIR, 'backup')
+BKP_EXT = P.CFG['backup_externo']
+CACHES = ['cache_fatiamento.json', 'cache_malhas.json', 'cache_compactados.json']
+CHAVES = {'avaliacoes', 'custos', 'vendas', 'producao', 'filamentos', 'colecoes', 'prefs', 'menu', 'precos'}
+TRAVA = threading.Lock()
+CAPAS = os.path.join(DADOS_DIR, 'capas')            # miniaturas geradas no visualizador 3D
+ORCA_TMP = P.dados(KIT, '.abrir_orca')               # membros de ZIP/RAR extraídos para abrir no fatiador
+seguro = lambda i: re.sub(r'[^A-Za-z0-9_.-]', '_', i)[:120]
+os.makedirs(CAPAS, exist_ok=True)
+sys.path.insert(0, AQUI)
+from tarefas import Tarefas
+import perfis as PERFIS
+TAREFAS = Tarefas(KIT)
+os.makedirs(BKP_DIR, exist_ok=True)
+
+
+def ler():
+    try:
+        with open(DADOS, encoding='utf-8') as fh:
+            return json.load(fh)
+    except FileNotFoundError:
+        return {}
+
+
+def gravar(d):
+    tmp = DADOS + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        json.dump(d, fh, ensure_ascii=False, indent=1)
+        fh.flush(); os.fsync(fh.fileno())
+    os.replace(tmp, DADOS)
+    # cópia de segurança versionada (no máx. 1 a cada 10 min, guarda 60)
+    bk = sorted(f for f in os.listdir(BKP_DIR) if f.startswith('meus_dados-'))
+    if not bk or time.time() - os.path.getmtime(os.path.join(BKP_DIR, bk[-1])) > 600:
+        shutil.copy2(DADOS, os.path.join(BKP_DIR, time.strftime('meus_dados-%Y%m%d-%H%M%S.json')))
+        for f in sorted(f for f in os.listdir(BKP_DIR) if f.startswith('meus_dados-'))[:-60]:
+            os.remove(os.path.join(BKP_DIR, f))
+
+
+def backup_diario():
+    """Copia _meus_dados + caches caros para o disco interno, uma vez por dia (guarda 14 dias)."""
+    while True:
+        try:
+            dia = time.strftime('%Y-%m-%d')
+            alvo = os.path.join(BKP_EXT, dia)
+            if not os.path.exists(alvo):
+                os.makedirs(alvo)
+                if os.path.exists(DADOS):
+                    shutil.copy2(DADOS, alvo)
+                for p in [P.dados(KIT, c) for c in CACHES] + [os.path.join(KIT, 'avaliacoes.json')]:
+                    if os.path.exists(p):
+                        shutil.copy2(p, alvo)
+                for velho in sorted(os.listdir(BKP_EXT))[:-14]:
+                    shutil.rmtree(os.path.join(BKP_EXT, velho), ignore_errors=True)
+                print(f'backup diário em {alvo}', flush=True)
+        except Exception as e:
+            print('backup diário falhou:', e, flush=True)
+        time.sleep(3600)
+
+
+def dentro_do_kit(rel):
+    p = os.path.realpath(os.path.join(KIT, rel))
+    if not (p == KIT or p.startswith(os.path.realpath(KIT) + os.sep)):
+        raise PermissionError(rel)
+    return p
+
+
+class H(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=KIT, **k)
+
+    def log_message(self, fmt, *a):
+        if '/api/' in (self.path or ''):
+            sys.stderr.write('%s %s\n' % (time.strftime('%H:%M:%S'), fmt % a))
+
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-cache')
+        super().end_headers()
+
+    def _json(self, obj, code=200):
+        b = json.dumps(obj, ensure_ascii=False).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(b)))
+        self.end_headers(); self.wfile.write(b)
+
+    def _corpo(self):
+        n = int(self.headers.get('Content-Length') or 0)
+        if n > 50 * 1024 * 1024:
+            raise ValueError('corpo grande demais')
+        return json.loads(self.rfile.read(n) or b'{}')
+
+    def _origem_ok(self):
+        o = self.headers.get('Origin')
+        return o is None or o in (f'http://127.0.0.1:{PORTA}', f'http://localhost:{PORTA}')
+
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        if u.path == '/':
+            self.send_response(302); self.send_header('Location', '/Navegador/index.html'); self.end_headers(); return
+        if u.path == '/api/dados':
+            with TRAVA:
+                capas = {f[:-4]: int(os.path.getmtime(os.path.join(CAPAS, f))) for f in os.listdir(CAPAS) if f.endswith('.jpg')}
+                return self._json({**ler(), '_kit': KIT, '_capas': capas, '_fatiador': P.CFG['fatiador']})  # _kit: caminho da pasta (para "Copiar caminho")
+        if u.path == '/api/arquivo':
+            return self._arquivo(urllib.parse.parse_qs(u.query))
+        if u.path == '/setup':   # assistente (trocar de biblioteca / refazer a configuração)
+            self.path = '/_codigo_setup'; return self._setup_html()
+        if u.path == '/api/setup':
+            return self._json(primeiro_uso.estado())
+        if u.path == '/api/versao':   # ?verificar=1 consulta o GitHub agora; sem isso, devolve a última verificação
+            q = urllib.parse.parse_qs(u.query)
+            return self._json(ATUALIZAR.verificar(KIT) if q.get('verificar') else ATUALIZAR.ultima(KIT))
+        if u.path == '/api/tarefas':
+            return self._json(TAREFAS.estado())
+        if u.path == '/api/perfis':
+            q = urllib.parse.parse_qs(u.query); g = lambda k: (q.get(k) or [None])[0]
+            atual = {**PERFIS.PADRAO, **(P.CFG.get('perfil') or {})}
+            try:
+                aplicado = json.load(open(os.path.join(PERFIS.saida(), '_perfil.json'), encoding='utf-8'))
+            except Exception:
+                aplicado = None
+            r = PERFIS.listar(g('f') or atual['fatiador'], g('fab'), g('maq'))
+            r['atual'] = atual; r['aplicado'] = aplicado
+            r['fatiadores'] = {k: v for k, v in P.detectar_fatiadores(P.SO).items() if k in PERFIS.LOCAIS}
+            return self._json(r)
+        if u.path == '/api/config':
+            return self._json({'efetiva': P.CFG, 'arquivo': P.bruto(), 'caminho': P.CFG_P, 'fatiadores': P.detectar_fatiadores(P.SO),
+                               'existe': {k: bool(v) and os.path.exists(v) for k, v in P.CFG['apps'].items() if os.path.isabs(str(v))}})
+        if u.path == '/api/tarefas/log':
+            i = urllib.parse.parse_qs(u.query).get('id', [''])[0]
+            b = TAREFAS.log(i).encode('utf-8')
+            self.send_response(200); self.send_header('Content-Type', 'text/plain; charset=utf-8'); self.send_header('Content-Length', str(len(b)))
+            self.end_headers(); self.wfile.write(b); return
+        if u.path == '/api/capa':
+            f = os.path.join(CAPAS, seguro(urllib.parse.parse_qs(u.query).get('id', [''])[0]) + '.jpg')
+            if not os.path.isfile(f):
+                return self.send_error(404)
+            b = open(f, 'rb').read()
+            self.send_response(200); self.send_header('Content-Type', 'image/jpeg'); self.send_header('Content-Length', str(len(b)))
+            self.end_headers(); self.wfile.write(b); return
+        if u.path.startswith('/_meus_dados'):
+            return self.send_error(403)
+        return super().do_GET()
+
+    def do_POST(self):
+        if not self._origem_ok():
+            return self.send_error(403)
+        u = urllib.parse.urlparse(self.path)
+        try:
+            corpo = self._corpo()
+            if u.path == '/api/dados':
+                ch = corpo.get('chave')
+                if ch not in CHAVES:
+                    return self._json({'erro': 'chave inválida'}, 400)
+                with TRAVA:
+                    d = ler(); v = corpo.get('valor')
+                    if ch == 'avaliacoes' and isinstance(v, dict) and isinstance(d.get(ch), dict):
+                        # junta por modelo (o mais recente vence): uma aba aberta há tempo não apaga o que
+                        # foi gravado depois por outra aba ou por script. Remoção = avaliação com "u" mais novo.
+                        junto = dict(d[ch])
+                        for k, a in v.items():
+                            if k not in junto or (a or {}).get('u', '') >= (junto[k] or {}).get('u', ''):
+                                junto[k] = a
+                        for k in [k for k in junto if k not in v and k in corpo.get('removidos', [])]:
+                            junto.pop(k)
+                        v = junto
+                    d[ch] = v; d['_atualizado'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+                    gravar(d)
+                return self._json({'ok': True})
+            if u.path == '/api/atualizar':
+                ini = time.time(); r = ATUALIZAR.atualizar(KIT)
+                TAREFAS.registrar({'tarefa': 'atualizar', 'titulo': 'Atualizar STL Navigator', 'ini': ini, 'fim': time.time(),
+                                   'status': 'ok' if r.get('ok') else 'erro',
+                                   'resumo': f"{r['de']} → {r['para']}" if r.get('ok') else r.get('erro', '')})
+                if r.get('ok'):   # recarrega o código novo (o navegador espera e recarrega a página)
+                    threading.Timer(1.0, lambda: primeiro_uso.reiniciar_servidor(KIT, PORTA)).start()
+                return self._json(r, 200 if r.get('ok') else 409)
+            if u.path == '/api/setup/pasta':
+                return self._json(primeiro_uso.escolher_pasta())
+            if u.path == '/api/setup/salvar':
+                r = primeiro_uso.salvar(corpo, PORTA, lambda bib: primeiro_uso.reiniciar_servidor(bib, PORTA))
+                return self._json(r, 200 if r.get('ok') else 400)
+            if u.path == '/api/perfis':
+                pf = {k: corpo.get(k) for k in ('fatiador', 'fabricante', 'maquina', 'processo', 'filamentos')}
+                if not all(pf.values()) or not isinstance(pf['filamentos'], list):
+                    return self._json({'erro': 'escolha fatiador, fabricante, impressora, processo e ao menos um filamento'}, 400)
+                ext = TAREFAS.fatiador_externo()
+                if ext or any(TAREFAS.rodando(i) for i in ('fatiar', 'fatiar_erros', 'fatiar_loop')):
+                    return self._json({'erro': 'o fatiador está rodando; pare-o antes de trocar o perfil (senão a fila mistura perfis)'}, 409)
+                try:
+                    PERFIS.gerar(pf)
+                except SystemExit as e:
+                    return self._json({'erro': str(e)}, 400)
+                novo = P.bruto(); novo['perfil'] = pf; P.salvar(novo); P.recarregar()
+                TAREFAS.defs = __import__('tarefas').lista(KIT)
+                import hashlib
+                arqs = [os.path.join(PERFIS.saida(), n) for n in ('maquina.json', 'processo.json', pf['filamentos'][0].replace('/', '-') + '.json')]
+                assin = hashlib.sha1(b''.join(open(a, 'rb').read() for a in arqs)).hexdigest()[:10]
+                TAREFAS.registrar({'tarefa': 'perfis', 'titulo': 'Aplicar perfil de fatiamento', 'status': 'ok', 'resumo': f"{pf['maquina']} · {pf['processo']} · {', '.join(pf['filamentos'])} (assinatura {assin})"})
+                return self._json({'ok': True, 'assinatura': assin})
+            if u.path == '/api/config':
+                novo = P.bruto()
+                for k in ('plataforma', 'downloads', 'backup_externo', 'fatiador', 'fatiador_caminho', 'fatiador_nome'):
+                    if k in corpo: novo[k] = str(corpo[k]).strip()
+                if 'importar_de' in corpo: novo['importar_de'] = [x.strip() for x in corpo['importar_de'] if str(x).strip()]
+                for k, v in (corpo.get('apps') or {}).items():
+                    if k in novo.get('apps', {}): novo['apps'][k] = str(v).strip()
+                if 'porta' in corpo: novo['porta'] = int(corpo['porta'] or 8765)
+                P.salvar(novo); P.recarregar()
+                TAREFAS.defs = __import__('tarefas').lista(KIT)   # comandos dependem da config
+                return self._json({'ok': True, 'efetiva': P.CFG})
+            if u.path == '/api/tarefas':
+                i, ac = corpo.get('id', ''), corpo.get('acao', '')
+                r = (TAREFAS.rodar(i) if ac == 'rodar' else TAREFAS.parar(i) if ac == 'parar' else TAREFAS.terminal(i) if ac == 'terminal'
+                     else TAREFAS.parar_fatiador_externo() if ac == 'parar_fatiador' else TAREFAS.registrar(corpo.get('registro')) if ac == 'registrar'
+                     else {'erro': 'ação inválida'})
+                return self._json(r, 200 if 'erro' not in r else 409)
+            if u.path == '/api/capa':
+                img = corpo.get('img', '')
+                if not img.startswith('data:image/jpeg;base64,') or len(img) > 3_000_000:
+                    return self._json({'erro': 'imagem inválida'}, 400)
+                with open(os.path.join(CAPAS, seguro(corpo.get('id', 'x')) + '.jpg'), 'wb') as fh:
+                    fh.write(base64.b64decode(img.split(',', 1)[1]))
+                return self._json({'ok': True})
+            if u.path == '/api/preparar':
+                # ferramentas web (ex.: Split3MF): o site recebe o arquivo arrastado; aqui só extraímos
+                # (se estiver em ZIP/RAR) e mostramos o arquivo selecionado no Finder/Explorer
+                p = dentro_do_kit(corpo.get('p', '')); m = corpo.get('m', '')
+                if not os.path.isfile(p):
+                    return self._json({'erro': 'arquivo não encontrado'}, 404)
+                if m:
+                    os.makedirs(ORCA_TMP, exist_ok=True)
+                    alvo = os.path.join(ORCA_TMP, os.path.basename(m))
+                    try:
+                        open(alvo, 'wb').write(P.extrair_membro(p, m))
+                    except KeyError:
+                        return self._json({'erro': 'não consegui extrair'}, 500)
+                    p = alvo
+                P.revelar(p)
+                return self._json({'ok': True, 'arquivo': os.path.basename(p), 'caminho': p, 'mb': round(os.path.getsize(p) / 2**20, 1)})
+            if u.path == '/api/orca':
+                p = dentro_do_kit(corpo.get('p', '')); m = corpo.get('m', '')
+                if not os.path.isfile(p):
+                    return self._json({'erro': 'arquivo não encontrado'}, 404)
+                if m:  # membro de compactado: extrai para uma pasta temporária no disco externo
+                    os.makedirs(ORCA_TMP, exist_ok=True)
+                    for velho in sorted(os.listdir(ORCA_TMP), key=lambda f: os.path.getmtime(os.path.join(ORCA_TMP, f)))[:-20]:
+                        os.remove(os.path.join(ORCA_TMP, velho))
+                    alvo = os.path.join(ORCA_TMP, os.path.basename(m))
+                    try:
+                        open(alvo, 'wb').write(P.extrair_membro(p, m))
+                    except KeyError:
+                        return self._json({'erro': 'não consegui extrair'}, 500)
+                    p = alvo
+                try:
+                    P.abrir_no_fatiador(p)
+                except FileNotFoundError as e:
+                    return self._json({'erro': str(e)}, 404)
+                return self._json({'ok': True, 'arquivo': os.path.basename(p), 'fatiador': P.CFG['fatiador']['nome']})
+            if u.path == '/api/revelar':
+                p = dentro_do_kit(corpo.get('p', ''))
+                P.revelar(p)
+                return self._json({'ok': True})
+        except PermissionError:
+            return self.send_error(403)
+        except Exception as e:
+            return self._json({'erro': str(e)}, 500)
+        self.send_error(404)
+
+    def _setup_html(self):
+        b = open(os.path.join(AQUI, 'setup.html'), 'rb').read()
+        self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+
+    def _arquivo(self, q):
+        try:
+            p = dentro_do_kit(q.get('p', [''])[0])
+        except PermissionError:
+            return self.send_error(403)
+        m = q.get('m', [''])[0]
+        if not os.path.isfile(p):
+            return self.send_error(404)
+        nome = os.path.basename(m or p)
+        try:
+            if not m:
+                dados = open(p, 'rb').read()
+            else:   # ZIP: zipfile; RAR / 7Z: bsdtar (tar.exe no Windows)
+                dados = P.extrair_membro(p, m)
+        except KeyError:
+            return self.send_error(404, 'membro não encontrado')
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/octet-stream')
+        self.send_header('Content-Disposition', "inline; filename*=UTF-8''" + urllib.parse.quote(nome))
+        self.send_header('Content-Length', str(len(dados)))
+        self.end_headers(); self.wfile.write(dados)
+
+
+if __name__ == '__main__':
+    url = f'http://127.0.0.1:{PORTA}/Navegador/index.html'
+    try:
+        srv = ThreadingHTTPServer(('127.0.0.1', PORTA), H)
+    except OSError:  # já está rodando: só abre a página
+        print('Servidor já está rodando; abrindo', url)
+        if '--sem-abrir' not in sys.argv:
+            webbrowser.open(url)
+        sys.exit(0)
+    threading.Thread(target=backup_diario, daemon=True).start()
+
+    def checa_versao():   # 1x por dia, em segundo plano, se há versão nova (aviso no topo da página)
+        while True:
+            try:
+                if time.time() - ATUALIZAR.ultima(KIT).get('quando', 0) > 86400:
+                    ATUALIZAR.verificar(KIT)
+            except Exception:
+                pass
+            time.sleep(3600)
+    threading.Thread(target=checa_versao, daemon=True).start()
+    print(f'Kit STL em {url}  (Ctrl+C para parar)', flush=True)
+    if '--sem-abrir' not in sys.argv:
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass

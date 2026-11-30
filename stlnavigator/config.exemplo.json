@@ -1,0 +1,12 @@
+{
+ "_ajuda": "Copie para config.json (ou deixe o servidor criar). Campo vazio = padrão do sistema. plataforma: auto | mac | windows | linux.",
+ "biblioteca": "/caminho/para/sua/pasta/de/modelos",
+ "plataforma": "auto",
+ "porta": 8765,
+ "fatiador": "",
+ "fatiador_caminho": "",
+ "fatiador_nome": "",
+ "importar_de": [],
+ "backup_externo": "",
+ "apps": {"orca_app": "", "orca_cli": "", "orca_perfis_app": "", "orca_perfis_usuario": "", "openscad": ""}
+}

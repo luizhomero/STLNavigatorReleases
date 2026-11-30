@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STL Navigator — primeiro uso</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--ink:#16181d;--ink2:#5b6270;--ink3:#8b919c;--line:#e3e6eb;--acc:#2f9e6e;--chip:#eef0f3;--warn:#c2410c}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#181b21;--ink:#eceef2;--ink2:#a7adb8;--ink3:#737a86;--line:#272b33;--acc:#4cc38a;--chip:#20242b;--warn:#f59e0b}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:32px auto;padding:0 18px 60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.brand i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--acc);color:#fff;font-style:normal}
+h1{font-size:24px;margin:18px 0 4px}
+.sub{color:var(--ink2);margin:0 0 18px}
+.passos{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.passos span{padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--ink2);font-size:13px}
+.passos span.on{background:var(--acc);color:#fff}
+.passos span.ok{color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h2{margin:0 0 6px;font-size:18px}
+label{display:block;font-size:13px;color:var(--ink2);margin:14px 0 5px}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:inherit;padding:9px 11px;font:inherit}
+textarea{min-height:72px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.btn{border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:9px;padding:9px 15px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{color:var(--ink3);font-size:13px;margin-top:6px}
+.warn{color:var(--warn)}
+.acts{display:flex;justify-content:space-between;margin-top:20px}
+.res{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;font-size:14px}.res b{color:var(--ink2);font-weight:500}
+.barra{height:8px;background:var(--chip);border-radius:6px;overflow:hidden;margin:14px 0}.barra i{display:block;height:100%;width:30%;background:var(--acc);animation:vai 1.4s infinite ease-in-out}
+@keyframes vai{0%{margin-left:-30%}100%{margin-left:100%}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><i>▲</i>STL Navigator</div>
+  <h1>Vamos configurar</h1>
+  <p class="sub">Quatro passos rápidos. Dá para mudar tudo depois em Painel › Tarefas.</p>
+  <div class="passos" id="passos"></div>
+  <div class="card" id="card"></div>
+</main>
+<script>
+(async () => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const post = (u, b) => fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(b)}).then(r => r.json());
+const E = await (await fetch('/api/setup', {cache:'no-store'})).json();
+const C = {biblioteca: E.biblioteca || '', criar: false, importar_de: E.importar_de, fatiador: E.fatiador?.auto ? '' : (E.fatiador?.id || ''),
+  perfil: {...E.perfil}, usarPerfil: true, custos: {...E.custos}};
+const PASSOS = ['Biblioteca', 'Importar', 'Fatiador', 'Custos', 'Concluir'];
+let passo = 0;
+const instalados = Object.entries(E.fatiadores).filter(([, f]) => f.caminho);
+
+function trilha(){ $('#passos').innerHTML = PASSOS.map((p, i) => `<span class="${i === passo ? 'on' : i < passo ? 'ok' : ''}">${i < passo ? '✓ ' : (i + 1) + '. '}${p}</span>`).join(''); }
+function acoes(podeVoltar, txt = 'Continuar', dis = false){ return `<div class="acts"><button class="btn" id="voltar" ${podeVoltar ? '' : 'style="visibility:hidden"'}>← Voltar</button><button class="btn pri" id="ir" ${dis ? 'disabled' : ''}>${txt} →</button></div>`; }
+function liga(antes){ $('#voltar').onclick = () => { passo--; tela(); }; $('#ir').onclick = async () => { if (antes && (await antes()) === false) return; passo++; tela(); }; }
+
+async function tela(){
+  trilha(); const card = $('#card');
+  if (passo === 0) {
+    card.innerHTML = `<h2>1. Onde ficam seus modelos 3D?</h2>
+      <p class="hint" style="margin-top:0">Escolha a pasta onde já estão seus STL/3MF (pode ter subpastas e ZIP/RAR) ou uma pasta nova. O STL Navigator cria ali só duas pastas suas: <code>_meus_dados</code> (avaliações, vendas, custos) e <code>_stlnavigator</code> (dados gerados). Seus arquivos não são alterados.</p>
+      <div class="row"><button class="btn" id="escolher">📂 Escolher pasta…</button><span class="hint" id="escMsg"></span></div>
+      <label>Caminho da pasta</label><input type="text" id="bib" value="${esc(C.biblioteca)}" placeholder="${esc(E.sugestao)}">
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="criar" ${C.criar ? 'checked' : ''}> Criar a pasta se ela ainda não existir</label>
+      <p class="hint">Sem modelos ainda? Use <a href="#" id="sug">${esc(E.sugestao)}</a> e marque “criar”.</p>` + acoes(false);
+    $('#escolher').onclick = async () => { $('#escMsg').textContent = 'Abrindo a janela…'; const r = await post('/api/setup/pasta', {});
+      if (r.caminho) { $('#bib').value = r.caminho; $('#escMsg').textContent = '✓'; } else $('#escMsg').textContent = r.erro || 'Nenhuma pasta escolhida.'; };
+    $('#sug').onclick = e => { e.preventDefault(); $('#bib').value = E.sugestao; $('#criar').checked = true; };
+    liga(() => { C.biblioteca = $('#bib').value.trim(); C.criar = $('#criar').checked;
+      if (!C.biblioteca) { alert('Escolha ou digite a pasta da biblioteca.'); return false; } });
+  } else if (passo === 1) {
+    card.innerHTML = `<h2>2. De onde importar arquivos novos?</h2>
+      <p class="hint" style="margin-top:0">Quando você baixar modelos, o botão “Importar Downloads” copia os STL/3MF novos destas pastas (inclusive de dentro de .zip) para <code>Pessoais</code> na sua biblioteca. Os originais não são alterados.</p>
+      <label>Pastas (uma por linha)</label><textarea id="imp">${esc(C.importar_de.join('\n'))}</textarea>` + acoes(true);
+    liga(() => { C.importar_de = $('#imp').value.split('\n').map(x => x.trim()).filter(Boolean); });
+  } else if (passo === 2) {
+    const sel = (id, rot, opts, val) => `<label>${rot}</label><select id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    const fid = C.perfil.fatiador, suporta = E.perfis_suportados.includes(fid) && E.fatiadores[fid]?.caminho;
+    let L = null;
+    if (suporta) { const q = `?f=${encodeURIComponent(fid)}&fab=${encodeURIComponent(C.perfil.fabricante || '')}&maq=${encodeURIComponent(C.perfil.maquina || '')}`;
+      L = await (await fetch('/api/perfis' + q)).json(); }
+    const maqs = L?.maquinas || [], imps = [...new Set(maqs.map(m => m.impressora))].sort();
+    const imp = maqs.find(m => m.nome === C.perfil.maquina)?.impressora || imps[0];
+    card.innerHTML = `<h2>3. Seu fatiador e sua impressora</h2>
+      <p class="hint" style="margin-top:0">${instalados.length ? `Encontrei: ${instalados.map(([, f]) => esc(f.nome)).join(', ')}.` : 'Não encontrei nenhum fatiador instalado — dá para configurar depois.'}</p>
+      ${sel('fat', 'Fatiador para abrir os arquivos', [['', 'Automático (o primeiro instalado)'], ...Object.entries(E.fatiadores).map(([k, f]) => [k, f.nome + (f.caminho ? '' : ' (não instalado)')])], C.fatiador)}
+      <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:16px"><input type="checkbox" id="usar" ${C.usarPerfil ? 'checked' : ''}> Calcular tempo e peso reais (fatiamento automático) com este perfil:</label>
+      <div id="pf" ${C.usarPerfil ? '' : 'hidden'}>
+      ${sel('pfF', 'Fatiador do cálculo (família Orca)', E.perfis_suportados.map(k => [k, (E.fatiadores[k]?.nome || k) + (E.fatiadores[k]?.caminho ? '' : ' (não instalado)')]), fid)}
+      ${suporta ? `<div class="grid">${sel('pfFab', 'Fabricante', L.fabricantes.map(x => [x, x]), C.perfil.fabricante)}
+        ${sel('pfImp', 'Impressora', imps.map(x => [x, x]), imp)}
+        ${sel('pfMaq', 'Bico', maqs.filter(m => m.impressora === imp).map(m => [m.nome, (m.bico ? m.bico + ' mm · ' : '') + m.nome]), C.perfil.maquina)}
+        ${sel('pfProc', 'Processo (camada / qualidade)', L.processos.map(p => [p.nome, (p.usuario ? '★ ' : '') + p.nome]), C.perfil.processo)}
+        <div style="grid-column:1/-1">${sel('pfFil', 'Filamento', L.filamentos.map(f => [f.nome, (f.usuario ? '★ ' : '') + f.nome + (f.tipo ? ' · ' + f.tipo : '')]), C.perfil.filamentos?.[0])}</div></div>
+        <p class="hint">★ = presets que você criou no fatiador.</p>` : '<p class="hint warn">Esse fatiador não está instalado; o fatiamento automático fica desligado até você instalar e escolher o perfil em Painel › Tarefas.</p>'}
+      </div>` + acoes(true);
+    const muda = async (k, v, limpa = []) => { C.perfil[k] = v; limpa.forEach(x => C.perfil[x] = ''); await tela();
+      const s = id => $(id); if (!C.perfil.fabricante && s('#pfFab')) { C.perfil.fabricante = s('#pfFab').value; return tela(); }
+      if (!C.perfil.maquina && s('#pfMaq')) { C.perfil.maquina = s('#pfMaq').value; return tela(); }
+      if (!C.perfil.processo && s('#pfProc')) { C.perfil.processo = s('#pfProc').value; C.perfil.filamentos = [s('#pfFil')?.value].filter(Boolean); return tela(); } };
+    $('#usar').onchange = e => { C.usarPerfil = e.target.checked; $('#pf').hidden = !C.usarPerfil; };
+    $('#fat').onchange = e => { C.fatiador = e.target.value; };
+    $('#pfF').onchange = e => muda('fatiador', e.target.value, ['fabricante', 'maquina', 'processo']);
+    if ($('#pfFab')) $('#pfFab').onchange = e => muda('fabricante', e.target.value, ['maquina', 'processo']);
+    if ($('#pfImp')) $('#pfImp').onchange = e => { const m = maqs.find(x => x.impressora === e.target.value); muda('maquina', m?.nome || '', ['processo']); };
+    if ($('#pfMaq')) $('#pfMaq').onchange = e => muda('maquina', e.target.value, ['processo']);
+    if ($('#pfProc')) $('#pfProc').onchange = e => { C.perfil.processo = e.target.value; };
+    if ($('#pfFil')) $('#pfFil').onchange = e => { C.perfil.filamentos = [e.target.value]; };
+    liga(() => { if (!suporta) C.usarPerfil = false; });
+  } else if (passo === 3) {
+    const n = (k, rot, step) => `<div><label>${rot}</label><input type="number" min="0" step="${step}" id="c_${k}" value="${C.custos[k]}"></div>`;
+    card.innerHTML = `<h2>4. Custos para calcular preços</h2>
+      <p class="hint" style="margin-top:0">Usados no custo de cada peça e no preço sugerido por loja (venda direta, Mercado Livre, Shopee, AliExpress).</p>
+      <div class="grid">${n('fil', 'Filamento (R$ por kg)', '0.5')}${n('kwh', 'Energia (R$ por kWh, da sua conta de luz)', '0.01')}
+        ${n('maq', 'Preço da impressora (R$)', '50')}${n('vida', 'Vida útil estimada (horas de impressão)', '100')}
+        ${n('w', 'Consumo médio da impressora (W)', '10')}${n('margem', 'Lucro desejado (% sobre o custo)', '5')}</div>
+      <p class="hint">Depreciação = preço da impressora ÷ vida útil × horas de impressão.</p>` + acoes(true);
+    liga(() => { for (const k of ['fil','kwh','maq','vida','w','margem']) C.custos[k] = parseFloat($('#c_' + k).value) || 0; });
+  } else {
+    const f = Object.entries(E.fatiadores).find(([k]) => k === C.fatiador)?.[1]?.nome || 'Automático';
+    card.innerHTML = `<h2>Tudo pronto para começar</h2>
+      <div class="res" style="margin:12px 0"><b>Biblioteca</b><span>${esc(C.biblioteca)}${C.criar ? ' (será criada)' : ''}</span>
+        <b>Importar de</b><span>${esc(C.importar_de.join(', ') || '—')}</span><b>Abrir arquivos no</b><span>${esc(f)}</span>
+        <b>Fatiamento automático</b><span>${C.usarPerfil ? esc(`${C.perfil.maquina} · ${C.perfil.processo} · ${(C.perfil.filamentos || []).join(', ')}`) : 'desligado'}</span>
+        <b>Custos</b><span>R$ ${C.custos.fil}/kg · R$ ${C.custos.kwh}/kWh · impressora R$ ${C.custos.maq} / ${C.custos.vida} h · margem ${C.custos.margem}%</span></div>
+      <div id="prog" hidden><div class="barra"><i></i></div><p id="etapa" class="hint"></p></div>
+      <p id="erro" class="warn"></p>` + acoes(true, 'Concluir e abrir');
+    $('#voltar').onclick = () => { passo--; tela(); };
+    $('#ir').onclick = async () => {
+      $('#ir').disabled = $('#voltar').disabled = true; $('#prog').hidden = false; $('#etapa').textContent = 'Salvando…';
+      const r = await post('/api/setup/salvar', {biblioteca: C.biblioteca, criar: C.criar, importar_de: C.importar_de, fatiador: C.fatiador,
+        perfil: C.usarPerfil ? {...C.perfil, filamentos: (C.perfil.filamentos || []).filter(Boolean)} : null, custos: C.custos});
+      if (!r.ok) { $('#erro').textContent = r.erro || 'Não deu certo.'; $('#prog').hidden = true; $('#ir').disabled = $('#voltar').disabled = false; return; }
+      // acompanha a preparação; o servidor reinicia na biblioteca nova e passa a responder /api/dados
+      const espera = ms => new Promise(x => setTimeout(x, ms));
+      for (let i = 0; i < 1200; i++) {
+        await espera(1000);
+        try { const d = await fetch('/api/dados', {cache:'no-store'}); if (d.ok && (await d.json())._kit === r.biblioteca) { location.href = '/Navegador/index.html'; return; } } catch {}
+        try { const s = await (await fetch('/api/setup', {cache:'no-store'})).json(); $('#etapa').textContent = s.progresso?.etapa || '';
+          if (s.progresso?.erro) $('#erro').textContent = s.progresso.erro; } catch { $('#etapa').textContent = 'Reiniciando o servidor…'; }
+      }
+    };
+  }
+}
+tela();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+"""Diferenças entre Mac, Windows e Linux num lugar só (base para compartilhar o projeto).
+
+Configuração: _ferramentas/config.json (criado na primeira execução com os padrões do sistema detectado).
+Qualquer valor vazio ("") usa o padrão do sistema. "plataforma": "auto" | "mac" | "windows" | "linux".
+
+Uso nos scripts:
+    import plataforma as P
+    P.CFG['apps']['orca_cli']          # caminho do fatiador (CLI)
+    cmd, kw = P.baixa_prioridade(cmd, pesado=True); subprocess.Popen(cmd, **kw)
+    P.abrir_com('orca', arquivo); P.revelar(caminho); P.imagem_jpeg(src, out, 480)
+"""
+import json, os, platform, shutil, subprocess, sys, zipfile
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CFG_P = os.path.join(AQUI, 'config.json')
+_det = {'Darwin': 'mac', 'Windows': 'windows'}.get(platform.system(), 'linux')
+H = os.path.expanduser('~')
+
+
+def padroes(so):
+    if so == 'mac':
+        return {
+            'downloads': os.path.join(H, 'Downloads'),
+            'importar_de': [os.path.join(H, 'Downloads'), os.path.join(H, 'Documents', 'Impressao 3D')],
+            'backup_externo': os.path.join(H, 'Documents', 'Kit STL - backup'),
+            'apps': {'orca_app': 'Snapmaker Orca',
+                     'orca_cli': '/Applications/Snapmaker Orca.app/Contents/MacOS/Snapmaker_Orca',
+                     'orca_perfis_app': '/Applications/Snapmaker Orca.app/Contents/Resources/profiles',
+                     'orca_perfis_usuario': os.path.join(H, 'Library/Application Support/Snapmaker_Orca/user/default'),
+                     'openscad': shutil.which('openscad') or '/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD'}}
+    if so == 'windows':
+        pf = os.environ.get('ProgramFiles', r'C:\Program Files'); ad = os.environ.get('APPDATA', os.path.join(H, 'AppData', 'Roaming'))
+        return {
+            'downloads': os.path.join(H, 'Downloads'),
+            'importar_de': [os.path.join(H, 'Downloads'), os.path.join(H, 'Documents', 'Impressao 3D')],
+            'backup_externo': os.path.join(H, 'Documents', 'Kit STL - backup'),
+            'apps': {'orca_app': os.path.join(pf, 'Snapmaker Orca', 'snapmaker-orca.exe'),
+                     'orca_cli': os.path.join(pf, 'Snapmaker Orca', 'snapmaker-orca.exe'),
+                     'orca_perfis_app': os.path.join(pf, 'Snapmaker Orca', 'resources', 'profiles'),
+                     'orca_perfis_usuario': os.path.join(ad, 'Snapmaker_Orca', 'user', 'default'),
+                     'openscad': shutil.which('openscad') or os.path.join(pf, 'OpenSCAD', 'openscad.exe')}}
+    return {  # linux
+        'downloads': os.path.join(H, 'Downloads'),
+        'importar_de': [os.path.join(H, 'Downloads')],
+        'backup_externo': os.path.join(H, 'Documentos', 'Kit STL - backup'),
+        'apps': {'orca_app': shutil.which('snapmaker-orca') or 'snapmaker-orca', 'orca_cli': shutil.which('snapmaker-orca') or 'snapmaker-orca',
+                 'orca_perfis_app': '', 'orca_perfis_usuario': os.path.join(H, '.config', 'Snapmaker_Orca', 'user', 'default'),
+                 'openscad': shutil.which('openscad') or 'openscad'}}
+
+
+# Fatiadores conhecidos. "cli": o cálculo automático de tempo/peso (fatiar_u1.py) usa a linha de comando da
+# família Orca/Bambu; os outros servem para "Abrir no fatiador". Caminhos com * aceitam qualquer versão.
+FATIADORES = {
+    'snapmaker_orca': {'nome': 'Snapmaker Orca', 'cli': True,
+        'mac': ['/Applications/Snapmaker Orca.app'], 'win': [r'%PF%\Snapmaker Orca\snapmaker-orca.exe', r'%PF%\Snapmaker Orca*\*.exe'], 'linux': ['snapmaker-orca']},
+    'orcaslicer': {'nome': 'OrcaSlicer', 'cli': True,
+        'mac': ['/Applications/OrcaSlicer.app'], 'win': [r'%PF%\OrcaSlicer\orca-slicer.exe'], 'linux': ['orca-slicer', 'OrcaSlicer']},
+    'bambu_studio': {'nome': 'Bambu Studio', 'cli': True,
+        'mac': ['/Applications/BambuStudio.app', '/Applications/Bambu Studio.app'], 'win': [r'%PF%\Bambu Studio\bambu-studio.exe'], 'linux': ['bambu-studio']},
+    'creality_print': {'nome': 'Creality Print', 'cli': False,
+        'mac': ['/Applications/Creality Print.app', '/Applications/CrealityPrint.app', '/Applications/Creality Print*.app'], 'win': [r'%PF%\Creality\Creality Print*\CrealityPrint.exe'], 'linux': ['CrealityPrint']},
+    'elegoo_slicer': {'nome': 'ElegooSlicer', 'cli': False,
+        'mac': ['/Applications/ElegooSlicer.app'], 'win': [r'%PF%\ElegooSlicer\elegoo-slicer.exe'], 'linux': ['elegoo-slicer']},
+    'anycubic_next': {'nome': 'Anycubic Slicer Next', 'cli': False,
+        'mac': ['/Applications/AnycubicSlicerNext.app'], 'win': [r'%PF%\AnycubicSlicerNext\AnycubicSlicerNext.exe'], 'linux': []},
+    'prusaslicer': {'nome': 'PrusaSlicer', 'cli': False,
+        'mac': ['/Applications/PrusaSlicer.app', '/Applications/Original Prusa Drivers/PrusaSlicer.app'], 'win': [r'%PF%\Prusa3D\PrusaSlicer\prusa-slicer.exe'], 'linux': ['prusa-slicer']},
+    'cura': {'nome': 'UltiMaker Cura', 'cli': False,
+        'mac': ['/Applications/UltiMaker Cura.app', '/Applications/Ultimaker Cura.app'], 'win': [r'%PF%\UltiMaker Cura*\UltiMaker-Cura.exe'], 'linux': ['cura']},
+    'flashprint': {'nome': 'FlashPrint (Flashforge)', 'cli': False,
+        'mac': ['/Applications/FlashPrint 5.app', '/Applications/FlashPrint*.app'], 'win': [r'%PF%\FlashForge\FlashPrint*\FlashPrint.exe'], 'linux': []},
+}
+
+
+def _expande(padrao):
+    import glob
+    pf = os.environ.get('ProgramFiles', r'C:\Program Files')
+    p = os.path.expanduser(padrao.replace('%PF%', pf))
+    if '*' in p:
+        achados = sorted(glob.glob(p))
+        return achados[-1] if achados else None
+    if os.sep not in p and '/' not in p:      # nome de comando (Linux)
+        return shutil.which(p)
+    if os.path.exists(p):
+        return p
+    alt = os.path.join(H, 'Applications', os.path.basename(p)) if p.startswith('/Applications/') else None
+    return alt if alt and os.path.exists(alt) else None
+
+
+def detectar_fatiadores(so=None):
+    so = so or _det
+    chave = {'mac': 'mac', 'windows': 'win'}.get(so, 'linux')
+    res = {}
+    for k, f in FATIADORES.items():
+        achou = next((x for x in map(_expande, f.get(chave, [])) if x), None)
+        res[k] = {'nome': f['nome'], 'cli': f['cli'], 'caminho': achou}
+    return res
+
+
+def _carregar():
+    salvo = {}
+    if os.path.exists(CFG_P):
+        try:
+            salvo = json.load(open(CFG_P, encoding='utf-8'))
+        except Exception:
+            salvo = {}
+    so = salvo.get('plataforma', 'auto')
+    so = _det if so in ('', 'auto', None) else so
+    base = padroes(so)
+    cfg = {'plataforma': salvo.get('plataforma', 'auto'), 'so': so, 'porta': salvo.get('porta', 8765), **base,
+           'biblioteca': salvo.get('biblioteca') or ''}   # pasta com os seus modelos (ex.: .../Kit STL)
+    # fatiador que a pessoa usa (para "Abrir no fatiador"): um dos FATIADORES ou "personalizado" + caminho
+    det = detectar_fatiadores(so)
+    escolhido = salvo.get('fatiador') or next((k for k, v in det.items() if v['caminho']), 'snapmaker_orca')
+    if escolhido == 'personalizado':
+        caminho, nome = salvo.get('fatiador_caminho', ''), salvo.get('fatiador_nome') or os.path.splitext(os.path.basename(salvo.get('fatiador_caminho', '') or 'Fatiador'))[0]
+    else:
+        caminho, nome = (det.get(escolhido) or {}).get('caminho'), FATIADORES.get(escolhido, {}).get('nome', escolhido)
+    cfg['fatiador'] = {'id': escolhido, 'nome': nome, 'caminho': caminho or '', 'auto': not salvo.get('fatiador')}
+    for k in ('downloads', 'importar_de', 'backup_externo'):
+        if salvo.get(k):
+            cfg[k] = salvo[k]
+    for k, v in (salvo.get('apps') or {}).items():
+        if v:
+            cfg['apps'][k] = v
+    if not os.path.exists(CFG_P):   # primeira vez: grava o modelo editável (valores vazios = padrão do sistema)
+        salvar({'biblioteca': '', 'plataforma': 'auto', 'porta': 8765, 'fatiador': '', 'fatiador_caminho': '', 'fatiador_nome': '',
+                'downloads': '', 'importar_de': [], 'backup_externo': '',
+                'apps': {k: '' for k in base['apps']},
+                '_ajuda': 'Deixe "" para usar o padrão do sistema. plataforma: auto | mac | windows | linux.'})
+    return cfg
+
+
+def salvar(dados):
+    tmp = CFG_P + '.tmp'
+    json.dump(dados, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(tmp, CFG_P)
+
+
+def bruto():
+    """config.json como está no disco (para editar no navegador)."""
+    _ = CFG  # garante que existe
+    return json.load(open(CFG_P, encoding='utf-8'))
+
+
+CFG = _carregar()
+SO = CFG['so']
+MAC, WIN = SO == 'mac', SO == 'windows'
+
+
+def dados(kit=None, *partes):
+    """Pasta de dados do STL Navigator DENTRO da biblioteca (<biblioteca>/_stlnavigator): caches, logs,
+    perfis gerados, histórico de tarefas. O código (repositório) fica limpo e pode ser atualizado à vontade."""
+    base = os.path.join(kit or CFG.get('biblioteca') or os.path.join(AQUI, '..'), '_stlnavigator')
+    os.makedirs(base, exist_ok=True)
+    return os.path.join(base, *partes)
+
+
+def legado(kit, nome):
+    """Arquivo da instalação antiga (<biblioteca>/_ferramentas/nome), se existir — só para leitura/migração."""
+    p = os.path.join(kit or CFG.get('biblioteca') or '', '_ferramentas', nome)
+    return p if os.path.exists(p) else None
+
+
+def recarregar():
+    global CFG, SO, MAC, WIN
+    CFG = _carregar(); SO = CFG['so']; MAC, WIN = SO == 'mac', SO == 'windows'
+    return CFG
+
+
+def venv_python():
+    p = os.path.join(AQUI, '.venv', 'Scripts', 'python.exe') if WIN else os.path.join(AQUI, '.venv', 'bin', 'python')
+    return p if os.path.exists(p) else sys.executable
+
+
+def baixa_prioridade(cmd, pesado=False):
+    """Devolve (comando, kwargs do Popen) rodando com prioridade baixa no sistema atual."""
+    if MAC:
+        return (['taskpolicy', '-b', 'nice', '-n', '15'] if pesado else ['nice', '-n', '10']) + cmd, {}
+    if WIN:
+        return cmd, {'creationflags': 0x00000040 if pesado else 0x00004000}   # IDLE / BELOW_NORMAL_PRIORITY_CLASS
+    return ['nice', '-n', '15' if pesado else '10'] + cmd, {}
+
+
+def manter_acordado(cmd):
+    if MAC:
+        return ['caffeinate', '-i'] + cmd
+    if not WIN and shutil.which('systemd-inhibit'):
+        return ['systemd-inhibit', '--what=sleep', '--why=Kit STL'] + cmd
+    return cmd   # Windows: ajuste "Suspender" nas opções de energia
+
+
+def nova_sessao():
+    """kwargs para o processo filho ficar num grupo próprio (dá para parar só ele)."""
+    return {'creationflags': 0x00000200} if WIN else {'start_new_session': True}   # CREATE_NEW_PROCESS_GROUP
+
+
+def abrir_no_fatiador(arquivo):
+    """Abre o arquivo no fatiador escolhido em config.json (Painel › Tarefas › Sistema)."""
+    f = CFG['fatiador']
+    # escolhido à mão e não instalado: avisa (nunca abre outro programa no lugar); no automático usa o padrão do sistema
+    app = f['caminho'] or (CFG['apps'].get('orca_app') if f.get('auto') else '')
+    if f['caminho'] and not (os.path.exists(f['caminho']) or shutil.which(f['caminho'])):
+        app = ''
+    if not app:
+        raise FileNotFoundError(f"{f['nome']} não encontrado; informe o caminho em Painel › Tarefas › Sistema")
+    if MAC:
+        return subprocess.Popen(['open', '-a', app, arquivo])
+    return subprocess.Popen([app, arquivo])
+
+
+def abrir_com(app_chave, arquivo):
+    app = CFG['apps'].get(app_chave + '_app') or CFG['apps'].get(app_chave)
+    if MAC:
+        return subprocess.Popen(['open', '-a', app, arquivo])
+    return subprocess.Popen([app, arquivo])
+
+
+def revelar(caminho):
+    if MAC:
+        return subprocess.run(['open', '-R', caminho] if os.path.isfile(caminho) else ['open', caminho])
+    if WIN:
+        return subprocess.run(['explorer', '/select,', caminho] if os.path.isfile(caminho) else ['explorer', caminho])
+    return subprocess.run(['xdg-open', caminho if os.path.isdir(caminho) else os.path.dirname(caminho)])
+
+
+def tar_bin():
+    """bsdtar lê ZIP/RAR/7Z (macOS: bsdtar; Windows 10+: tar.exe é bsdtar; Linux: bsdtar do libarchive)."""
+    return shutil.which('bsdtar') or (shutil.which('tar') if WIN else None) or 'bsdtar'
+
+
+def extrair_membro(arquivo, membro, timeout=300):
+    if arquivo.lower().endswith('.zip'):
+        with zipfile.ZipFile(arquivo) as z:
+            return z.read(membro)
+    r = subprocess.run([tar_bin(), '-xOf', arquivo, membro], capture_output=True, timeout=timeout)
+    if r.returncode or not r.stdout:
+        raise KeyError(membro)
+    return r.stdout
+
+
+def imagem_jpeg(src, out, lado=480, qualidade=80):
+    """Converte/reduz imagem para JPEG. Mac: sips (nativo). Outros: Pillow (pip install pillow)."""
+    if MAC:
+        return subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', str(qualidade), '-Z', str(lado), src, '--out', out],
+                              capture_output=True).returncode == 0 and os.path.exists(out)
+    try:
+        from PIL import Image
+        im = Image.open(src); im.thumbnail((lado, lado)); im.convert('RGB').save(out, 'JPEG', quality=qualidade)
+        return True
+    except Exception:
+        return False
+
+
+def abrir_terminal(nome, linhas_cmd, pasta):
+    """Cria um script e abre numa janela própria do terminal. Devolve o caminho do script."""
+    os.makedirs(pasta, exist_ok=True)
+    if WIN:
+        f = os.path.join(pasta, nome + '.bat')
+        open(f, 'w', encoding='utf-8').write('@echo off\r\nchcp 65001 >nul\r\ncd /d "%s"\r\n%s\r\necho.\r\npause\r\n' % (AQUI, '\r\n'.join(linhas_cmd)))
+        subprocess.Popen(['cmd', '/c', 'start', '', 'cmd', '/k', f])
+        return f
+    f = os.path.join(pasta, nome + ('.command' if MAC else '.sh'))
+    open(f, 'w', encoding='utf-8').write('#!/bin/bash\n# Gerado pelo servidor do Kit STL. Pode rodar de novo com duplo clique.\n'
+                                         'cd "%s" || exit 1\n%s\necho; read -n1 -p "Terminou. Tecle algo para fechar…"\n' % (AQUI, '\n'.join(linhas_cmd)))
+    os.chmod(f, 0o755)
+    if MAC:
+        subprocess.Popen(['open', '-a', 'Terminal', f])
+    else:
+        term = shutil.which('x-terminal-emulator') or shutil.which('gnome-terminal') or 'xterm'
+        subprocess.Popen([term, '-e', f])
+    return f
