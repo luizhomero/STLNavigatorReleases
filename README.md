@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.8-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.9-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.8-macOS.zip`
-   - `STLNavigator-0.1.8-Windows.zip`
+   - `STLNavigator-0.1.9-macOS.zip`
+   - `STLNavigator-0.1.9-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,16 +131,16 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.8
+## Novidades da 0.1.9
 
-Correções para o reteste no Windows (junta tudo desde a 0.1.4 publicada: 0.1.5, 0.1.6, 0.1.7 e o abaixo):
-- Desinstalador com **remoção completa** (Mac e Windows) para testar a instalação do zero: configuração, dados gerados,
-  modelos importados, `_meus_dados` (só digitando APAGAR) e a pasta do programa; para também o servidor de outra cópia.
-
-- Página sem textos fixos de uma instalação: impressora (nome, nome curto, tamanho da mesa, processo) vem do perfil de
-  fatiamento; nome da biblioteca vem da pasta configurada ("Fatiado na U1", "cabe na mesa da U1 (270 × 270 mm)",
-  "Dias de U1" só aparecem para quem usa a U1).
-- Tarefas: grupo "Fatiamento" (sem "U1").
+Correções do reteste da 0.1.8 no Windows:
+- **Importar Downloads quebrava** com `UnicodeEncodeError` ao escrever "✓" no log (console do Windows em cp1252):
+  todos os scripts agora rodam em modo UTF-8 (`python -X utf8`).
+- Assistente, passo 3: o filamento mostrado (1º da lista, ex.: "Generic ASA") era diferente do salvo ("Generic PLA",
+  que não existe com esse nome no Windows). Agora escolhe o preset parecido ("Generic PLA @U1 0.4 nozzle") e grava
+  o que está na tela; vale também para o processo.
+- Desinstalador (Windows): perguntava duas vezes pelo mesmo servidor (o `pythonw` do ambiente cria um processo filho);
+  agora uma pergunta por servidor.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

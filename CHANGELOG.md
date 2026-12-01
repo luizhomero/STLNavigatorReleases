@@ -3,9 +3,20 @@
 Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que foi testado) em
 [docs/versoes/](docs/versoes/) — roteiro em [COMO-LANCAR.md](docs/versoes/COMO-LANCAR.md).
 
-## Em desenvolvimento (próximo pacote: 0.2.0)
+## Em desenvolvimento (próximo pacote: 0.2.0 — sai só com os bugs corrigidos e os instaladores .exe/.dmg testados)
 
 - (nada ainda)
+
+## 0.1.9 — 01/12/2026 · [nota completa](docs/versoes/0.1.9.md)
+
+Correções do reteste da 0.1.8 no Windows:
+- **Importar Downloads quebrava** com `UnicodeEncodeError` ao escrever "✓" no log (console do Windows em cp1252):
+  todos os scripts agora rodam em modo UTF-8 (`python -X utf8`).
+- Assistente, passo 3: o filamento mostrado (1º da lista, ex.: "Generic ASA") era diferente do salvo ("Generic PLA",
+  que não existe com esse nome no Windows). Agora escolhe o preset parecido ("Generic PLA @U1 0.4 nozzle") e grava
+  o que está na tela; vale também para o processo.
+- Desinstalador (Windows): perguntava duas vezes pelo mesmo servidor (o `pythonw` do ambiente cria um processo filho);
+  agora uma pergunta por servidor.
 
 ## 0.1.8 — 01/12/2026 · [nota completa](docs/versoes/0.1.8.md)
 

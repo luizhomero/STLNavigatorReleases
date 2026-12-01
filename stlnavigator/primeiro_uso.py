@@ -92,7 +92,7 @@ def salvar(corpo, porta, reiniciar):
                 except SystemExit as e:
                     ESTADO['erro'] = f'perfil: {e} (dá para escolher outro depois em Painel › Tarefas)'
             ESTADO['etapa'] = 'Lendo os modelos e montando o navegador (pode levar alguns minutos na primeira vez)…'
-            subprocess.run([sys.executable, '-I', os.path.join(AQUI, 'gerar_navegador.py'), bib], cwd=AQUI,
+            subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(AQUI, 'gerar_navegador.py'), bib], cwd=AQUI,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3600)
             ESTADO.update(etapa='Pronto! Abrindo o STL Navigator…', pronto=True)
             time.sleep(1.5)
@@ -105,7 +105,7 @@ def salvar(corpo, porta, reiniciar):
 
 def reiniciar_servidor(bib, porta):
     """Troca o processo atual por um servidor novo apontando para a biblioteca (o socket é fechado no exec)."""
-    args = [sys.executable, '-I', os.path.join(AQUI, 'servidor.py'), bib, '--sem-abrir', '--porta', str(porta)]
+    args = [sys.executable, '-I', '-X', 'utf8', os.path.join(AQUI, 'servidor.py'), bib, '--sem-abrir', '--porta', str(porta)]
     if P.WIN:
         subprocess.Popen(args, creationflags=0x00000008)   # DETACHED_PROCESS
         os._exit(0)

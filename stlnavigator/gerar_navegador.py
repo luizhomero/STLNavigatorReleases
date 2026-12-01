@@ -364,7 +364,7 @@ items += locais
 print(f'{len(locais)} modelos de pastas próprias (fora do kit e de Pessoais)', flush=True)
 
 # duplicatas e STL ASCII (duplicatas.py) -> painel "Problemas"
-subprocess.run([sys.executable, '-I', os.path.join(here, 'duplicatas.py'), dest], capture_output=True)  # incremental (cache de CRC)
+subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(here, 'duplicatas.py'), dest], capture_output=True)  # incremental (cache de CRC)
 DUP = _ld('cache_duplicatas.json')
 dono = {f['p']: i for i in items for f in i['f']}
 dup_info = {'gerado': DUP.get('gerado'), 'grupos': 0, 'bytes': 0, 'ascii': 0, 'ascii_b': 0}

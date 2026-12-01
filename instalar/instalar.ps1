@@ -72,7 +72,7 @@ $ws = New-Object -ComObject WScript.Shell
 function Cria-Atalho($pasta, $extra) {
   $l = $ws.CreateShortcut((Join-Path $pasta 'STL Navigator.lnk'))
   $l.TargetPath = $vpyw
-  $l.Arguments = "-I `"$(Join-Path $Cod 'servidor.py')`" $extra"
+  $l.Arguments = "-I -X utf8 `"$(Join-Path $Cod 'servidor.py')`" $extra"
   $l.WorkingDirectory = $Cod
   $l.IconLocation = $ico
   $l.Description = 'STL Navigator - biblioteca de modelos 3D'
@@ -88,4 +88,4 @@ if ($r -match '^[sS]') { Cria-Atalho ([Environment]::GetFolderPath('Startup')) '
 
 Write-Host ''
 Write-Host 'Pronto! Abrindo o STL Navigator (na primeira vez aparece o assistente de configuracao)...'
-Start-Process -FilePath $vpyw -ArgumentList "-I `"$(Join-Path $Cod 'servidor.py')`"" -WorkingDirectory $Cod
+Start-Process -FilePath $vpyw -ArgumentList "-I -X utf8 `"$(Join-Path $Cod 'servidor.py')`"" -WorkingDirectory $Cod

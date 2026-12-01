@@ -22,10 +22,13 @@ if (Test-Path $cfg) { try { $bib = (Get-Content $cfg -Raw -Encoding UTF8 | Conve
 
 # 1. servidores: o desta pasta sempre; no modo completo, qualquer STL Navigator (ex.: uma copia baixada antes)
 $procs = Get-CimInstance Win32_Process -Filter "Name like 'python%'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -like '*servidor.py*' }
-foreach ($p in $procs) {
-  $deste = $p.CommandLine -like "*$Cod*"
-  if ($deste -or ($modo -eq '2' -and -not $env:STLNAV_TESTE -and (Sim "  Parar tambem o STL Navigator de outra pasta? ($($p.CommandLine))"))) {
-    Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue; Write-Host "OK Servidor parado (PID $($p.ProcessId))"
+# o pythonw do .venv abre um processo filho com a mesma linha de comando: uma pergunta por servidor, nao por processo
+foreach ($g in ($procs | Group-Object CommandLine)) {
+  $deste = $g.Name -like "*$Cod*"
+  if ($deste -or ($modo -eq '2' -and -not $env:STLNAV_TESTE -and (Sim "  Parar tambem o STL Navigator de outra pasta? ($($g.Name))"))) {
+    $ids = @($g.Group | ForEach-Object { $_.ProcessId })
+    $ids | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
+    Write-Host "OK Servidor parado (PID $($ids -join ', '))"
   }
 }
 foreach ($pasta in @([Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Startup'))) {

@@ -7,8 +7,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 import plataforma as P
 kit = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else (P.CFG.get('biblioteca') or os.path.join(AQUI, '..')))
 print('== Importando de:', ', '.join(P.CFG['importar_de']), flush=True)
-r = subprocess.run([sys.executable, '-I', os.path.join(AQUI, 'importar_pessoais.py'), kit] + P.CFG['importar_de'])
+r = subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(AQUI, 'importar_pessoais.py'), kit] + P.CFG['importar_de'])
 if r.returncode:
     sys.exit(r.returncode)
 print('\n== Atualizando o navegador', flush=True)
-sys.exit(subprocess.run([sys.executable, '-I', os.path.join(AQUI, 'gerar_navegador.py'), kit]).returncode)
+sys.exit(subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(AQUI, 'gerar_navegador.py'), kit]).returncode)

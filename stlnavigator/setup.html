@@ -112,6 +112,14 @@ async function tela(){
     if ($('#pfMaq')) $('#pfMaq').onchange = e => muda('maquina', e.target.value, ['processo']);
     if ($('#pfProc')) $('#pfProc').onchange = e => { C.perfil.processo = e.target.value; };
     if ($('#pfFil')) $('#pfFil').onchange = e => { C.perfil.filamentos = [e.target.value]; };
+    // valor salvo que não existe na lista (ex.: "Generic PLA" x "Generic PLA @U1 0.4 nozzle"): escolhe o parecido
+    // e grava o que a tela mostra, para o resumo nunca divergir do que está selecionado
+    const casa = (el, salvo) => { if (!el || !el.options.length) return salvo;
+      const ops = [...el.options].map(o => o.value);
+      const v = ops.includes(salvo) ? salvo : (salvo && ops.find(o => o.toLowerCase().startsWith(salvo.toLowerCase()))) || el.value;
+      el.value = v; return v; };
+    if ($('#pfProc')) C.perfil.processo = casa($('#pfProc'), C.perfil.processo);
+    if ($('#pfFil')) C.perfil.filamentos = [casa($('#pfFil'), C.perfil.filamentos?.[0])];
     liga(() => { if (!suporta) C.usarPerfil = false; });
   } else if (passo === 3) {
     const n = (k, rot, step) => `<div><label>${rot}</label><input type="number" min="0" step="${step}" id="c_${k}" value="${C.custos[k]}"></div>`;

@@ -308,7 +308,7 @@ def esperar_ram():
 def atualizar_navegador():
     """Regera o Navegador para os números da U1 aparecerem enquanto o lote roda."""
     try:
-        subprocess.run([sys.executable, '-I', os.path.join(AQUI, 'gerar_navegador.py'), KIT],
+        subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(AQUI, 'gerar_navegador.py'), KIT],
                        capture_output=True, timeout=900)
         log('Navegador atualizado')
     except Exception as e:

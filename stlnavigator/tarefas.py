@@ -28,19 +28,19 @@ juntar = (lambda c: subprocess.list2cmdline(c)) if P.WIN else shlex.join
 def lista(kit):
     """id -> (grupo, título, descrição, comando base, pesado, manter acordado)"""
     VPY = P.venv_python()
-    imp = [PY, '-I', 'importar_e_atualizar.py', kit]
+    imp = [PY, '-I', '-X', 'utf8', 'importar_e_atualizar.py', kit]
     t = {
         'importar': ('Biblioteca', 'Importar Downloads', 'Copia os STL/3MF novos (inclusive de .zip) das pastas configuradas (Configuração › importar de) para Pessoais e atualiza o navegador.', imp, False, False),
-        'gerar': ('Biblioteca', 'Atualizar navegador', 'Regera a lista de modelos, miniaturas do kit, duplicatas e conteúdo dos compactados.', [PY, '-I', 'gerar_navegador.py', kit], False, False),
-        'duplicatas': ('Biblioteca', 'Procurar duplicatas e STL ASCII', 'Compara tamanho + CRC32 (rápido, usa cache).', [PY, '-I', 'duplicatas.py', kit], False, False),
-        'compactados': ('Biblioteca', 'Listar conteúdo dos ZIP/RAR/7Z', 'Lê só os compactados novos para a busca achar arquivos de dentro.', [PY, '-I', 'listar_compactados.py', kit], False, False),
-        'fatiar': ('Fatiamento', 'Fatiar o que falta (uma passada)', 'Fatia com o seu fatiador e perfil (Painel › Tarefas › Perfil), um arquivo por vez, só o que ainda não foi fatiado.', [VPY, '-I', 'fatiar_u1.py', kit], True, True),
-        'fatiar_erros': ('Fatiamento', 'Refazer os erros do fatiamento', 'Tenta de novo o que deu erro, com as correções novas (reorganizar na mesa, tirar relevo SVG).', [VPY, '-I', 'fatiar_u1.py', kit, '--refazer-erros'], True, True),
-        'fatiar_loop': ('Fatiamento', 'Fatiador em loop (background)', 'Termina a fila, espera 30 min e procura arquivos novos, sem parar.', [VPY, '-I', 'fatiar_u1.py', kit, '--vigiar', '1800'], True, True),
-        'perfis': ('Fatiamento', 'Reler o perfil de fatiamento', 'Gera de novo máquina/processo/filamento escolhidos em Sistema › Perfil (útil depois de atualizar o fatiador). ATENÇÃO: se algo mudou, o fatiador refaz TODOS os arquivos.', [PY, '-I', 'perfis.py', 'gerar'], False, False),
-        'malhas': ('Análise', 'Analisar malhas (furos, medidas)', 'Abre cada STL/3MF para contar triângulos, medir e ver se a malha é fechada.', [VPY, '-I', 'analisar_malhas.py', kit], True, True),
-        'retomar': ('Kit Central3D (opcional)', 'Tentar de novo os downloads que falharam', 'Baixa do Google Drive o que está pendente no FALHAS.md (ignora os excluídos).', [PY, '-I', os.path.join('kits', 'central3d', 'retomar.py'), kit], False, False),
-        'falhas': ('Kit Central3D (opcional)', 'Atualizar FALHAS.md', 'Só regera a lista de pendências.', [PY, '-I', os.path.join('kits', 'central3d', 'falhas_md.py'), kit], False, False),
+        'gerar': ('Biblioteca', 'Atualizar navegador', 'Regera a lista de modelos, miniaturas do kit, duplicatas e conteúdo dos compactados.', [PY, '-I', '-X', 'utf8', 'gerar_navegador.py', kit], False, False),
+        'duplicatas': ('Biblioteca', 'Procurar duplicatas e STL ASCII', 'Compara tamanho + CRC32 (rápido, usa cache).', [PY, '-I', '-X', 'utf8', 'duplicatas.py', kit], False, False),
+        'compactados': ('Biblioteca', 'Listar conteúdo dos ZIP/RAR/7Z', 'Lê só os compactados novos para a busca achar arquivos de dentro.', [PY, '-I', '-X', 'utf8', 'listar_compactados.py', kit], False, False),
+        'fatiar': ('Fatiamento', 'Fatiar o que falta (uma passada)', 'Fatia com o seu fatiador e perfil (Painel › Tarefas › Perfil), um arquivo por vez, só o que ainda não foi fatiado.', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit], True, True),
+        'fatiar_erros': ('Fatiamento', 'Refazer os erros do fatiamento', 'Tenta de novo o que deu erro, com as correções novas (reorganizar na mesa, tirar relevo SVG).', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit, '--refazer-erros'], True, True),
+        'fatiar_loop': ('Fatiamento', 'Fatiador em loop (background)', 'Termina a fila, espera 30 min e procura arquivos novos, sem parar.', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit, '--vigiar', '1800'], True, True),
+        'perfis': ('Fatiamento', 'Reler o perfil de fatiamento', 'Gera de novo máquina/processo/filamento escolhidos em Sistema › Perfil (útil depois de atualizar o fatiador). ATENÇÃO: se algo mudou, o fatiador refaz TODOS os arquivos.', [PY, '-I', '-X', 'utf8', 'perfis.py', 'gerar'], False, False),
+        'malhas': ('Análise', 'Analisar malhas (furos, medidas)', 'Abre cada STL/3MF para contar triângulos, medir e ver se a malha é fechada.', [VPY, '-I', '-X', 'utf8', 'analisar_malhas.py', kit], True, True),
+        'retomar': ('Kit Central3D (opcional)', 'Tentar de novo os downloads que falharam', 'Baixa do Google Drive o que está pendente no FALHAS.md (ignora os excluídos).', [PY, '-I', '-X', 'utf8', os.path.join('kits', 'central3d', 'retomar.py'), kit], False, False),
+        'falhas': ('Kit Central3D (opcional)', 'Atualizar FALHAS.md', 'Só regera a lista de pendências.', [PY, '-I', '-X', 'utf8', os.path.join('kits', 'central3d', 'falhas_md.py'), kit], False, False),
     }
     if not os.path.isdir(os.path.join(AQUI, 'kits', 'central3d')):   # pacote público não traz o módulo do kit
         t.pop('retomar', None); t.pop('falhas', None)
@@ -137,7 +137,7 @@ class Tarefas:
             # só um Python EXECUTANDO o fatiar_u1.py (nunca um terminal/editor que só tenha o nome no comando)
             partes = cmd.split()
             exe = os.path.basename(partes[0]).lower() if partes else ''
-            roda = 'python' in exe and any(x.endswith('fatiar_u1.py') for x in partes[1:4])
+            roda = 'python' in exe and any(x.endswith('fatiar_u1.py') for x in partes[1:6])
             if roda and '--so' not in partes and pgid not in meus:
                 pids.append(int(pid))
         return pids
