@@ -132,7 +132,9 @@ def atualizar(kit=None):
         except Exception as e:
             return {'erro': f'não consegui baixar a versão nova ({e})'}
     # dependências novas
-    if _req_hash() != req_antes:
+    if _req_hash() != req_antes and P.EMPACOTADO:   # instalado por .exe/.dmg: Python embutido, sem pip
+        log.append('dependências mudaram nesta versão: baixe e rode o instalador novo para atualizá-las')
+    elif _req_hash() != req_antes:
         r = subprocess.run([P.venv_python(), '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '-r',
                             os.path.join(RAIZ, 'requirements.txt')], capture_output=True, text=True, timeout=900)
         log.append('dependências: ' + ('ok' if r.returncode == 0 else 'falhou: ' + r.stderr[-300:]))

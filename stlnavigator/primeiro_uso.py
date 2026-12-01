@@ -46,6 +46,29 @@ def escolher_pasta():
     return {'caminho': caminho} if caminho else {'cancelado': True}
 
 
+def _importar(bib, origens):
+    """Primeira importação (opção do último passo): copia os modelos das pastas de origem para Pessoais.
+    O andamento aparece no assistente; o log fica em <biblioteca>/_stlnavigator/tarefas/primeira-importacao.log."""
+    ESTADO['etapa'] = 'Importando os modelos de ' + ', '.join(origens) + '…'
+    log_p = P.dados(bib, os.path.join('tarefas', 'primeira-importacao.log'))
+    os.makedirs(os.path.dirname(log_p), exist_ok=True)
+    n = 0
+    with open(log_p, 'w', encoding='utf-8') as log:
+        p = subprocess.Popen([P.python_console(), '-I', '-X', 'utf8', os.path.join(AQUI, 'importar_pessoais.py'), bib] + list(origens),
+                             cwd=AQUI, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                             text=True, encoding='utf-8', errors='replace', **P.popen_kw({}))
+        for linha in p.stdout:
+            log.write(linha)
+            if linha.startswith(('✓', '✗')):
+                n += 1
+                ESTADO['etapa'] = f'Importando ({n} arquivo(s))… {linha[2:].strip()[-90:]}'
+            elif linha.startswith('Pessoais:'):
+                ESTADO['etapa'] = linha.strip()
+        p.wait()
+    if p.returncode:
+        ESTADO['erro'] = f'a importação falhou (veja {log_p}); dá para repetir em Painel › Tarefas › Importar Downloads'
+
+
 def _gravar_meus_dados(bib, custos):
     d = os.path.join(bib, '_meus_dados'); os.makedirs(d, exist_ok=True)
     f = os.path.join(d, 'meus_dados.json')
@@ -91,6 +114,8 @@ def salvar(corpo, porta, reiniciar):
                     perfis.gerar(cfg['perfil'])
                 except SystemExit as e:
                     ESTADO['erro'] = f'perfil: {e} (dá para escolher outro depois em Painel › Tarefas)'
+            if corpo.get('importar') and cfg.get('importar_de'):
+                _importar(bib, cfg['importar_de'])
             ESTADO['etapa'] = 'Lendo os modelos e montando o navegador (pode levar alguns minutos na primeira vez)…'
             subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(AQUI, 'gerar_navegador.py'), bib], cwd=AQUI,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3600)

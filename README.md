@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.10-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.11-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.10-macOS.zip`
-   - `STLNavigator-0.1.10-Windows.zip`
+   - `STLNavigator-0.1.11-macOS.zip`
+   - `STLNavigator-0.1.11-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,17 +131,20 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.10
+## Novidades da 0.1.11
 
-Correções do reteste da 0.1.9 no Windows (o update pelo navegador e o Importar funcionaram):
-- **Fatiar dava "Perfil ausente … 3DPrime PLA Basic @U1"**: o perfil escolhido no assistente/Painel era gravado no
-  config.json mas nunca lido (`perfil` ficava fora da configuração carregada), e o padrão embutido era um filamento
-  pessoal. Agora o perfil configurado vale; o padrão é "Generic PLA" (aceita o nome da impressora, ex.:
-  "Generic PLA @U1 0.4 nozzle"); e, se o perfil não tiver sido gerado, o fatiador gera sozinho antes de começar.
-- Painel › Perfil de fatiamento: "Aplicar" dava "perfil não encontrado: filament/3D Prime PETG Basic @U1" — o
-  filamento extra do padrão antigo ficava guardado com a tela mostrando "— nenhum —". Agora o Painel usa o que a tela
-  mostra (ou o preset de nome parecido), e "Em uso agora" vem do perfil aplicado quando não há perfil no config.
-- Importar: sem o aviso "getdata is deprecated" do Pillow no log.
+- **Instalador do Windows (.exe) com Python embutido** — `instalar/windows/Construir instalador.bat` gera
+  `STL-Navigator-Setup-X.Y.Z.exe` (Inno Setup; instala o que faltar para o build). Instala por usuário, sem
+  administrador; desinstalador em "Aplicativos instalados" com opção de remoção completa. Em teste.
+- Instalado pelo instalador, a configuração fica na pasta do usuário (`%APPDATA%\STL Navigator`,
+  `~/Library/Application Support/STL Navigator`); cópias de zip/git não mudam.
+- Assistente: no último passo, **"Fazer a primeira importação ao concluir"** (marcado por padrão) copia os modelos
+  das pastas de origem para a biblioteca antes de abrir, com o andamento na tela.
+- Tarefas › Executar: barra de progresso também no card da tarefa em execução ("n de N", %, tempo restante); tarefas
+  sem contagem no log (Importar, Atualizar navegador) mostram uma barra animada com a última linha.
+- Importar: uma importação interrompida não duplica mais os arquivos na próxima (antes, os já copiados voltavam como
+  "nome (hash)"; no reteste do Windows, 38 modelos viraram 76 arquivos para fatiar). O catálogo é gravado logo após
+  as cópias, e um arquivo de mesmo nome e mesmo conteúdo é reaproveitado.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

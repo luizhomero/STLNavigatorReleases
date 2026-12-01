@@ -142,6 +142,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .why li.neg{color:#dc2626}
 .meter{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:4px 0 2px}
 .meter i{display:block;height:100%;background:var(--acc)}
+.meter.ind i{width:35%;animation:indet 1.4s ease-in-out infinite}
+@keyframes indet{0%{margin-left:-35%}100%{margin-left:100%}}
 .cost{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .cost td{padding:3px 0}.cost td:last-child{text-align:right}.cost td:not(:first-child){white-space:nowrap;padding-left:12px;text-align:right}
 .cost td small{opacity:.65;font-weight:400}
@@ -228,7 +230,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <body>
 <header>
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.10"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.11"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -1161,8 +1163,10 @@ const dataTxt = t => t ? new Date(t * 1000).toLocaleString('pt-BR', {day:'2-digi
 const STS = {ok: ['✓', 'Concluída', 'var(--acc)'], erro: ['⚠', 'Erro', '#dc2626'], parado: ['■', 'Parada', 'var(--ink2)'], rodando: ['⏳', 'Rodando', 'var(--acc)'],
   interrompido: ['⚠', 'Interrompida (servidor fechou)', '#d97706'], 'no terminal': ['🖥', 'No Terminal', 'var(--ink2)']};
 const post = (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
-function barra(pr){
-  if (!pr || pr.pct == null) return pr?.ultima ? `<small style="opacity:.8">${esc(pr.ultima)}</small>` : '';
+function barra(pr, rodando = true){
+  // sem "[n/N]" no log (ex.: Importar): barra animada + última linha
+  if (!pr || pr.pct == null) return (rodando ? '<div class="meter ind" style="margin:6px 0 2px"><i></i></div>' : '')
+    + (pr?.ultima ? `<small style="opacity:.8">${esc(pr.ultima)}</small>` : '');
   return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div class="meter" style="flex:1"><i style="width:${pr.pct}%"></i></div>
     <b style="font-variant-numeric:tabular-nums">${pr.n.toLocaleString('pt-BR')} de ${pr.total.toLocaleString('pt-BR')} · ${String(pr.pct).replace('.', ',')}%</b></div>
     <small style="opacity:.8">${pr.resta_s != null ? `Faltam ~${durTxt(pr.resta_s)} (${String(pr.por_item_s).replace('.', ',')} s por item) · ` : ''}${esc(pr.ultima || '')}</small>`;
@@ -1187,7 +1191,8 @@ async function pnTarefas(){
     sub.innerHTML = grupos.map(g => `<h5 style="margin-top:12px">${esc(g)}</h5>` + d.tarefas.filter(t => t.grupo === g).map(t => { const u = t.ultima_exec, ss = u ? STS[u.status] || ['▫', u.status, ''] : null;
       return `<div class="prob" style="align-items:flex-start">
       <div style="flex:1"><b>${esc(t.titulo)}</b>${t.pesado ? ' <small>· pesada</small>' : ''}<br><small>${esc(t.desc)}</small>
-        <br><small style="opacity:.85">${t.rodando ? '⏳ Rodando agora' : u ? `<span style="color:${ss[2]}">${ss[0]} ${ss[1]}</span> em ${dataTxt(u.ini)}${u.dur != null ? ' · ' + durTxt(u.dur) : ''}${u.itens ? ' · ' + u.itens : ''}` : 'Nunca rodou pelo painel'}</small>
+        <br><small style="opacity:.85">${t.rodando ? '⏳ Rodando agora' + (t.inicio ? ' · há ' + durTxt(Math.round(Date.now() / 1000 - t.inicio)) : '') : u ? `<span style="color:${ss[2]}">${ss[0]} ${ss[1]}</span> em ${dataTxt(u.ini)}${u.dur != null ? ' · ' + durTxt(u.dur) : ''}${u.itens ? ' · ' + u.itens : ''}` : 'Nunca rodou pelo painel'}</small>
+        ${t.rodando ? barra(t.progresso) : ''}
         ${t.bloqueio && !t.rodando ? `<br><small class="warn">${esc(t.bloqueio)}</small>` : ''}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:260px">
         ${t.rodando ? `<button class="btn" data-ta="parar" data-ti="${t.id}">■ Parar</button>` : `<button class="btn pri" data-ta="rodar" data-ti="${t.id}" ${t.bloqueio ? 'disabled' : ''}>▶ Rodar</button>`}

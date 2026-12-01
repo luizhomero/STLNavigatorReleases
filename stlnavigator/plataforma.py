@@ -1,6 +1,7 @@
 """Diferenças entre Mac, Windows e Linux num lugar só (base para compartilhar o projeto).
 
-Configuração: stlnavigator/config.json (criado na primeira execução com os padrões do sistema detectado).
+Configuração: stlnavigator/config.json — ou, instalado por .exe/.dmg, na pasta do usuário (%APPDATA%/STL Navigator no Windows,
+~/Library/Application Support/STL Navigator) — (criado na primeira execução com os padrões do sistema detectado).
 Qualquer valor vazio ("") usa o padrão do sistema. "plataforma": "auto" | "mac" | "windows" | "linux".
 
 Uso nos scripts:
@@ -12,9 +13,25 @@ Uso nos scripts:
 import json, os, platform, shutil, subprocess, sys, zipfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-CFG_P = os.path.join(AQUI, 'config.json')
 _det = {'Darwin': 'mac', 'Windows': 'windows'}.get(platform.system(), 'linux')
 H = os.path.expanduser('~')
+# Instalado por um instalador (.exe/.dmg, que grava o arquivo EMPACOTADO na raiz): a pasta do programa é do instalador
+# (é trocada a cada versão e, no Mac, fica dentro do .app) — a configuração mora na pasta do usuário.
+# Cópia de zip/git: config.json ao lado do código, como sempre.
+EMPACOTADO = os.path.exists(os.path.join(AQUI, '..', 'EMPACOTADO'))
+
+
+def pasta_usuario():
+    if _det == 'windows':
+        return os.path.join(os.environ.get('APPDATA') or os.path.join(H, 'AppData', 'Roaming'), 'STL Navigator')
+    if _det == 'mac':
+        return os.path.join(H, 'Library', 'Application Support', 'STL Navigator')
+    return os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.join(H, '.config'), 'stlnavigator')
+
+
+if EMPACOTADO:
+    os.makedirs(pasta_usuario(), exist_ok=True)
+CFG_P = os.path.join(pasta_usuario(), 'config.json') if EMPACOTADO else os.path.join(AQUI, 'config.json')
 
 
 def padroes(so):

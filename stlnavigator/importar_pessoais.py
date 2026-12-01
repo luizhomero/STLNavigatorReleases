@@ -198,9 +198,10 @@ for src in srcs:
             alvo_dir = os.path.join(base, nome_origem, '' if rel_sub == '.' else rel_sub)
             os.makedirs(alvo_dir, exist_ok=True)
             alvo = os.path.join(alvo_dir, f)
-            if os.path.exists(alvo):  # mesmo nome, conteúdo diferente
+            if os.path.exists(alvo) and sha1(alvo) != h:  # mesmo nome, conteúdo diferente
                 n, e = os.path.splitext(f); alvo = os.path.join(alvo_dir, f'{n} ({h[:6]}){e}')
-            shutil.copy2(p, alvo)
+            if not (os.path.exists(alvo) and sha1(alvo) == h):   # já copiado (ex.: importação interrompida antes)
+                shutil.copy2(p, alvo)
             st = os.stat(p)
             c = {'id': 'pes-' + h[:10], 'sha1': h, 'arquivo': os.path.relpath(alvo, dest),
                  'titulo': os.path.splitext(f)[0].replace('+', ' ').replace('_', ' ').strip(),
@@ -208,6 +209,9 @@ for src in srcs:
                  'origens': [p], 'tamanho': st.st_size, 'data': time.strftime('%Y-%m-%d', time.localtime(st.st_mtime)),
                  'ext': os.path.splitext(f)[1].lower()}
             cat.append(c); por_hash[h] = c; novos += 1
+
+# catálogo gravado já aqui: se algo falhar nas miniaturas, a próxima importação não copia tudo de novo
+json.dump(cat, open(cat_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 # miniaturas (só as que faltam)
 sem = 0

@@ -50,7 +50,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const post = (u, b) => fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(b)}).then(r => r.json());
 const E = await (await fetch('/api/setup', {cache:'no-store'})).json();
-const C = {biblioteca: E.biblioteca || '', criar: false, importar_de: E.importar_de, fatiador: E.fatiador?.auto ? '' : (E.fatiador?.id || ''),
+const C = {biblioteca: E.biblioteca || '', criar: false, importarAgora: true, importar_de: E.importar_de, fatiador: E.fatiador?.auto ? '' : (E.fatiador?.id || ''),
   perfil: {...E.perfil}, usarPerfil: true, custos: {...E.custos}};
 const PASSOS = ['Biblioteca', 'Importar', 'Fatiador', 'Custos', 'Concluir'];
 let passo = 0;
@@ -137,13 +137,17 @@ async function tela(){
         <b>Importar de</b><span>${esc(C.importar_de.join(', ') || '—')}</span><b>Abrir arquivos no</b><span>${esc(f)}</span>
         <b>Fatiamento automático</b><span>${C.usarPerfil ? esc(`${C.perfil.maquina} · ${C.perfil.processo} · ${(C.perfil.filamentos || []).join(', ')}`) : 'desligado'}</span>
         <b>Custos</b><span>R$ ${C.custos.fil}/kg · R$ ${C.custos.kwh}/kWh · impressora R$ ${C.custos.maq} / ${C.custos.vida} h · margem ${C.custos.margem}%</span></div>
+      ${C.importar_de.length ? `<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:4px 0 12px"><input type="checkbox" id="impAgora" ${C.importarAgora ? 'checked' : ''} style="margin-top:3px">
+        <span>Fazer a primeira importação ao concluir: copiar para a biblioteca os modelos (STL/3MF, inclusive de .zip) de ${esc(C.importar_de.join(', '))}<br><small class="hint">Pode levar alguns minutos. Dá para importar depois em Painel › Tarefas › Importar Downloads.</small></span></label>` : ''}
       <div id="prog" hidden><div class="barra"><i></i></div><p id="etapa" class="hint"></p></div>
       <p id="erro" class="warn"></p>` + acoes(true, 'Concluir e abrir');
     $('#voltar').onclick = () => { passo--; tela(); };
+    if ($('#impAgora')) $('#impAgora').onchange = e => { C.importarAgora = e.target.checked; };
     $('#ir').onclick = async () => {
       $('#ir').disabled = $('#voltar').disabled = true; $('#prog').hidden = false; $('#etapa').textContent = 'Salvando…';
       const r = await post('/api/setup/salvar', {biblioteca: C.biblioteca, criar: C.criar, importar_de: C.importar_de, fatiador: C.fatiador,
-        perfil: C.usarPerfil ? {...C.perfil, filamentos: (C.perfil.filamentos || []).filter(Boolean)} : null, custos: C.custos});
+        perfil: C.usarPerfil ? {...C.perfil, filamentos: (C.perfil.filamentos || []).filter(Boolean)} : null, custos: C.custos,
+        importar: !!(C.importarAgora && C.importar_de.length)});
       if (!r.ok) { $('#erro').textContent = r.erro || 'Não deu certo.'; $('#prog').hidden = true; $('#ir').disabled = $('#voltar').disabled = false; return; }
       // acompanha a preparação; o servidor reinicia na biblioteca nova e passa a responder /api/dados
       const espera = ms => new Promise(x => setTimeout(x, ms));

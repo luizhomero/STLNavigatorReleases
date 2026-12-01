@@ -7,6 +7,21 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 - (nada ainda)
 
+## 0.1.11 — 01/12/2026 · [nota completa](docs/versoes/0.1.11.md)
+
+- **Instalador do Windows (.exe) com Python embutido** — `instalar/windows/Construir instalador.bat` gera
+  `STL-Navigator-Setup-X.Y.Z.exe` (Inno Setup; instala o que faltar para o build). Instala por usuário, sem
+  administrador; desinstalador em "Aplicativos instalados" com opção de remoção completa. Em teste.
+- Instalado pelo instalador, a configuração fica na pasta do usuário (`%APPDATA%\STL Navigator`,
+  `~/Library/Application Support/STL Navigator`); cópias de zip/git não mudam.
+- Assistente: no último passo, **"Fazer a primeira importação ao concluir"** (marcado por padrão) copia os modelos
+  das pastas de origem para a biblioteca antes de abrir, com o andamento na tela.
+- Tarefas › Executar: barra de progresso também no card da tarefa em execução ("n de N", %, tempo restante); tarefas
+  sem contagem no log (Importar, Atualizar navegador) mostram uma barra animada com a última linha.
+- Importar: uma importação interrompida não duplica mais os arquivos na próxima (antes, os já copiados voltavam como
+  "nome (hash)"; no reteste do Windows, 38 modelos viraram 76 arquivos para fatiar). O catálogo é gravado logo após
+  as cópias, e um arquivo de mesmo nome e mesmo conteúdo é reaproveitado.
+
 ## 0.1.10 — 01/12/2026 · [nota completa](docs/versoes/0.1.10.md)
 
 Correções do reteste da 0.1.9 no Windows (o update pelo navegador e o Importar funcionaram):
