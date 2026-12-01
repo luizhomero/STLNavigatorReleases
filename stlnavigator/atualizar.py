@@ -65,7 +65,7 @@ def verificar(kit=None):
             r['novidades'] = _novidades(_git('show', f'origin/{BRANCH}:CHANGELOG.md').stdout, r['local'])
             r['ha_nova'] = _num(r['remota']) > _num(r['local'])   # commits só de documentação não contam
         else:
-            base = f"https://raw.githubusercontent.com/{r['repositorio']}/{BRANCH}"
+            base = f"https://raw.githubusercontent.com/{r['repositorio']}/refs/heads/{BRANCH}"   # refs/heads evita cache antigo da CDN
             with urllib.request.urlopen(base + '/VERSION', timeout=20) as h:
                 r['remota'] = _versao_de(h.read().decode('utf-8'))
             with urllib.request.urlopen(base + '/CHANGELOG.md', timeout=20) as h:

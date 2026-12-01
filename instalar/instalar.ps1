@@ -19,6 +19,12 @@ function Acha-Python {
   return $null
 }
 
+# programa dentro de Downloads: funciona, mas some se a pasta for limpa
+if ($Raiz -like (Join-Path $env:USERPROFILE 'Downloads') + '*') {
+  Write-Host 'AVISO: o STL Navigator esta dentro de Downloads. Recomendado: mova a pasta para Documentos antes de instalar'
+  Write-Host '(se Downloads for limpo, o programa e a configuracao somem junto). Continuando mesmo assim.'; Write-Host ''
+}
+
 # 0. Ferramentas (Python, internet, git, fatiador...): mostra a lista e oferece instalar o que faltar
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'verificar-ferramentas.ps1')
 if ($LASTEXITCODE -ne 0) { Write-Host ''; Write-Host 'Instalacao interrompida: falta algo obrigatorio (veja a lista acima).'; exit 1 }

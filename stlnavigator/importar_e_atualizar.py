@@ -1,6 +1,6 @@
 """Importa os arquivos novos (pastas de config.json › importar_de) para Pessoais e atualiza o navegador.
 Funciona em Mac, Windows e Linux (substitui o "Importar Downloads.command", que é só do Mac).
-Uso: python3 importar_e_atualizar.py "<pasta Kit STL>"
+Uso: python3 importar_e_atualizar.py "<biblioteca>"
 """
 import os, subprocess, sys
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)

@@ -3,6 +3,43 @@
 Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que foi testado) em
 [docs/versoes/](docs/versoes/) — roteiro em [COMO-LANCAR.md](docs/versoes/COMO-LANCAR.md).
 
+## Em desenvolvimento (próximo pacote: 0.2.0)
+
+- (nada ainda)
+
+## 0.1.8 — 01/12/2026 · [nota completa](docs/versoes/0.1.8.md)
+
+Correções para o reteste no Windows (junta tudo desde a 0.1.4 publicada: 0.1.5, 0.1.6, 0.1.7 e o abaixo):
+- Desinstalador com **remoção completa** (Mac e Windows) para testar a instalação do zero: configuração, dados gerados,
+  modelos importados, `_meus_dados` (só digitando APAGAR) e a pasta do programa; para também o servidor de outra cópia.
+
+- Página sem textos fixos de uma instalação: impressora (nome, nome curto, tamanho da mesa, processo) vem do perfil de
+  fatiamento; nome da biblioteca vem da pasta configurada ("Fatiado na U1", "cabe na mesa da U1 (270 × 270 mm)",
+  "Dias de U1" só aparecem para quem usa a U1).
+- Tarefas: grupo "Fatiamento" (sem "U1").
+
+## 0.1.7 — 01/12/2026 · [nota completa](docs/versoes/0.1.7.md)
+
+- Windows: "🖥 Terminal" não rodava o comando (usava o pythonw.exe do servidor); tarefas usam python.exe, as de segundo
+  plano sem janela preta; título do terminal sem aspas.
+
+## 0.1.6 — 01/12/2026 · [nota completa](docs/versoes/0.1.6.md)
+
+Correções do primeiro teste num Windows real:
+- "Rodar" tarefas no Windows dava erro (`creationflags` duplicado): prioridade e grupo de processos agora combinados.
+- Snapmaker Orca no Windows é detectado (pasta real `C:\Program Files\Snapmaker_Orca\snapmaker-orca.exe`).
+- Fatiador encerrado por tempo/memória também no Windows (`taskkill /T`).
+- Importar ignora pastas do próprio STL Navigator e o zip de instalação (ex.: descompactado em Downloads).
+- Instaladores avisam quando o programa está dentro de Downloads.
+
+## 0.1.5 — 01/12/2026 · [nota completa](docs/versoes/0.1.5.md)
+
+- Correção: "Parar fatiador" só encerra um Python executando o `fatiar_u1.py` (antes podia pegar um terminal que só
+  tivesse o nome no comando).
+- Atualizador consulta `refs/heads/main` (não fica preso em cache antigo do GitHub).
+- Textos dos scripts sem referências à instalação antiga; backup diário padrão em "Documentos/STL Navigator - backup".
+- Licenças de terceiros (`THIRD_PARTY_NOTICES.md`) incluídas no pacote.
+
 ## 0.1.4 — 30/11/2026 · [nota completa](docs/versoes/0.1.4.md)
 
 - Primeira versão publicada no repositório público de releases (luizhomero/STLNavigatorReleases), com zips de

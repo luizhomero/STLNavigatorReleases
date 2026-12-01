@@ -15,6 +15,10 @@ echo ""
 echo "== STL Navigator $VERSAO — instalação"
 echo ""
 
+# programa dentro de Downloads: funciona, mas some se a pasta for limpa
+case "$RAIZ" in "$HOME/Downloads"*) echo "⚠ O STL Navigator está dentro de Downloads. Recomendado: mova a pasta para Documentos antes de instalar"
+  echo "  (se Downloads for limpo, o programa e a configuração somem junto). Continuando mesmo assim."; echo "";; esac
+
 # 0. Ferramentas (Python, internet, git, fatiador…): mostra a lista e oferece instalar o que faltar
 if ! bash "$RAIZ/instalar/verificar-ferramentas.sh" ${TESTE:+--so-ver}; then
   echo ""; echo "Instalação interrompida: falta algo obrigatório (veja a lista acima)."

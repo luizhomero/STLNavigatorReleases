@@ -1,8 +1,8 @@
-"""Tarefas manuais do Kit STL, acionadas pelo navegador (Painel › Tarefas) via servidor.py.
+"""Tarefas manuais do STL Navigator, acionadas pelo navegador (Painel › Tarefas) via servidor.py.
 
 - Só roda o que está em `lista()` (nunca um comando vindo da página).
-- Cada execução vira um registro no histórico (_ferramentas/tarefas/historico.json) com início, fim, duração,
-  resultado e o log próprio (_ferramentas/tarefas/historico/<execução>.log).
+- Cada execução vira um registro no histórico (<biblioteca>/_stlnavigator/tarefas/historico.json) com início, fim, duração,
+  resultado e o log próprio (<biblioteca>/_stlnavigator/tarefas/historico/<execução>.log).
 - Progresso ao vivo: lê "[n/N]" do log (fatiador, malhas…), calcula % e tempo restante.
 - Tarefas "pesadas" rodam uma de cada vez. "Terminal" abre numa janela própria (sessão à parte).
 - Mac / Windows / Linux: prioridade baixa, manter acordado e terminal vêm de plataforma.py.
@@ -19,7 +19,7 @@ def _pastas(kit):
     global PASTA, HIST_DIR, HIST
     PASTA = P.dados(kit, 'tarefas'); HIST_DIR = os.path.join(PASTA, 'historico'); HIST = os.path.join(PASTA, 'historico.json')
     os.makedirs(HIST_DIR, exist_ok=True)
-PY = sys.executable
+PY = P.python_console()   # Windows: python.exe mesmo com o servidor em pythonw.exe
 PROG = re.compile(r'\[(\d+)/(\d+)\]')
 QUANDO = re.compile(r'^(\d\d)/(\d\d) (\d\d):(\d\d):(\d\d) ')
 juntar = (lambda c: subprocess.list2cmdline(c)) if P.WIN else shlex.join
@@ -34,10 +34,10 @@ def lista(kit):
         'gerar': ('Biblioteca', 'Atualizar navegador', 'Regera a lista de modelos, miniaturas do kit, duplicatas e conteúdo dos compactados.', [PY, '-I', 'gerar_navegador.py', kit], False, False),
         'duplicatas': ('Biblioteca', 'Procurar duplicatas e STL ASCII', 'Compara tamanho + CRC32 (rápido, usa cache).', [PY, '-I', 'duplicatas.py', kit], False, False),
         'compactados': ('Biblioteca', 'Listar conteúdo dos ZIP/RAR/7Z', 'Lê só os compactados novos para a busca achar arquivos de dentro.', [PY, '-I', 'listar_compactados.py', kit], False, False),
-        'fatiar': ('Fatiamento U1', 'Fatiar o que falta (uma passada)', 'Fatia na Snapmaker U1, um arquivo por vez, só o que ainda não foi fatiado.', [VPY, '-I', 'fatiar_u1.py', kit], True, True),
-        'fatiar_erros': ('Fatiamento U1', 'Refazer os erros do fatiamento', 'Tenta de novo o que deu erro, com as correções novas (reorganizar na mesa, tirar relevo SVG).', [VPY, '-I', 'fatiar_u1.py', kit, '--refazer-erros'], True, True),
-        'fatiar_loop': ('Fatiamento U1', 'Fatiador em loop (background)', 'Termina a fila, espera 30 min e procura arquivos novos, sem parar.', [VPY, '-I', 'fatiar_u1.py', kit, '--vigiar', '1800'], True, True),
-        'perfis': ('Fatiamento U1', 'Reler o perfil de fatiamento', 'Gera de novo máquina/processo/filamento escolhidos em Sistema › Perfil (útil depois de atualizar o fatiador). ATENÇÃO: se algo mudou, o fatiador refaz TODOS os arquivos.', [PY, '-I', 'perfis.py', 'gerar'], False, False),
+        'fatiar': ('Fatiamento', 'Fatiar o que falta (uma passada)', 'Fatia com o seu fatiador e perfil (Painel › Tarefas › Perfil), um arquivo por vez, só o que ainda não foi fatiado.', [VPY, '-I', 'fatiar_u1.py', kit], True, True),
+        'fatiar_erros': ('Fatiamento', 'Refazer os erros do fatiamento', 'Tenta de novo o que deu erro, com as correções novas (reorganizar na mesa, tirar relevo SVG).', [VPY, '-I', 'fatiar_u1.py', kit, '--refazer-erros'], True, True),
+        'fatiar_loop': ('Fatiamento', 'Fatiador em loop (background)', 'Termina a fila, espera 30 min e procura arquivos novos, sem parar.', [VPY, '-I', 'fatiar_u1.py', kit, '--vigiar', '1800'], True, True),
+        'perfis': ('Fatiamento', 'Reler o perfil de fatiamento', 'Gera de novo máquina/processo/filamento escolhidos em Sistema › Perfil (útil depois de atualizar o fatiador). ATENÇÃO: se algo mudou, o fatiador refaz TODOS os arquivos.', [PY, '-I', 'perfis.py', 'gerar'], False, False),
         'malhas': ('Análise', 'Analisar malhas (furos, medidas)', 'Abre cada STL/3MF para contar triângulos, medir e ver se a malha é fechada.', [VPY, '-I', 'analisar_malhas.py', kit], True, True),
         'retomar': ('Kit Central3D (opcional)', 'Tentar de novo os downloads que falharam', 'Baixa do Google Drive o que está pendente no FALHAS.md (ignora os excluídos).', [PY, '-I', os.path.join('kits', 'central3d', 'retomar.py'), kit], False, False),
         'falhas': ('Kit Central3D (opcional)', 'Atualizar FALHAS.md', 'Só regera a lista de pendências.', [PY, '-I', os.path.join('kits', 'central3d', 'falhas_md.py'), kit], False, False),
@@ -134,7 +134,11 @@ class Tarefas:
                 pgid, _, cmd = subprocess.run(['ps', '-o', 'pgid=,command=', '-p', pid], capture_output=True, text=True).stdout.strip().partition(' ')
             except Exception:
                 continue
-            if cmd and 'fatiar_u1.py' in cmd and '--so' not in cmd and not cmd.startswith('caffeinate') and pgid not in meus:
+            # só um Python EXECUTANDO o fatiar_u1.py (nunca um terminal/editor que só tenha o nome no comando)
+            partes = cmd.split()
+            exe = os.path.basename(partes[0]).lower() if partes else ''
+            roda = 'python' in exe and any(x.endswith('fatiar_u1.py') for x in partes[1:4])
+            if roda and '--so' not in partes and pgid not in meus:
                 pids.append(int(pid))
         return pids
 
@@ -199,7 +203,7 @@ class Tarefas:
             log = open(os.path.join(PASTA, rel), 'w', encoding='utf-8')
             log.write(f'# {time.strftime("%d/%m %H:%M:%S")} — {self.defs[i][1]}\n# {juntar(cmd)}\n\n'); log.flush()
             p = subprocess.Popen(cmd, cwd=AQUI, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                                 env=dict(os.environ, PYTHONUNBUFFERED='1'), **kw, **P.nova_sessao())
+                                 env=dict(os.environ, PYTHONUNBUFFERED='1'), **P.popen_kw(kw))
             self.jobs[i] = {'p': p, 'run': run, 'ini': ini, 'log': rel, 'parado': False}
             h = _hist_ler()
             h.insert(0, {'run': run, 'tarefa': i, 'titulo': self.defs[i][1], 'ini': int(ini), 'fim': None, 'dur': None,
@@ -266,7 +270,8 @@ class Tarefas:
         if i not in self.defs:
             return {'erro': 'tarefa desconhecida'}
         cmd, _ = self._cmd(i)
-        f = P.abrir_terminal(i, [f'echo "== {self.defs[i][1]}"', juntar(cmd)], PASTA)
+        titulo = f'echo == {self.defs[i][1]}' if P.WIN else f'echo "== {self.defs[i][1]}"'
+        f = P.abrir_terminal(i, [titulo, juntar(cmd)], PASTA)
         h = _hist_ler()
         h.insert(0, {'run': f'{i}-{time.strftime("%Y%m%d-%H%M%S")}-terminal', 'tarefa': i, 'titulo': self.defs[i][1],
                      'ini': int(time.time()), 'fim': None, 'dur': None, 'rc': None, 'status': 'no terminal',

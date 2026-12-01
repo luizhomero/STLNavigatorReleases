@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.4-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.8-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.4-macOS.zip`
-   - `STLNavigator-0.1.4-Windows.zip`
+   - `STLNavigator-0.1.8-macOS.zip`
+   - `STLNavigator-0.1.8-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,12 +131,16 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.4
+## Novidades da 0.1.8
 
-- Primeira versão publicada no repositório público de releases (luizhomero/STLNavigatorReleases), com zips de
-  instalação para macOS e Windows.
-- Atualizador (instalação por zip) verifica e baixa do repositório público.
-- Tarefas do kit Central3D só aparecem quando o módulo `kits/central3d` existe (o pacote público não o traz).
+Correções para o reteste no Windows (junta tudo desde a 0.1.4 publicada: 0.1.5, 0.1.6, 0.1.7 e o abaixo):
+- Desinstalador com **remoção completa** (Mac e Windows) para testar a instalação do zero: configuração, dados gerados,
+  modelos importados, `_meus_dados` (só digitando APAGAR) e a pasta do programa; para também o servidor de outra cópia.
+
+- Página sem textos fixos de uma instalação: impressora (nome, nome curto, tamanho da mesa, processo) vem do perfil de
+  fatiamento; nome da biblioteca vem da pasta configurada ("Fatiado na U1", "cabe na mesa da U1 (270 × 270 mm)",
+  "Dias de U1" só aparecem para quem usa a U1).
+- Tarefas: grupo "Fatiamento" (sem "U1").
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

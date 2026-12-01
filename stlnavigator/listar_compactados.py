@@ -1,13 +1,13 @@
 """Lista o conteúdo dos arquivos compactados do kit (RAR, ZIP, 7Z) sem extrair nada
 e gera Navegador/compactados.js para a busca do navegador.
 
-Uso:  python3 listar_compactados.py "<pasta Kit STL>"
+Uso:  python3 listar_compactados.py "<biblioteca>"
 
 - RAR: usa a biblioteca `rarfile` se estiver instalada (python3 -m pip install --user rarfile),
   senão o `bsdtar` que já vem no macOS. Nenhum dos dois precisa do unrar só para listar.
 - ZIP: módulo zipfile do Python.
 - 7Z e outros: bsdtar.
-- Cache em _ferramentas/cache_compactados.json (por caminho + tamanho + data), então
+- Cache em <biblioteca>/_stlnavigator/cache_compactados.json (por caminho + tamanho + data), então
   rodar de novo só lê os arquivos novos ou alterados.
 """
 import json, os, re, subprocess, sys, time, zipfile

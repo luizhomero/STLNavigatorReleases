@@ -1,7 +1,7 @@
 """Fatia os modelos do kit com os perfis da Snapmaker U1, UM ARQUIVO POR VEZ, e guarda tempo e peso reais.
 
 Uso:
-  taskpolicy -b .venv/bin/python -I fatiar_u1.py "<pasta Kit STL>" [opções]
+  taskpolicy -b .venv/bin/python -I fatiar_u1.py "<biblioteca>" [opções]
 
 Opções:
   --piloto N         só N arquivos espalhados pela fila, do menor ao maior (teste)
@@ -218,7 +218,7 @@ def ler_gcodes(pasta):
 def rodar(cmd, cwd):
     """Roda o fatiador vigiando RAM e tempo. Retorna (código, motivo)."""
     cmd, kw = P.baixa_prioridade(cmd, pesado=True)
-    pr = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **kw, **P.nova_sessao())
+    pr = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **P.popen_kw(kw))
     inicio = time.time(); pico = 0
     while pr.poll() is None:
         time.sleep(1)
@@ -230,7 +230,7 @@ def rodar(cmd, cwd):
         pico = max(pico, rss)
         motivo = 'RAM' if rss > RAM_MAX else ('tempo' if time.time() - inicio > TEMPO_MAX else None)
         if motivo:
-            os.killpg(pr.pid, signal.SIGKILL); pr.wait()
+            P.encerrar_grupo(pr.pid); pr.wait()
             return -9, f'encerrado pelo vigia ({motivo}: {rss / 2**30:.1f} GB, {time.time() - inicio:.0f} s)', pico
     err = pr.stderr.read().decode('utf-8', 'ignore')[-400:]
     return pr.returncode, err, pico

@@ -1,14 +1,14 @@
 """Analisa a qualidade das malhas (STL/3MF) do kit e grava o resultado em cache — versão protegida.
 
 Uso:
-  cd "<Kit STL>/_ferramentas"
-  taskpolicy -b .venv/bin/python -I analisar_malhas.py "<Kit STL>"            # rodada completa
-  taskpolicy -b .venv/bin/python -I analisar_malhas.py "<Kit STL>" --piloto   # 200 menores + 20 maiores
+  cd <pasta do STL Navigator>/stlnavigator
+  taskpolicy -b .venv/bin/python -I analisar_malhas.py "<biblioteca>"            # rodada completa
+  taskpolicy -b .venv/bin/python -I analisar_malhas.py "<biblioteca>" --piloto   # 200 menores + 20 maiores
 Opções: --processos 2  --ram-gb 2.5  --refazer-suspeitos
 
 Mede, para cada STL/3MF solto e cada STL/3MF dentro de .zip:
   triângulos, se a malha é fechada (sem furos), dimensões em mm e volume em cm³ (se fechada).
-Resultado: _ferramentas/cache_malhas.json (lido pelo gerar_navegador.py).
+Resultado: <biblioteca>/_stlnavigator/cache_malhas.json (lido pelo gerar_navegador.py).
 
 Proteções (o Mac travou 2x com a versão anterior: 6 processos chegaram a ~66 GB de RAM):
   - no máximo 2 processos, com prioridade baixa;

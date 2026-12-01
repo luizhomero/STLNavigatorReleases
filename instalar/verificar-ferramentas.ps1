@@ -68,7 +68,7 @@ else {
 }
 $pf = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, (Join-Path $env:LOCALAPPDATA 'Programs')) | Where-Object { $_ }
 $fats = @()
-foreach ($n in @('Snapmaker Orca', 'OrcaSlicer', 'Bambu Studio', 'Creality', 'ElegooSlicer', 'Prusa3D\PrusaSlicer', 'AnycubicSlicerNext')) {
+foreach ($n in @('Snapmaker_Orca', 'Snapmaker Orca', 'OrcaSlicer', 'Bambu Studio', 'Creality', 'ElegooSlicer', 'Prusa3D\PrusaSlicer', 'AnycubicSlicerNext')) {
   foreach ($b in $pf) { if (Test-Path (Join-Path $b $n)) { $fats += ($n -replace '.*\\', ''); break } }
 }
 if (Get-ChildItem -Path $pf -Filter 'UltiMaker Cura*' -Directory -ErrorAction SilentlyContinue) { $fats += 'UltiMaker Cura' }

@@ -1,10 +1,10 @@
-"""Gera o índice do Kit STL e os dados do navegador local.
+"""Gera o índice da biblioteca e os dados do navegador local.
 
-Uso:  python3 gerar_navegador.py "<pasta Kit STL>"
+Uso:  python3 gerar_navegador.py "<biblioteca>"
 
-Saídas (dentro da pasta Kit STL):
+Saídas (dentro da biblioteca):
   INDICE.md                  índice em texto, por categoria
-  Navegador/index.html       navegador (copiado de _ferramentas/navegador.html)
+  Navegador/index.html       navegador (copiado de stlnavigator/navegador.html)
   Navegador/data.js          dados de todos os modelos
   Navegador/thumbs/<id>.jpg  miniaturas (geradas só se ainda não existirem)
   Navegador/avaliacoes.js    suas avaliações (de avaliacoes.json, exportado pelo navegador)
@@ -27,7 +27,7 @@ safe = lambda s: re.sub(r'[\\/:*?"<>|]+', '-', (s or 'Sem categoria')).strip()[:
 # catálogo do kit (opcional: módulo kits/central3d). Sem ele, o navegador mostra só a biblioteca pessoal.
 _cat_p = os.path.join(dest, '_catalogo_completo.json')
 cat = json.load(open(_cat_p, encoding='utf-8')) if os.path.exists(_cat_p) else []
-# modelos excluídos à mão (ex.: vendidos à parte) — Kit STL/_excluidos.json
+# modelos excluídos à mão (ex.: vendidos à parte) — <biblioteca>/_excluidos.json
 _exc_p = os.path.join(dest, '_excluidos.json')
 EXCLUIDOS = set(json.load(open(_exc_p, encoding='utf-8')).get('ids', {})) if os.path.exists(_exc_p) else set()
 cat = [r for r in cat if r['id'] not in EXCLUIDOS]
@@ -275,7 +275,7 @@ if os.path.exists(pes_p):
             'id': c['id'], 't': c['titulo'], 'sec': 'Pessoais', 'sub': sub,
             'b': f"Pessoal · {c['ext'][1:].upper()} · {c['data']}", 'sc': None, 'h': None, 'g': None, 'pr': None,
             'inf': None, 'ct': None,
-            'd': 'Cópia na biblioteca: Kit STL/' + c['arquivo'] + '  ·  Copiado de (original intacto): '
+            'd': 'Cópia na biblioteca: ' + os.path.basename(dest) + '/' + c['arquivo'] + '  ·  Copiado de (original intacto): '
                  + ' | '.join(o.replace(os.path.expanduser('~'), '~') for o in c['origens']),
             'dir': os.path.dirname(c['arquivo']), 'th': c.get('thumb'),
             'f': fl, 'z': [], 'imgs': [],
@@ -406,7 +406,7 @@ with open(os.path.join(nav, 'avaliacoes.js'), 'w', encoding='utf-8') as fh:
 # INDICE.md
 fmt = lambda b: f"{b / 2**20:.1f} MB" if b < 2**30 else f"{b / 2**30:.2f} GB"
 tot = sum(f['s'] for i in items for f in i['f'])
-L = ['# Índice — Kit STL', '',
+L = ['# Índice — ' + os.path.basename(dest), '',
      f"Gerado em {time.strftime('%d/%m/%Y %H:%M')} · {len(items)} modelos · {fmt(tot)}", '',
      'Navegador visual: abra `Navegador/index.html` no seu navegador.', '']
 secs = {}

@@ -1,6 +1,6 @@
 """Diferenças entre Mac, Windows e Linux num lugar só (base para compartilhar o projeto).
 
-Configuração: _ferramentas/config.json (criado na primeira execução com os padrões do sistema detectado).
+Configuração: stlnavigator/config.json (criado na primeira execução com os padrões do sistema detectado).
 Qualquer valor vazio ("") usa o padrão do sistema. "plataforma": "auto" | "mac" | "windows" | "linux".
 
 Uso nos scripts:
@@ -22,7 +22,7 @@ def padroes(so):
         return {
             'downloads': os.path.join(H, 'Downloads'),
             'importar_de': [os.path.join(H, 'Downloads'), os.path.join(H, 'Documents', 'Impressao 3D')],
-            'backup_externo': os.path.join(H, 'Documents', 'Kit STL - backup'),
+            'backup_externo': os.path.join(H, 'Documents', 'STL Navigator - backup'),
             'apps': {'orca_app': 'Snapmaker Orca',
                      'orca_cli': '/Applications/Snapmaker Orca.app/Contents/MacOS/Snapmaker_Orca',
                      'orca_perfis_app': '/Applications/Snapmaker Orca.app/Contents/Resources/profiles',
@@ -33,16 +33,16 @@ def padroes(so):
         return {
             'downloads': os.path.join(H, 'Downloads'),
             'importar_de': [os.path.join(H, 'Downloads'), os.path.join(H, 'Documents', 'Impressao 3D')],
-            'backup_externo': os.path.join(H, 'Documents', 'Kit STL - backup'),
-            'apps': {'orca_app': os.path.join(pf, 'Snapmaker Orca', 'snapmaker-orca.exe'),
-                     'orca_cli': os.path.join(pf, 'Snapmaker Orca', 'snapmaker-orca.exe'),
-                     'orca_perfis_app': os.path.join(pf, 'Snapmaker Orca', 'resources', 'profiles'),
+            'backup_externo': os.path.join(H, 'Documents', 'STL Navigator - backup'),
+            'apps': {'orca_app': os.path.join(pf, 'Snapmaker_Orca', 'snapmaker-orca.exe'),      # pasta real no Windows: Snapmaker_Orca
+                     'orca_cli': os.path.join(pf, 'Snapmaker_Orca', 'snapmaker-orca.exe'),
+                     'orca_perfis_app': os.path.join(pf, 'Snapmaker_Orca', 'resources', 'profiles'),
                      'orca_perfis_usuario': os.path.join(ad, 'Snapmaker_Orca', 'user', 'default'),
                      'openscad': shutil.which('openscad') or os.path.join(pf, 'OpenSCAD', 'openscad.exe')}}
     return {  # linux
         'downloads': os.path.join(H, 'Downloads'),
         'importar_de': [os.path.join(H, 'Downloads')],
-        'backup_externo': os.path.join(H, 'Documentos', 'Kit STL - backup'),
+        'backup_externo': os.path.join(H, 'Documentos', 'STL Navigator - backup'),
         'apps': {'orca_app': shutil.which('snapmaker-orca') or 'snapmaker-orca', 'orca_cli': shutil.which('snapmaker-orca') or 'snapmaker-orca',
                  'orca_perfis_app': '', 'orca_perfis_usuario': os.path.join(H, '.config', 'Snapmaker_Orca', 'user', 'default'),
                  'openscad': shutil.which('openscad') or 'openscad'}}
@@ -52,7 +52,7 @@ def padroes(so):
 # família Orca/Bambu; os outros servem para "Abrir no fatiador". Caminhos com * aceitam qualquer versão.
 FATIADORES = {
     'snapmaker_orca': {'nome': 'Snapmaker Orca', 'cli': True,
-        'mac': ['/Applications/Snapmaker Orca.app'], 'win': [r'%PF%\Snapmaker Orca\snapmaker-orca.exe', r'%PF%\Snapmaker Orca*\*.exe'], 'linux': ['snapmaker-orca']},
+        'mac': ['/Applications/Snapmaker Orca.app'], 'win': [r'%PF%\Snapmaker_Orca\snapmaker-orca.exe', r'%PF%\Snapmaker Orca\snapmaker-orca.exe', r'%PF%\Snapmaker*Orca*\snapmaker-orca.exe'], 'linux': ['snapmaker-orca']},
     'orcaslicer': {'nome': 'OrcaSlicer', 'cli': True,
         'mac': ['/Applications/OrcaSlicer.app'], 'win': [r'%PF%\OrcaSlicer\orca-slicer.exe'], 'linux': ['orca-slicer', 'OrcaSlicer']},
     'bambu_studio': {'nome': 'Bambu Studio', 'cli': True,
@@ -108,7 +108,7 @@ def _carregar():
     so = _det if so in ('', 'auto', None) else so
     base = padroes(so)
     cfg = {'plataforma': salvo.get('plataforma', 'auto'), 'so': so, 'porta': salvo.get('porta', 8765), **base,
-           'biblioteca': salvo.get('biblioteca') or ''}   # pasta com os seus modelos (ex.: .../Kit STL)
+           'biblioteca': salvo.get('biblioteca') or ''}   # pasta com os seus modelos (ex.: .../Modelos 3D)
     # fatiador que a pessoa usa (para "Abrir no fatiador"): um dos FATIADORES ou "personalizado" + caminho
     det = detectar_fatiadores(so)
     escolhido = salvo.get('fatiador') or next((k for k, v in det.items() if v['caminho']), 'snapmaker_orca')
@@ -168,9 +168,20 @@ def recarregar():
     return CFG
 
 
+def python_console(exe=None):
+    """No Windows o servidor roda com pythonw.exe (sem janela). Para tarefas e terminal é preciso o python.exe
+    (o pythonw não mostra nada e não espera terminar)."""
+    exe = exe or sys.executable
+    if WIN and os.path.basename(exe).lower() == 'pythonw.exe':
+        alt = os.path.join(os.path.dirname(exe), 'python.exe')
+        if os.path.exists(alt):
+            return alt
+    return exe
+
+
 def venv_python():
     p = os.path.join(AQUI, '.venv', 'Scripts', 'python.exe') if WIN else os.path.join(AQUI, '.venv', 'bin', 'python')
-    return p if os.path.exists(p) else sys.executable
+    return p if os.path.exists(p) else python_console()
 
 
 def baixa_prioridade(cmd, pesado=False):
@@ -186,8 +197,32 @@ def manter_acordado(cmd):
     if MAC:
         return ['caffeinate', '-i'] + cmd
     if not WIN and shutil.which('systemd-inhibit'):
-        return ['systemd-inhibit', '--what=sleep', '--why=Kit STL'] + cmd
+        return ['systemd-inhibit', '--what=sleep', '--why=STL Navigator'] + cmd
     return cmd   # Windows: ajuste "Suspender" nas opções de energia
+
+
+def popen_kw(base_kw=None):
+    """kwargs do Popen = prioridade (base_kw, de baixa_prioridade) + grupo próprio de processos.
+    No Windows as duas coisas são a mesma opção (creationflags): combina os bits num valor só."""
+    kw = dict(base_kw or {})
+    ns = nova_sessao()
+    if 'creationflags' in ns:   # + CREATE_NO_WINDOW: tarefa em segundo plano sem janela preta
+        kw['creationflags'] = kw.get('creationflags', 0) | ns['creationflags'] | 0x08000000
+    else:
+        kw.update(ns)
+    return kw
+
+
+def encerrar_grupo(pid, forte=True):
+    """Encerra o processo e os filhos dele (grupo próprio). Windows: taskkill /T; Mac/Linux: killpg."""
+    import signal
+    if WIN:
+        subprocess.run(['taskkill', '/T', '/F', '/PID', str(pid)], capture_output=True)
+    else:
+        try:
+            os.killpg(pid, signal.SIGKILL if forte else signal.SIGTERM)
+        except ProcessLookupError:
+            pass
 
 
 def nova_sessao():
@@ -261,7 +296,7 @@ def abrir_terminal(nome, linhas_cmd, pasta):
         subprocess.Popen(['cmd', '/c', 'start', '', 'cmd', '/k', f])
         return f
     f = os.path.join(pasta, nome + ('.command' if MAC else '.sh'))
-    open(f, 'w', encoding='utf-8').write('#!/bin/bash\n# Gerado pelo servidor do Kit STL. Pode rodar de novo com duplo clique.\n'
+    open(f, 'w', encoding='utf-8').write('#!/bin/bash\n# Gerado pelo STL Navigator. Pode rodar de novo com duplo clique.\n'
                                          'cd "%s" || exit 1\n%s\necho; read -n1 -p "Terminou. Tecle algo para fechar…"\n' % (AQUI, '\n'.join(linhas_cmd)))
     os.chmod(f, 0o755)
     if MAC:

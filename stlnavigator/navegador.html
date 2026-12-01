@@ -228,7 +228,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <body>
 <header>
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.4"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.8"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -256,7 +256,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     <div class="facet" id="fMine"></div>
     <div class="facet" id="fTags" style="margin-top:6px"></div>
     <div class="side-acts">
-      <button class="btn" id="expBtn" title="Baixa avaliacoes.json — salve na pasta Kit STL">⬇ Salvar no kit</button>
+      <button class="btn" id="expBtn" title="Baixa avaliacoes.json — salve na pasta da biblioteca">⬇ Salvar no kit</button>
       <button class="btn" id="impBtn">⬆ Importar</button>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
     </div>
@@ -279,8 +279,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
           <option value="za">Nome (Z–A)</option>
         </optgroup>
         <optgroup label="Fatiados e precificados">
-          <option value="vender">💰 Prontos para vender (U1 + lucro/h)</option>
-          <option value="u1">⚙ Fatiados na U1 primeiro</option>
+          <option value="vender">💰 Prontos para vender (fatiados + lucro/h)</option>
+          <option value="u1">⚙ Fatiados primeiro</option>
           <option value="lucroh">Maior lucro por hora de impressora</option>
           <option value="lucro">Maior lucro por peça</option>
           <option value="preco">Maior preço de venda</option>
@@ -437,6 +437,9 @@ const T = it => av(it.id).nm || it.t;
 // fatiador escolhido em Painel › Tarefas › Sistema (servidor): nome completo e curto para os botões
 // ferramentas na web que recebem o arquivo arrastado (o site não aceita arquivo local por link)
 const WEB = [['Split3MF', 'https://split3mf.com/pt', '✂', 'dividir por cor, em peças, conectores, ajustar à impressora', 10]];
+// impressora do perfil de fatiamento (servidor) e nome da biblioteca — nada fixo de uma instalação
+const IMPR = SRV?._impressora || {}, IMPC = IMPR.curto || '', NA = IMPC ? 'na ' + IMPC : 'no fatiador';
+const BIB = (SRV?._kit || '').split(/[\\/]/).pop() || 'biblioteca';
 const FAT = SRV?._fatiador?.nome || 'Snapmaker Orca', FATC = FAT.replace(/^Snapmaker\s+/, '').split(/\s+/)[0];   // nome de exibição (renomeado no navegador) ou o original
 // capas geradas no visualizador 3D (servidor: _meus_dados/capas)
 const seguroId = i => i.replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 120);
@@ -550,7 +553,7 @@ renderCats();
 const TYPES = [['.stl','STL'],['.3mf','3MF'],['.zip','ZIP'],['.rar','RAR'],['.7z','7Z']];
 $('#fType').innerHTML = TYPES.map(([e,l]) => `<button class="pill" data-type="${e}">${l}</button>`).join('');
 const SHOWS = [['img','Com foto'],['pend','Pendentes'],['big','> 100 MB'],
-  ['pronto','✓ Pronto p/ imprimir'],['hot','🔥 Em alta'],['furo','Malha com furos'],['u1','⚙ Fatiado na U1'],['lucro','💰 Dá lucro'],
+  ['pronto','✓ Pronto p/ imprimir'],['hot','🔥 Em alta'],['furo','Malha com furos'],['u1','⚙ Fatiado ' + NA],['lucro','💰 Dá lucro'],
   ['dup','♊ Duplicado em outro modelo'],['u1x','⚠ Fatiamento suspeito (escala)'],['asc','STL em texto (ASCII)'],['semimg','Sem miniatura'],['vendido','💵 Já vendi'],['prod','🖨 Na produção'],
   ['fav','❤ Favoritos'],['rated','★ Avaliados'],['quero','Quero imprimir'],['feito','Já imprimi'],['falhou','Falhou'],['nota','Com anotação']];
 const SHOW_FN = {
@@ -567,7 +570,7 @@ $('#fMine').innerHTML = pills(['fav','rated','quero','feito','falhou','nota','ve
 function avInfo(){
   const n = Object.values(AV).filter(a => Object.keys(a).length > 1).length;
   $('#avalInfo').textContent = (n ? `${n} modelo${n > 1 ? 's' : ''} com avaliação. ` : 'Abra um modelo para dar estrelas, favoritar e anotar. ')
-    + (SRV ? 'Tudo é salvo automaticamente na pasta Kit STL/_meus_dados.' : 'Salvas só neste navegador: abra pelo “Abrir Navegador.command” (pasta Kit STL) para salvar na pasta automaticamente.');
+    + (SRV ? `Tudo é salvo automaticamente na pasta ${BIB}/_meus_dados.` : 'Salvas só neste navegador: abra pelo app/atalho “STL Navigator” para salvar na pasta automaticamente.');
   const tags = {}; for (const a of Object.values(AV)) for (const t of a.t || []) tags[t] = (tags[t] || 0) + 1;
   $('#fTags').innerHTML = Object.entries(tags).sort((a,b) => b[1] - a[1]).map(([t,n]) => `<button class="pill ${st.tags?.has(t) ? 'on' : ''}" data-tag="${esc(t)}"># ${esc(t)} <span style="opacity:.6">${n}</span></button>`).join('');
 }
@@ -684,13 +687,13 @@ function card(it){
   const tags = (it.hot ? '<span class="tag hot">🔥</span>' : '') + it.types.slice(0,3).map(t => `<span class="tag">${t.slice(1).toUpperCase()}</span>`).join('') + (it.ok ? '' : '<span class="tag pend">PENDENTE</span>');
   const a = av(it.id), [nv, nl] = nivel(it.pq);
   const mine = (a.e ? `<span>★ ${a.e}</span>` : '') + (a.f ? '<span>❤</span>' : '') + (a.s ? `<span>${a.s === 'feito' ? '✓ impresso' : a.s === 'quero' ? '⏳ quero' : '✗ falhou'}</span>` : '');
-  const dica = it.c ? `${canal(CF.canal)[1]}: vendendo por ${brl(it.c.preco || 0)} (${it.c.fonte === 'kit' ? 'preço sugerido pelo kit' : 'pela sua margem de ' + CF.margem + '%'}), custo ${brl(it.c.tot)} ${it.c.real ? 'real (fatiado na U1)' : 'estimado pelo kit'}` : '';
+  const dica = it.c ? `${canal(CF.canal)[1]}: vendendo por ${brl(it.c.preco || 0)} (${it.c.fonte === 'kit' ? 'preço sugerido pelo kit' : 'pela sua margem de ' + CF.margem + '%'}), custo ${brl(it.c.tot)} ${it.c.real ? 'real (fatiado ' + NA + ')' : 'estimado pelo kit'}` : '';
   const preco = it.c?.preco ? `<div class="preco" title="${esc(dica)}"><span class="pv">${brl(it.c.preco)}</span>${it.c.fonte === 'kit' ? '' : '<small>*</small>'}
     <span class="lucro ${it.c.lucro < 0 ? 'neg' : ''}">lucro ${brl(it.c.lucro)}</span></div>` : '';
   const lucro = '';
   const extra = st.sort === 'custo' || st.sort === 'custoD' ? (it.c ? `<span title="Custo de produção">custo ${brl(it.c.tot)}</span>` : '')
     : st.sort === 'vendas' ? (vendidos(it.id) ? `<span>💵 ${vendidos(it.id)} vendido${vendidos(it.id) > 1 ? 's' : ''}</span>` : '') : '';
-  const meta = [it.u1 ? '<b class="u1" title="Tempo e peso fatiados na Snapmaker U1">U1</b>' : '', it.h ? `⏱ ${String(it.h).replace('.',',')} h` : '', it.g ? `⚖ ${Math.round(it.g)} g` : '', !preco && it.size ? fmtB(it.size) : ''].filter(Boolean).map(m => `<span>${m}</span>`).join('') + extra + lucro;
+  const meta = [it.u1 ? `<b class="u1" title="Tempo e peso fatiados ${esc(IMPR.nome ? 'na ' + IMPR.nome : 'no fatiador')}">${esc(IMPC || '⚙')}</b>` : '', it.h ? `⏱ ${String(it.h).replace('.',',')} h` : '', it.g ? `⚖ ${Math.round(it.g)} g` : '', !preco && it.size ? fmtB(it.size) : ''].filter(Boolean).map(m => `<span>${m}</span>`).join('') + extra + lucro;
   return `<button class="card${SEL.has(it.id) ? ' sel' : ''}" data-id="${esc(it.id)}">
     <div class="thumb">${it.th ? `<img loading="lazy" src="${esc(it.th)}" alt="">` : '<div class="noimg">▲</div>'}<div class="tags">${tags}</div>${mine ? `<div class="mine">${mine}</div>` : ''}${it.ok ? `<span class="score s${nv}" title="Pronto para imprimir: ${it.pq}/100">${nl} · ${it.pq}</span>` : ''}</div>
     <div class="body"><div class="title">${esc(T(it))}</div><div class="sub">${esc(it.sub)}</div><div class="meta">${meta}</div>${preco}</div></button>`;
@@ -736,9 +739,9 @@ function qualBox(it){
 function costBox(it){
   const c = it.c; if (!c) return '';
   const num = v => String(v).replace('.', ',');
-  const fonte = it.u1 ? `<div class="hint"><b>Tempo e peso fatiados na Snapmaker U1</b> (0,20 mm Standard, ${esc(it.u1.fil || 'PLA')}, ${it.u1.n} de ${it.u1.nt} arquivo${it.u1.nt > 1 ? 's' : ''}${it.u1.ref ? ', ' + it.u1.ref : ''}).${it.u1.obs ? ' <b>Obs.:</b> ' + esc(it.u1.obs) : ''}`
+  const fonte = it.u1 ? `<div class="hint"><b>Tempo e peso fatiados ${esc(IMPR.nome ? 'na ' + IMPR.nome : 'no fatiador')}</b> (${esc(IMPR.processo || 'perfil escolhido')}, ${esc(it.u1.fil || 'PLA')}, ${it.u1.n} de ${it.u1.nt} arquivo${it.u1.nt > 1 ? 's' : ''}${it.u1.ref ? ', ' + it.u1.ref : ''}).${it.u1.obs ? ' <b>Obs.:</b> ' + esc(it.u1.obs) : ''}`
       + (it.hk || it.gk ? ` O kit informava ${it.hk ? num(it.hk) + ' h' : '–'} e ${it.gk ? Math.round(it.gk) + ' g' : '–'}.` : '') + '</div>'
-    : `<div class="hint">Tempo e peso são os informados pelo kit; ${it.u1x ? `<b>o fatiamento na U1 foi descartado</b>: deu ${String(it.u1x.g).replace('.', ',')} g em ${String(it.u1x.h).replace('.', ',')} h, contra ${Math.round(it.u1x.kg)} g do kit — o STL deve estar em outra escala (metros/polegadas). Confira abrindo no Orca.` : it.u1p ? `fatiamento na U1 em andamento (${it.u1p.nt} de ${it.u1p.esp} arquivos ${it.u1p.ref}).` : 'ainda não fatiado na U1.'}</div>`;
+    : `<div class="hint">Tempo e peso são os informados pelo kit; ${it.u1x ? `<b>o fatiamento ${NA} foi descartado</b>: deu ${String(it.u1x.g).replace('.', ',')} g em ${String(it.u1x.h).replace('.', ',')} h, contra ${Math.round(it.u1x.kg)} g do kit — o STL deve estar em outra escala (metros/polegadas). Confira abrindo no Orca.` : it.u1p ? `fatiamento ${NA} em andamento (${it.u1p.nt} de ${it.u1p.esp} arquivos ${it.u1p.ref}).` : `ainda não fatiado ${NA}.`}</div>`;
   const alvo = c.tot * (1 + CF.margem / 100);
   const tab = PRECOS?.itens?.[it.id], agora = precosDe(it);
   const difere = tab && agora && CANAIS.some(([k]) => tab.p[k] !== agora.p[k]);
@@ -776,8 +779,8 @@ function cfgOpen(){
   $('#cfg').innerHTML = `<h3>Custos de impressão</h3><div class="hint" style="margin-top:0">Usados no lucro estimado. Ficam salvos neste navegador.</div>
     ${f.map(campo).join('')}
     <div class="hint">Energia: use o valor do kWh da sua conta de luz (tarifa + tributos). Uma impressora FDM com mesa aquecida consome em média ~120–200 W.</div>
-    <h5 style="margin-top:14px">Impressora (Snapmaker U1)</h5>${m.map(campo).join('')}
-    <div class="hint">Depreciação = preço ÷ vida útil × horas de impressão. A Snapmaker não publica vida útil da U1 (o wiki só traz manutenção mensal de guias, fusos, correia e pogo pins); 5.000 h é uma estimativa — ajuste conforme seu uso.</div>
+    <h5 style="margin-top:14px">Impressora${IMPR.nome ? ' (' + esc(IMPR.nome) + ')' : ''}</h5>${m.map(campo).join('')}
+    <div class="hint">Depreciação = preço ÷ vida útil × horas de impressão. Os fabricantes não costumam publicar a vida útil das impressoras; 5.000 h é uma estimativa — ajuste conforme seu uso.</div>
     <h5 style="margin-top:14px">Preço sugerido</h5>${pz.map(campo).join('')}
     <div class="hint">100% = vender pelo dobro do custo (lucro igual ao custo). Peças decorativas costumam aguentar 150–300%.</div>
     <h5 style="margin-top:14px">Marketplaces</h5>
@@ -801,7 +804,7 @@ $('#dlg').addEventListener('click', e => { if (e.target.id === 'cfgLink') { e.pr
 if (SRV) { $('#expBtn').textContent = '⬇ Exportar backup'; $('#expBtn').title = 'Baixa um arquivo com avaliações, custos, vendas, produção e filamentos (para guardar ou levar para outro computador)'; }
 $('#expBtn').onclick = () => {
   const a = document.createElement('a');
-  const dados = SRV ? {_backup: 'Kit STL', _exportado: new Date().toISOString(), avaliacoes: AV, custos: CF, vendas: VENDAS, producao: PROD, filamentos: FILS, prefs: PREF} : AV;
+  const dados = SRV ? {_backup: 'STL Navigator', _exportado: new Date().toISOString(), avaliacoes: AV, custos: CF, vendas: VENDAS, producao: PROD, filamentos: FILS, prefs: PREF} : AV;
   a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 1)], {type:'application/json'}));
   a.download = SRV ? `kit-stl-backup-${hoje()}.json` : 'avaliacoes.json'; a.click();
 };
@@ -824,7 +827,7 @@ $('#impFile').onchange = async e => {
 
 // ---------- visualizador 3D (three.js, MIT; ideia do Manyfold) ----------
 let T3 = null, V3 = null;
-const U1_VOL = [270, 270, 270];  // volume de impressão da Snapmaker U1 (mm)
+const U1_VOL = IMPR.mesa || [270, 270, 270];  // mesa da impressora do perfil (mm); sem perfil, 270³
 function parar3d(){ if (V3) { cancelAnimationFrame(V3.raf); V3.ro?.disconnect(); V3.r.dispose(); V3.scene.traverse(o => { o.geometry?.dispose(); }); V3 = null; } }
 // primeiro arquivo visualizável do modelo: 3MF solto > maior STL solto > STL/3MF dentro de compactado
 function primeiro3d(it){
@@ -882,7 +885,7 @@ function grupoPrincipal(T, pecas){
 const liberar = (r, scene) => { scene.traverse(o => { o.geometry?.dispose(); (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(m => m.dispose()); }); r.dispose(); r.forceContextLoss?.(); };
 async function ver3d(p, m, nome){
   const box = $('#dlg .gal .main');
-  if (!SERVER) { alert('O visualizador 3D precisa do servidor local.\n\nNa pasta Kit STL, dê duplo clique em “Abrir Navegador.command”.'); return; }
+  if (!SERVER) { alert('O visualizador 3D precisa do servidor local.\n\nAbra o STL Navigator pelo app/atalho criado pelo instalador.'); return; }
   parar3d();
   box.innerHTML = `<div class="v3d"><div class="v3msg">Carregando ${esc(nome)}…</div></div>`;
   try {
@@ -899,7 +902,7 @@ async function ver3d(p, m, nome){
     const f1 = v => v.toFixed(1).replace('.', ','), tot = bb.getSize(new T.Vector3());
     box.innerHTML = `<div class="v3d"></div>`;
     const v = box.querySelector('.v3d'); v.appendChild(rr.domElement);
-    v.insertAdjacentHTML('beforeend', `<div class="v3bar"><span>${esc(nome)}<br>${dims.length > 1 ? `${dims.length} peças · maior ${f1(maior.x)} × ${f1(maior.z)} × ${f1(maior.y)} mm` : `${f1(tot.x)} × ${f1(tot.z)} × ${f1(tot.y)} mm`} · ${Math.round(tri).toLocaleString('pt-BR')} triângulos · ${cabe ? '✓ cabe na U1' : '⚠ alguma peça é maior que a mesa da U1 (270 mm)'}</span><span style="flex:1"></span>
+    v.insertAdjacentHTML('beforeend', `<div class="v3bar"><span>${esc(nome)}<br>${dims.length > 1 ? `${dims.length} peças · maior ${f1(maior.x)} × ${f1(maior.z)} × ${f1(maior.y)} mm` : `${f1(tot.x)} × ${f1(tot.z)} × ${f1(tot.y)} mm`} · ${Math.round(tri).toLocaleString('pt-BR')} triângulos · ${cabe ? `✓ cabe na mesa${IMPC ? ' da ' + esc(IMPC) : ''}` : `⚠ alguma peça é maior que a mesa${IMPC ? ' da ' + esc(IMPC) : ''} (${U1_VOL[0]} × ${U1_VOL[1]} mm)`}</span><span style="flex:1"></span>
       <button data-a="fio">Arame</button><button data-a="reset">Centralizar</button>${SRV ? '<button data-a="capa" title="Salva esta vista como miniatura do modelo">📷 Usar como capa</button>' : ''}<button data-a="fechar">Fotos</button></div>`);
     V3 = {r: rr, scene, raf: 0};
     const loop = () => { V3.raf = requestAnimationFrame(loop); ctl.update(); rr.render(scene, cam); }; loop();
@@ -1029,12 +1032,12 @@ function pnProd(){
   const semDado = linhas.filter(x => !x.it.h).length;
   $('#pnC').innerHTML = `<div class="kpis"><div class="kpi"><span>Peças na fila</span><b>${PROD.reduce((a, p) => a + p.q, 0)}</b></div>
       <div class="kpi"><span>Horas de impressora</span><b>${String(H.toFixed(1)).replace('.', ',')} h</b></div>
-      <div class="kpi"><span>Dias de U1 (a ${PREF.horasDia} h/dia)</span><b>${String((H / (PREF.horasDia || 24)).toFixed(1)).replace('.', ',')}</b></div>
+      <div class="kpi"><span>Dias de ${esc(IMPC || 'impressora')} (a ${PREF.horasDia} h/dia)</span><b>${String((H / (PREF.horasDia || 24)).toFixed(1)).replace('.', ',')}</b></div>
       <div class="kpi"><span>Filamento</span><b>${(G / 1000).toFixed(2).replace('.', ',')} kg</b></div><div class="kpi"><span>Custo de produção</span><b>${brl(C)}</b></div></div>
     ${falta.length ? `<p class="warn">⚠ Falta filamento: ${falta.map(([id, g]) => `${esc(fil(id).mat + ' ' + fil(id).cor)} precisa de ${Math.round(g)} g e tem ${Math.round(fil(id).rest)} g`).join(' · ')}</p>` : ''}
     ${semDado ? `<p class="hint">${semDado} item(ns) sem tempo/peso conhecido (ainda não fatiados) não entram na soma.</p>` : ''}
     ${PROD.length ? `<table class="tbl"><tr><th>Modelo</th><th class="n">Qtd</th><th>Filamento</th><th class="n">Tempo</th><th class="n">Peso</th><th class="n">Custo</th><th></th><th></th></tr>
-      ${linhas.map(({p, it, h, g, c}) => `<tr><td><a href="#" data-abrir="${esc(p.id)}">${esc(p.t)}</a>${it.u1 ? ' <b class="u1" style="font-size:10px">U1</b>' : ''}</td>
+      ${linhas.map(({p, it, h, g, c}) => `<tr><td><a href="#" data-abrir="${esc(p.id)}">${esc(p.t)}</a>${it.u1 ? ` <b class="u1" style="font-size:10px">${esc(IMPC || '⚙')}</b>` : ''}</td>
         <td class="n"><input type="number" min="1" step="1" style="width:60px" data-pq="${p.i}" value="${p.q}"></td>
         <td><select data-pf="${p.i}"><option value="">—</option>${FILS.map(f => `<option value="${f.i}" ${f.i === p.fil ? 'selected' : ''}>${esc(f.mat + ' ' + f.cor)}</option>`).join('')}</select></td>
         <td class="n">${h ? String(h.toFixed(1)).replace('.', ',') + ' h' : '–'}</td><td class="n">${g ? Math.round(g) + ' g' : '–'}</td><td class="n">${c ? brl(c) : '–'}</td>
@@ -1082,8 +1085,8 @@ function pnProb(){
     ['dup', n('dup'), 'modelos com arquivos idênticos a outro modelo', du.grupos ? `${du.grupos} grupos de arquivos repetidos no total, ${fmtB(du.bytes || 0)} que poderiam ser liberados (inclui ZIP + soltos do mesmo modelo).` : 'Rode duplicatas.py para analisar.'],
     ['asc', n('asc'), 'modelos com STL em texto (ASCII)', `${du.ascii || 0} arquivos, ${fmtB(du.ascii_b || 0)}. STL ASCII ocupa ~5× mais que o binário; salvar de novo como binário (ou 3MF) no Orca economiza espaço.`],
     ['furo', n('furo'), 'modelos com malha aberta (furos)', 'O fatiador costuma reparar; se a peça sair com falhas, repare no Orca (botão direito › Consertar modelo).'],
-    ['pend', n('pend'), 'modelos com download pendente', 'Veja FALHAS.md na pasta Kit STL.'],
-    ['u1x', n('u1x'), 'modelos com fatiamento suspeito', 'O resultado da U1 deu menos de 5% do peso informado pelo kit (STL em metros/polegadas ou peça errada); o navegador usa os números do kit. Abra no Orca e confira a escala.'],
+    ['pend', n('pend'), 'modelos com download pendente', 'Veja FALHAS.md na pasta da biblioteca.'],
+    ['u1x', n('u1x'), 'modelos com fatiamento suspeito', 'O resultado do fatiamento deu menos de 5% do peso informado pelo kit (STL em metros/polegadas ou peça errada); o navegador usa os números do kit. Abra no Orca e confira a escala.'],
     ['semimg', n('semimg'), 'modelos sem miniatura', 'Sem foto no kit e sem imagem dentro do 3MF.'],
   ];
   $('#pnC').innerHTML = P.map(([k, q, t, d]) => `<div class="prob"><b>${q.toLocaleString('pt-BR')}</b><div>${t}<br><small>${d}</small></div>${q ? `<button class="btn" data-ver="${k}">Ver modelos</button>` : ''}</div>`).join('')
@@ -1112,7 +1115,7 @@ function recalcularPrecos(soU1){
   }
   PRECOS = {gerado: new Date().toISOString(), soU1, params: {...CF}, itens};
   salvar('precos', PRECOS);
-  const resumo = `${n} modelos precificados (${soU1 ? 'só fatiados na U1' : 'U1 + estimados pelo kit'}) · margem ${CF.margem}% · ${mud} preço(s) mudaram`;
+  const resumo = `${n} modelos precificados (${soU1 ? 'só fatiados' : 'fatiados + estimados pelo kit'}) · margem ${CF.margem}% · ${mud} preço(s) mudaram`;
   post('/api/tarefas', {acao: 'registrar', registro: {tarefa: 'precos', titulo: 'Recalcular preços', ini: Math.round(ini / 1000), fim: Math.round(Date.now() / 1000), status: 'ok', itens: String(n), resumo}}).catch(() => {});
   apply();
   return resumo;
@@ -1122,7 +1125,7 @@ function tabelaPrecosCSV(){
   const num = v => v == null ? '' : String(v.toFixed ? v.toFixed(2) : v).replace('.', ',');
   const linhas = [['id','modelo','categoria','subcategoria','custo_origem','tempo_h','peso_g','custo', ...CANAIS.flatMap(([k, n]) => [`${n} preço`, `${n} lucro`])]];
   for (const [id, x] of Object.entries(PRECOS.itens)) { const it = byId[id]; if (!it) continue;
-    linhas.push([id, T(it), it.sec, it.sub, x.real ? 'U1 (fatiado)' : 'kit (estimado)', num(x.h), x.g, num(x.tot), ...CANAIS.flatMap(([k]) => [num(x.p[k]), num(x.l[k])])]); }
+    linhas.push([id, T(it), it.sec, it.sub, x.real ? 'fatiado' : 'kit (estimado)', num(x.h), x.g, num(x.tot), ...CANAIS.flatMap(([k]) => [num(x.p[k]), num(x.l[k])])]); }
   csvBaixar(`tabela-precos-${hoje()}.csv`, linhas);
 }
 let capaRodando = false;
@@ -1192,8 +1195,8 @@ async function pnTarefas(){
         ${u?.log ? `<button class="btn" data-log="${u.run}">📄 Log</button>` : ''}
       </div></div>`; }).join('')).join('')
       + `<h5 style="margin-top:12px">No navegador</h5>
-      <div class="prob" style="align-items:flex-start"><div style="flex:1"><b>💲 Recalcular preços</b><br><small>Custo (fatiamento na U1 ou, sem ele, os números do kit) + parâmetros de ⚙ Custos (filamento, energia, depreciação, falhas, margem e taxas) → preço por loja para todos os modelos. Salva a tabela e avisa nos modelos quando algo mudar depois.</small>
-        <br><label style="font-size:12px"><input type="checkbox" id="prSoU1"> só modelos fatiados na U1 (custo real)</label>
+      <div class="prob" style="align-items:flex-start"><div style="flex:1"><b>💲 Recalcular preços</b><br><small>Custo (fatiamento real ou, sem ele, os números do kit) + parâmetros de ⚙ Custos (filamento, energia, depreciação, falhas, margem e taxas) → preço por loja para todos os modelos. Salva a tabela e avisa nos modelos quando algo mudar depois.</small>
+        <br><label style="font-size:12px"><input type="checkbox" id="prSoU1"> só modelos já fatiados (custo real)</label>
         <br><small id="prMsg" style="opacity:.85">${PRECOS ? `Última tabela: ${new Date(PRECOS.gerado).toLocaleString('pt-BR')} · ${Object.keys(PRECOS.itens).length} modelos · margem ${PRECOS.params?.margem}%` : 'Nenhuma tabela salva ainda.'}</small></div>
         <div style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:260px"><button class="btn pri" id="prGo">▶ Recalcular</button><button class="btn" id="prCsv" ${PRECOS ? '' : 'disabled'}>⬇ Tabela (CSV)</button><button class="btn" id="prCfg">⚙ Parâmetros</button></div></div>
       <div class="prob" style="align-items:flex-start"><div style="flex:1"><b>Gerar miniaturas 3D que faltam</b><br><small>Renderiza capas para os modelos sem imagem, um por vez, aqui no navegador (o servidor só guarda as imagens). Fica no histórico.</small>
@@ -1634,7 +1637,7 @@ if (SRV) fetch('/api/versao', {cache:'no-store'}).then(r => r.json()).then(v => 
 syncMsg(SRV ? (IMPORT ? '✓ Dados do Safari trazidos para a pasta' : '✓ Salvando na pasta') : (SERVER ? '⚠ Servidor sem resposta' : ''), SERVER && !SRV);
 if (!SERVER) {  // aberto direto do Finder: oferece levar tudo para o servidor (que salva em disco)
   const b = document.createElement('button'); b.className = 'icon-btn'; b.textContent = '💾 Levar para a pasta';
-  b.title = 'Antes: dê duplo clique em “Abrir Navegador.command” na pasta Kit STL. Leva avaliações, custos, vendas e produção deste navegador para Kit STL/_meus_dados.';
+  b.title = 'Antes: abra o STL Navigator pelo app/atalho. Leva avaliações, custos, vendas e produção deste navegador para a pasta _meus_dados da biblioteca.';
   b.onclick = () => { const d = {}; for (const k of ['avaliacoes','custos','vendas','producao','filamentos','prefs']) { const v = LS(k); if (v != null) d[k] = v; }
     location.href = 'http://127.0.0.1:8765/Navegador/index.html#importar=' + encodeURIComponent(JSON.stringify(d)); };
   $('#sync').replaceWith(b);

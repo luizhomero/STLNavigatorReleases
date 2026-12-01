@@ -1,7 +1,7 @@
 """Presets dos fatiadores da família Orca (Snapmaker Orca, OrcaSlicer, Bambu Studio…): listar e gerar perfis completos.
 
 - Listar: fabricantes → máquinas → processos e filamentos compatíveis (presets do sistema + os seus, do usuário).
-- Gerar: resolve a cadeia "inherits" e grava perfis "achatados" em _ferramentas/perfis_u1/, que a CLI usa
+- Gerar: resolve a cadeia "inherits" e grava perfis "achatados" em <biblioteca>/_stlnavigator/perfis_u1/, que a CLI usa
   no cálculo automático (fatiar_u1.py). Qual perfil usar fica em config.json › "perfil".
 
 Uso pela linha de comando:
@@ -151,7 +151,7 @@ def _indice(app, fab, usuarios):
 
 
 def gerar(perfil=None):
-    """Achata máquina/processo/filamentos do perfil escolhido em _ferramentas/perfis_u1/."""
+    """Achata máquina/processo/filamentos do perfil escolhido em <biblioteca>/_stlnavigator/perfis_u1/."""
     pf = {**PADRAO, **(perfil or P.CFG.get('perfil') or {})}
     app, usuarios = pastas(pf['fatiador'])
     if not app:

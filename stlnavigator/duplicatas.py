@@ -1,13 +1,13 @@
-"""Acha arquivos de modelo 3D repetidos no Kit STL (inclusive Pessoais e dentro de ZIPs) e STL em texto (ASCII).
+"""Acha arquivos de modelo 3D repetidos na biblioteca (inclusive Pessoais e dentro de ZIPs) e STL em texto (ASCII).
 
-Uso:  python3 duplicatas.py "<pasta Kit STL>"
+Uso:  python3 duplicatas.py "<biblioteca>"
 
 Como compara (leve para a memória e para o disco):
 - Membros de .zip: tamanho + CRC32 que o próprio ZIP já guarda (não precisa descompactar).
 - Arquivos soltos: só calcula o CRC32 quando o tamanho bate com algum outro arquivo.
 - RAR/7Z ficam de fora (não guardam CRC acessível sem extrair).
 - STL ASCII ("ineficiente", como no Manyfold): ocupa ~5x mais que o binário; detectado pelos primeiros bytes.
-Saída: _ferramentas/cache_duplicatas.json  (o gerar_navegador.py usa para o painel "Problemas").
+Saída: <biblioteca>/_stlnavigator/cache_duplicatas.json  (o gerar_navegador.py usa para o painel "Problemas").
 Cache de CRC por caminho+tamanho+data: rodar de novo só lê o que mudou.
 """
 import json, os, sys, time, zipfile, zlib, struct

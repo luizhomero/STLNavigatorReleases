@@ -1,16 +1,16 @@
-"""Servidor local do navegador do Kit STL (só nesta máquina: 127.0.0.1).
+"""Servidor local do STL Navigator (só nesta máquina: 127.0.0.1).
 
-Uso:  python3 servidor.py ["<pasta Kit STL>"] [--porta 8765] [--sem-abrir]
-      (ou dê duplo clique em "Abrir Navegador.command" na pasta Kit STL)
+Uso:  python3 servidor.py ["<biblioteca>"] [--porta 8765] [--sem-abrir]
+      (ou abra o app/atalho "STL Navigator" criado pelo instalador)
 
 Por que existe:
 - Seus ajustes (avaliações, custos, vendas, produção, filamentos) passam a ser salvos em
-  disco, em Kit STL/_meus_dados/meus_dados.json, e não só no Safari (que pode apagar).
+  disco, em <biblioteca>/_meus_dados/meus_dados.json, e não só no Safari (que pode apagar).
 - Permite o visualizador 3D: lê STL/3MF soltos e de dentro de ZIP/RAR/7Z sem extrair.
 
 Rotas:
   GET  /                         -> redireciona para /Navegador/index.html
-  GET  /<caminho>                -> arquivos da pasta Kit STL
+  GET  /<caminho>                -> arquivos da biblioteca
   GET  /api/dados                -> {"avaliacoes":..., "custos":..., ...}
   POST /api/dados                -> {"chave": "...", "valor": ...}  grava uma chave
   GET  /api/arquivo?p=..&m=..    -> arquivo p (ou o membro m dentro do compactado p)
@@ -18,7 +18,7 @@ Rotas:
 
 Backup: cada gravação guarda uma cópia em _meus_dados/backup/ (no máximo 1 a cada 10 min,
 mantém as 60 últimas) e, 1 vez por dia, copia _meus_dados e os caches caros (fatiamento,
-malhas) para ~/Documents/Kit STL - backup/ (no disco interno, outro disco = proteção extra).
+malhas) para a pasta de backup (config.json › backup_externo) (no disco interno, outro disco = proteção extra).
 """
 import base64, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse, webbrowser, zipfile
 import tempfile
@@ -58,6 +58,27 @@ from tarefas import Tarefas
 import perfis as PERFIS
 TAREFAS = Tarefas(KIT)
 os.makedirs(BKP_DIR, exist_ok=True)
+
+
+def impressora():
+    """Impressora do perfil de fatiamento (para os textos da página): nome, nome curto, mesa (mm), processo."""
+    try:
+        pasta = P.dados(KIT, 'perfis_u1')   # perfil da biblioteca EM USO
+        m = json.load(open(os.path.join(pasta, 'maquina.json'), encoding='utf-8'))
+        try:
+            pf = json.load(open(os.path.join(pasta, '_perfil.json'), encoding='utf-8'))
+        except Exception:
+            pf = {**PERFIS.PADRAO, **(P.CFG.get('perfil') or {})}
+        nome = m.get('printer_model') or m.get('name', '').split(' (')[0]
+        fab = pf.get('fabricante') or ''
+        curto = nome[len(fab):].strip() if fab and nome.lower().startswith(fab.lower()) and len(nome) > len(fab) else nome
+        pts = [tuple(float(v) for v in x.split('x')) for x in m.get('printable_area') or [] if 'x' in x]
+        mesa = [round(max(p[0] for p in pts) - min(p[0] for p in pts)), round(max(p[1] for p in pts) - min(p[1] for p in pts)),
+                round(float(m.get('printable_height') or 0))] if pts else None
+        return {'nome': nome, 'curto': curto, 'mesa': mesa, 'processo': (pf.get('processo') or '').split(' @')[0],
+                'filamento': (pf.get('filamentos') or [''])[0]}
+    except Exception:
+        return {}
 
 
 def ler():
@@ -146,7 +167,7 @@ class H(SimpleHTTPRequestHandler):
         if u.path == '/api/dados':
             with TRAVA:
                 capas = {f[:-4]: int(os.path.getmtime(os.path.join(CAPAS, f))) for f in os.listdir(CAPAS) if f.endswith('.jpg')}
-                return self._json({**ler(), '_kit': KIT, '_capas': capas, '_fatiador': P.CFG['fatiador']})  # _kit: caminho da pasta (para "Copiar caminho")
+                return self._json({**ler(), '_kit': KIT, '_capas': capas, '_fatiador': P.CFG['fatiador'], '_impressora': impressora()})  # _kit: caminho da pasta (para "Copiar caminho")
         if u.path == '/api/arquivo':
             return self._arquivo(urllib.parse.parse_qs(u.query))
         if u.path == '/setup':   # assistente (trocar de biblioteca / refazer a configuração)
@@ -361,7 +382,7 @@ if __name__ == '__main__':
                 pass
             time.sleep(3600)
     threading.Thread(target=checa_versao, daemon=True).start()
-    print(f'Kit STL em {url}  (Ctrl+C para parar)', flush=True)
+    print(f'STL Navigator em {url}  (Ctrl+C para parar)', flush=True)
     if '--sem-abrir' not in sys.argv:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

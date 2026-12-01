@@ -1,6 +1,6 @@
-"""Copia os STL/3MF pessoais para Kit STL/Pessoais e mantém o catálogo Pessoais/_pessoais.json.
+"""Copia os STL/3MF pessoais para <biblioteca>/Pessoais e mantém o catálogo Pessoais/_pessoais.json.
 
-Uso:  python3 importar_pessoais.py "<pasta Kit STL>" [pasta_origem ...]
+Uso:  python3 importar_pessoais.py "<biblioteca>" [pasta_origem ...]
       (sem origens: ~/Downloads e ~/Documents/Impressao 3D)
 
 - Copia preservando datas (os originais não são alterados nem apagados).
@@ -174,8 +174,13 @@ for src in srcs:
     src = os.path.abspath(src)
     nome_origem = NOMES.get(os.path.basename(src), os.path.basename(src))
     for root, dirs, files in os.walk(src):
-        dirs[:] = [d for d in dirs if not d.startswith('.')]
+        # pula pastas ocultas, a própria biblioteca e qualquer cópia do STL Navigator (ex.: zip descompactado em Downloads)
+        dirs[:] = [d for d in dirs if not d.startswith('.') and os.path.realpath(os.path.join(root, d)) != os.path.realpath(dest)
+                   and not os.path.exists(os.path.join(root, d, 'stlnavigator', 'servidor.py'))
+                   and not os.path.exists(os.path.join(root, d, 'servidor.py'))]
         for f in sorted(files):
+            if f.lower().startswith('stlnavigator-') and f.lower().endswith('.zip'):
+                continue   # o zip de instalação do próprio STL Navigator
             if f.lower().endswith('.zip') and not f.startswith('._'):
                 n_novos, n_dup = importar_zip(os.path.join(root, f), src, nome_origem)
                 novos += n_novos; dup += n_dup
