@@ -230,7 +230,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <body>
 <header>
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.11"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.12"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -1250,7 +1250,11 @@ async function pnTarefas(){
       ${APPS.map(([k, l]) => campo('apps.' + k, l, a.apps?.[k], e.apps[k], c.existe[k])).join('')}
       ${campo('porta', 'Porta do servidor local (precisa reiniciar o servidor)', a.porta, '8765')}
       <div class="frm"><button class="btn pri" id="cfgSalvar">Salvar configuração</button><span id="cfgMsg" class="hint"></span></div>`;
-    sub.querySelector('[data-cfg="importar_de"]').outerHTML = `<textarea data-cfg="importar_de" rows="3" placeholder="${esc(e.importar_de.join('\n'))}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">${esc((a.importar_de || []).join('\n'))}</textarea>`;
+    // vem preenchido com as pastas EM USO (as do arquivo ou, se ele estiver vazio, as do padrão do sistema):
+    // antes o padrão só aparecia como placeholder e sumia ao digitar, e salvar gravava só a pasta nova
+    const impUso = (a.importar_de || []).length ? a.importar_de : e.importar_de;
+    sub.querySelector('[data-cfg="importar_de"]').outerHTML = `<textarea data-cfg="importar_de" rows="${Math.max(3, impUso.length + 1)}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">${esc(impUso.join('\n'))}</textarea>
+      <small class="hint">Pastas em uso agora. Para acrescentar, escreva numa linha nova (outro disco no Mac: /Volumes/&lt;nome do disco&gt;/…; no Finder, ⌥⌘C copia o caminho). Apagar tudo e salvar volta ao padrão do sistema.</small>`;
     sub.querySelector('[data-cfg="fatiador"]').onchange = ev => { $('#fatOutro').hidden = ev.target.value !== 'personalizado'; };
     cardAtualizar();
     $('#cfgSalvar').onclick = async () => {

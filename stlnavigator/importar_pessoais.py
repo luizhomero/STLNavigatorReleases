@@ -7,7 +7,8 @@ Uso:  python3 importar_pessoais.py "<biblioteca>" [pasta_origem ...]
 - STL/3MF dentro de .zip são extraídos para Pessoais/<origem>/<nome do zip>/.
 - Estrutura: Pessoais/<nome da origem>/<subpastas>/<arquivo>
 - Arquivos com conteúdo idêntico (SHA-1) são copiados uma vez só; repetir o comando
-  só copia o que é novo.
+  só copia o que é novo. O SHA-1 de cada origem fica em Pessoais/_pessoais_hash.json (com tamanho
+  e data): nas próximas vezes só é recalculado para arquivos novos ou alterados.
 - Miniatura: a imagem que o Bambu/Orca grava dentro do 3MF; se não houver, um render
   pelo OpenSCAD (STL e 3MF).
 """
@@ -28,6 +29,22 @@ OPENSCAD = P.CFG['apps']['openscad']
 
 cat = json.load(open(cat_p, encoding='utf-8')) if os.path.exists(cat_p) else []
 por_hash = {c['sha1']: c for c in cat}
+# cache de hash por caminho (tamanho + data): só recalcula o SHA-1 do que é novo ou mudou desde a última importação
+cache_p = os.path.join(base, '_pessoais_hash.json')
+try:
+    cache = json.load(open(cache_p, encoding='utf-8'))
+except Exception:
+    cache = {}
+cache_novo = {}
+
+
+def sha1_origem(p):
+    st = os.stat(p)
+    marca = [st.st_size, st.st_mtime_ns]
+    c = cache.get(p)
+    h = c[2] if c and c[:2] == marca else sha1(p)
+    cache_novo[p] = marca + [h]
+    return h
 
 
 def sha1(p):
@@ -188,7 +205,11 @@ for src in srcs:
             if not f.lower().endswith(EXT) or f.startswith('._'):
                 continue
             p = os.path.join(root, f)
-            h = sha1(p)
+            try:
+                h = sha1_origem(p)
+            except OSError as e:   # sem permissão, em uso ou sumiu no meio: pula este e segue com os outros
+                print('✗ ignorado (não deu para ler):', p, '—', e.strerror or e, flush=True)
+                continue
             if h in por_hash:
                 c = por_hash[h]
                 if p not in c['origens']:
@@ -212,6 +233,7 @@ for src in srcs:
 
 # catálogo gravado já aqui: se algo falhar nas miniaturas, a próxima importação não copia tudo de novo
 json.dump(cat, open(cat_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+json.dump(cache_novo, open(cache_p, 'w', encoding='utf-8'), ensure_ascii=False)
 
 # miniaturas (só as que faltam)
 sem = 0

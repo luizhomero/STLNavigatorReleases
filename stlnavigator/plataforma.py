@@ -258,16 +258,27 @@ def abrir_no_fatiador(arquivo):
         app = ''
     if not app:
         raise FileNotFoundError(f"{f['nome']} não encontrado; informe o caminho em Painel › Tarefas › Sistema")
-    if MAC:
-        return subprocess.Popen(['open', '-a', app, arquivo])
-    return subprocess.Popen([app, arquivo])
+    return subprocess.Popen(_cmd_abrir(app, arquivo, _eh_orca(f.get('id'), app)))
+
+
+def _eh_orca(fid, app):
+    """Fatiadores que aceitam --no-single-instance (com o programa já aberto, abre outra janela em vez de ignorar o arquivo).
+    Conferido no código-fonte (12/2026): Snapmaker Orca pula a opção no leitor da linha de comando e PrusaSlicer a
+    declara. OrcaSlicer, Bambu Studio, Creality Print, ElegooSlicer e Anycubic Slicer Next recusam a opção
+    ("Invalid option") e não abririam; Cura só tem --single-instance. Esses seguem sem a opção."""
+    nome = os.path.basename(str(app)).lower().replace(' ', '').replace('_', '').replace('-', '')
+    return fid in ('snapmaker_orca', 'prusaslicer', 'orca') or 'snapmakerorca' in nome or 'prusaslicer' in nome
+
+
+def _cmd_abrir(app, arquivo, orca=False):
+    if MAC:   # -n: nova instância mesmo com o app aberto (o arquivo vai para ela)
+        return ['open', '-n', '-a', app, arquivo, '--args', '--no-single-instance'] if orca else ['open', '-a', app, arquivo]
+    return [app, '--no-single-instance', arquivo] if orca else [app, arquivo]
 
 
 def abrir_com(app_chave, arquivo):
     app = CFG['apps'].get(app_chave + '_app') or CFG['apps'].get(app_chave)
-    if MAC:
-        return subprocess.Popen(['open', '-a', app, arquivo])
-    return subprocess.Popen([app, arquivo])
+    return subprocess.Popen(_cmd_abrir(app, arquivo, _eh_orca(app_chave, app)))
 
 
 def revelar(caminho):

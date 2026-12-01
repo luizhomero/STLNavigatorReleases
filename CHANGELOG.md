@@ -7,6 +7,13 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 - (nada ainda)
 
+## 0.1.12 — 01/12/2026 · [nota completa](docs/versoes/0.1.12.md)
+
+- **Abrir no fatiador** com o Snapmaker Orca (ou PrusaSlicer) já aberto agora abre o arquivo numa janela nova (`--no-single-instance`; no Mac, `open -n`), em vez de não fazer nada. Os outros fatiadores não aceitam essa opção e seguem como antes.
+- **Importar Downloads mais rápido:** o SHA-1 de cada arquivo das pastas de origem fica guardado (`Pessoais/_pessoais_hash.json`, com tamanho e data); nas próximas importações só os arquivos novos ou alterados são lidos de novo (antes, ~3 min relendo ~1 GB a cada vez).
+- **Importar Downloads:** um arquivo sem permissão de leitura (ou em uso) é pulado com aviso no log, em vez de interromper a importação inteira.
+- **Painel › Tarefas › Sistema › Pastas para importar** agora vem preenchido com as pastas em uso (antes o padrão só aparecia em cinza e sumia ao digitar; salvar gravava só a pasta nova e as padrão deixavam de ser importadas). Dica no campo para pastas de outro disco (`/Volumes/…`, ⌥⌘C no Finder).
+
 ## 0.1.11 — 01/12/2026 · [nota completa](docs/versoes/0.1.11.md)
 
 - **Instalador do Windows (.exe) com Python embutido** — `instalar/windows/Construir instalador.bat` gera

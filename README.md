@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.11-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.12-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.11-macOS.zip`
-   - `STLNavigator-0.1.11-Windows.zip`
+   - `STLNavigator-0.1.12-macOS.zip`
+   - `STLNavigator-0.1.12-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,20 +131,12 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.11
+## Novidades da 0.1.12
 
-- **Instalador do Windows (.exe) com Python embutido** — `instalar/windows/Construir instalador.bat` gera
-  `STL-Navigator-Setup-X.Y.Z.exe` (Inno Setup; instala o que faltar para o build). Instala por usuário, sem
-  administrador; desinstalador em "Aplicativos instalados" com opção de remoção completa. Em teste.
-- Instalado pelo instalador, a configuração fica na pasta do usuário (`%APPDATA%\STL Navigator`,
-  `~/Library/Application Support/STL Navigator`); cópias de zip/git não mudam.
-- Assistente: no último passo, **"Fazer a primeira importação ao concluir"** (marcado por padrão) copia os modelos
-  das pastas de origem para a biblioteca antes de abrir, com o andamento na tela.
-- Tarefas › Executar: barra de progresso também no card da tarefa em execução ("n de N", %, tempo restante); tarefas
-  sem contagem no log (Importar, Atualizar navegador) mostram uma barra animada com a última linha.
-- Importar: uma importação interrompida não duplica mais os arquivos na próxima (antes, os já copiados voltavam como
-  "nome (hash)"; no reteste do Windows, 38 modelos viraram 76 arquivos para fatiar). O catálogo é gravado logo após
-  as cópias, e um arquivo de mesmo nome e mesmo conteúdo é reaproveitado.
+- **Abrir no fatiador** com o Snapmaker Orca (ou PrusaSlicer) já aberto agora abre o arquivo numa janela nova (`--no-single-instance`; no Mac, `open -n`), em vez de não fazer nada. Os outros fatiadores não aceitam essa opção e seguem como antes.
+- **Importar Downloads mais rápido:** o SHA-1 de cada arquivo das pastas de origem fica guardado (`Pessoais/_pessoais_hash.json`, com tamanho e data); nas próximas importações só os arquivos novos ou alterados são lidos de novo (antes, ~3 min relendo ~1 GB a cada vez).
+- **Importar Downloads:** um arquivo sem permissão de leitura (ou em uso) é pulado com aviso no log, em vez de interromper a importação inteira.
+- **Painel › Tarefas › Sistema › Pastas para importar** agora vem preenchido com as pastas em uso (antes o padrão só aparecia em cinza e sumia ao digitar; salvar gravava só a pasta nova e as padrão deixavam de ser importadas). Dica no campo para pastas de outro disco (`/Volumes/…`, ⌥⌘C no Finder).
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 
