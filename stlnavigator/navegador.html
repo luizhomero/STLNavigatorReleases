@@ -228,7 +228,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <body>
 <header>
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.9"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.10"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -1325,7 +1325,7 @@ async function perfilEditor(sub){
   const filOpts = [['', '— nenhum —'], ...ordena(r.filamentos).map(f => [f.nome, `${f.usuario ? '★ ' : ''}${f.nome}${f.tipo ? ' · ' + f.tipo : ''}`])];
   const ap = r.aplicado, igual = ap && ['fatiador','fabricante','maquina','processo'].every(k => ap[k] === PF[k]) && JSON.stringify(ap.filamentos) === JSON.stringify(PF.filamentos.filter(Boolean));
   sub.innerHTML = `<p class="hint" style="margin-top:0">Perfil usado no <b>cálculo automático</b> de tempo e peso (fatiar_u1) — os mesmos presets do seu fatiador, inclusive os que você criou (★). A ordem segue o fatiador: Fatiador › Fabricante › Impressora › Bico › Processo › Filamento.</p>
-    <div class="prob"><b>🎛</b><div style="flex:1">Em uso agora: <b>${ap ? esc(`${ap.maquina} · ${ap.processo} · ${ap.filamentos.join(', ')}`) : 'perfil padrão (Snapmaker U1 0,4 · 0,20 mm Standard · 3DPrime PLA)'}</b>
+    <div class="prob"><b>🎛</b><div style="flex:1">Em uso agora: <b>${ap ? esc(`${ap.maquina} · ${ap.processo} · ${ap.filamentos.join(', ')}`) : 'perfil padrão (Snapmaker U1 0,4 · 0,20 mm Standard · Generic PLA)'}</b>
       <br><small>Presets lidos de: ${esc(r.perfis_app || 'não encontrado')}${r.perfis_usuario?.length ? ' + seus presets em ' + esc(r.perfis_usuario.join(', ')) : ''}</small></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
       <div>${sel('pfF', '1. Fatiador', Object.entries(r.fatiadores).map(([k, f]) => [k, f.nome + (f.caminho ? '' : ' (não instalado)'), !f.caminho]), PF.fatiador)}</div>
@@ -1356,6 +1356,17 @@ async function perfilEditor(sub){
   $('#pfFil1').onchange = e => { PF.filamentos[0] = e.target.value; perfilEditor(sub); };
   $('#pfFil2').onchange = e => { PF.filamentos = [PF.filamentos[0], e.target.value].filter(Boolean); perfilEditor(sub); };
   $('#pfDesfaz').onclick = () => { PF = null; perfilEditor(sub); };
+  // valor guardado que não está na lista (preset de outro computador, nome genérico): usa o parecido ou o que a tela
+  // mostra — assim "Aplicar" nunca manda um preset invisível
+  const casa = (id, salvo, vazio = false) => { const s = $(id); if (!s || !s.options.length) return salvo;
+    const ops = [...s.options].map(o => o.value);
+    if (ops.includes(salvo || '')) return salvo || '';
+    const v = (salvo && ops.find(o => o.toLowerCase().startsWith(salvo.toLowerCase() + ' @'))) || (vazio ? '' : s.value);
+    s.value = v; return v; };
+  const antes = JSON.stringify(PF);
+  PF.processo = casa('#pfProc', PF.processo);
+  PF.filamentos = [casa('#pfFil1', PF.filamentos[0]), casa('#pfFil2', PF.filamentos[1], true)].filter(Boolean);
+  if (JSON.stringify(PF) !== antes) return perfilEditor(sub);
   $('#pfAplicar').onclick = async () => {
     if (!confirm('Aplicar este perfil? O fatiador vai refazer TODOS os arquivos com ele (pode levar horas). Os resultados antigos ficam guardados.')) return;
     const body = {...PF, filamentos: PF.filamentos.filter(Boolean)};

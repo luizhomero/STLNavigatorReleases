@@ -120,6 +120,8 @@ def _carregar():
     for k in ('downloads', 'importar_de', 'backup_externo'):
         if salvo.get(k):
             cfg[k] = salvo[k]
+    if salvo.get('perfil'):   # perfil de fatiamento escolhido (assistente / Painel › Tarefas › Perfil)
+        cfg['perfil'] = salvo['perfil']
     for k, v in (salvo.get('apps') or {}).items():
         if v:
             cfg['apps'][k] = v

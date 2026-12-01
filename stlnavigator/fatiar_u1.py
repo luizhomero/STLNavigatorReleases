@@ -6,7 +6,7 @@ Uso:
 Opções:
   --piloto N         só N arquivos espalhados pela fila, do menor ao maior (teste)
   --vigiar SEG       ao terminar a fila, dorme SEG segundos e procura arquivos novos (loop constante)
-  --filamento NOME   perfil de filamento em perfis_u1/ (padrão "3DPrime PLA Basic @U1")
+  --filamento NOME   perfil de filamento em perfis_u1/ (padrão: o do perfil configurado; sem perfil, "Generic PLA")
   --ram-gb G         RAM máxima do fatiador; acima disso ele é encerrado (padrão 4)
   --tempo-max S      tempo máximo por arquivo (padrão 900 s)
   --refazer-erros    tenta de novo os arquivos que deram erro
@@ -45,7 +45,16 @@ def arg(nome, padrao=None, tipo=str):
 KIT = os.path.abspath(sys.argv[1])
 PILOTO = arg('--piloto', 0, int)
 VIGIAR = arg('--vigiar', 0, int)
-FIL = arg('--filamento', ((P.CFG.get('perfil') or {}).get('filamentos') or ['3DPrime PLA Basic @U1'])[0])
+def _filamento_padrao():
+    """Configuração › perfil gerado (_perfil.json) › "Generic PLA"."""
+    fs = (P.CFG.get('perfil') or {}).get('filamentos')
+    if not fs:
+        try:
+            fs = json.load(open(os.path.join(P.dados(KIT, 'perfis_u1'), '_perfil.json'), encoding='utf-8')).get('filamentos')
+        except Exception:
+            fs = None
+    return (fs or ['Generic PLA'])[0]
+FIL = arg('--filamento', _filamento_padrao())
 RAM_MAX = arg('--ram-gb', 4.0, float) * 2**30
 TEMPO_MAX = arg('--tempo-max', 900, int)
 REFAZER = arg('--refazer-erros', False, bool)
@@ -64,9 +73,17 @@ TMP = P.dados(KIT, f'.tmp_fatiar{SUF}')  # no mesmo disco da biblioteca
 MAQ = os.path.join(PERFIS, 'maquina.json')
 PROC = os.path.join(PERFIS, 'processo.json')
 FILJ = os.path.join(PERFIS, FIL + '.json')
+if not all(os.path.exists(p) for p in (MAQ, PROC, FILJ)) and '--filamento' not in sys.argv:
+    # perfil ainda não gerado (ex.: o assistente não conseguiu): gera agora a partir da configuração
+    try:
+        import perfis
+        print('Perfil de fatiamento ainda não gerado; gerando a partir da configuração…', flush=True)
+        perfis.gerar()
+    except (SystemExit, Exception) as e:
+        print(f'  não deu: {e}', flush=True)
 for p in (MAQ, PROC, FILJ):
     if not os.path.exists(p):
-        sys.exit(f'Perfil ausente: {p}\nGere em Painel › Tarefas › Perfil de fatiamento (ou: python3 -I perfis.py gerar)')
+        sys.exit(f'Perfil ausente: {p}\nEscolha impressora, processo e filamento em Painel › Tarefas › Perfil de fatiamento e salve.')
 ASSIN = hashlib.sha1(b''.join(open(p, 'rb').read() for p in (MAQ, PROC, FILJ))).hexdigest()[:10]
 
 

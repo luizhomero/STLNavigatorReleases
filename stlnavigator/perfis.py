@@ -17,7 +17,7 @@ def saida():
     """<biblioteca>/_stlnavigator/perfis_u1 (calculado na hora: a biblioteca pode ter acabado de ser configurada)."""
     return P.dados(None, 'perfis_u1')
 PADRAO = {'fatiador': 'snapmaker_orca', 'fabricante': 'Snapmaker', 'maquina': 'Snapmaker U1 (0.4 nozzle)',
-          'processo': '0.20mm Standard @Snapmaker U1 (0.4 nozzle)', 'filamentos': ['3DPrime PLA Basic @U1', '3D Prime PETG Basic @U1']}
+          'processo': '0.20mm Standard @Snapmaker U1 (0.4 nozzle)', 'filamentos': ['Generic PLA']}
 # onde cada fatiador guarda os perfis: (pasta "profiles" dentro do programa, pasta do usuário)
 LOCAIS = {
     'snapmaker_orca': {'mac': ('Contents/Resources/profiles', '~/Library/Application Support/Snapmaker_Orca/user/default'),
@@ -166,6 +166,10 @@ def gerar(perfil=None):
         for cand in (nome, ren.get((tipo, nome)), nome + ' @System'):
             if cand and (tipo, cand) in idx:
                 return cand
+        # nome genérico ("Generic PLA") e o fatiador só tem a versão da impressora ("Generic PLA @U1 0.4 nozzle")
+        parecidos = sorted(n for (t, n) in idx if t == tipo and n.lower().startswith(nome.lower() + ' @'))
+        if parecidos:
+            return parecidos[0]
         raise SystemExit(f'perfil não encontrado: {tipo}/{nome}')
 
     def resolver(tipo, nome, cadeia=()):

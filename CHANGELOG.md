@@ -7,6 +7,18 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 - (nada ainda)
 
+## 0.1.10 — 01/12/2026 · [nota completa](docs/versoes/0.1.10.md)
+
+Correções do reteste da 0.1.9 no Windows (o update pelo navegador e o Importar funcionaram):
+- **Fatiar dava "Perfil ausente … 3DPrime PLA Basic @U1"**: o perfil escolhido no assistente/Painel era gravado no
+  config.json mas nunca lido (`perfil` ficava fora da configuração carregada), e o padrão embutido era um filamento
+  pessoal. Agora o perfil configurado vale; o padrão é "Generic PLA" (aceita o nome da impressora, ex.:
+  "Generic PLA @U1 0.4 nozzle"); e, se o perfil não tiver sido gerado, o fatiador gera sozinho antes de começar.
+- Painel › Perfil de fatiamento: "Aplicar" dava "perfil não encontrado: filament/3D Prime PETG Basic @U1" — o
+  filamento extra do padrão antigo ficava guardado com a tela mostrando "— nenhum —". Agora o Painel usa o que a tela
+  mostra (ou o preset de nome parecido), e "Em uso agora" vem do perfil aplicado quando não há perfil no config.
+- Importar: sem o aviso "getdata is deprecated" do Pillow no log.
+
 ## 0.1.9 — 01/12/2026 · [nota completa](docs/versoes/0.1.9.md)
 
 Correções do reteste da 0.1.8 no Windows:

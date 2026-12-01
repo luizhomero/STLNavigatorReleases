@@ -181,11 +181,11 @@ class H(SimpleHTTPRequestHandler):
             return self._json(TAREFAS.estado())
         if u.path == '/api/perfis':
             q = urllib.parse.parse_qs(u.query); g = lambda k: (q.get(k) or [None])[0]
-            atual = {**PERFIS.PADRAO, **(P.CFG.get('perfil') or {})}
             try:
                 aplicado = json.load(open(os.path.join(PERFIS.saida(), '_perfil.json'), encoding='utf-8'))
             except Exception:
                 aplicado = None
+            atual = {**PERFIS.PADRAO, **(aplicado or {}), **(P.CFG.get('perfil') or {})}   # config › aplicado › padrão
             r = PERFIS.listar(g('f') or atual['fatiador'], g('fab'), g('maq'))
             r['atual'] = atual; r['aplicado'] = aplicado
             r['fatiadores'] = {k: v for k, v in P.detectar_fatiadores(P.SO).items() if k in PERFIS.LOCAIS}

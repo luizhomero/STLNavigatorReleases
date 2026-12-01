@@ -92,7 +92,7 @@ def tem_modelo(png, td):
         try:
             from PIL import Image
             im = Image.open(png).convert('RGB'); im.thumbnail((150, 150))
-            return sum(1 for r, g, b in im.getdata() if g > r + 40) > 30
+            return sum(1 for r, g, b in (getattr(im, "get_flattened_data", None) or im.getdata)() if g > r + 40) > 30
         except Exception:
             return os.path.getsize(png) > 15000
     bmp = os.path.join(td, 'chk.bmp')

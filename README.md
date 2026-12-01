@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.9-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.10-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.9-macOS.zip`
-   - `STLNavigator-0.1.9-Windows.zip`
+   - `STLNavigator-0.1.10-macOS.zip`
+   - `STLNavigator-0.1.10-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,16 +131,17 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.9
+## Novidades da 0.1.10
 
-Correções do reteste da 0.1.8 no Windows:
-- **Importar Downloads quebrava** com `UnicodeEncodeError` ao escrever "✓" no log (console do Windows em cp1252):
-  todos os scripts agora rodam em modo UTF-8 (`python -X utf8`).
-- Assistente, passo 3: o filamento mostrado (1º da lista, ex.: "Generic ASA") era diferente do salvo ("Generic PLA",
-  que não existe com esse nome no Windows). Agora escolhe o preset parecido ("Generic PLA @U1 0.4 nozzle") e grava
-  o que está na tela; vale também para o processo.
-- Desinstalador (Windows): perguntava duas vezes pelo mesmo servidor (o `pythonw` do ambiente cria um processo filho);
-  agora uma pergunta por servidor.
+Correções do reteste da 0.1.9 no Windows (o update pelo navegador e o Importar funcionaram):
+- **Fatiar dava "Perfil ausente … 3DPrime PLA Basic @U1"**: o perfil escolhido no assistente/Painel era gravado no
+  config.json mas nunca lido (`perfil` ficava fora da configuração carregada), e o padrão embutido era um filamento
+  pessoal. Agora o perfil configurado vale; o padrão é "Generic PLA" (aceita o nome da impressora, ex.:
+  "Generic PLA @U1 0.4 nozzle"); e, se o perfil não tiver sido gerado, o fatiador gera sozinho antes de começar.
+- Painel › Perfil de fatiamento: "Aplicar" dava "perfil não encontrado: filament/3D Prime PETG Basic @U1" — o
+  filamento extra do padrão antigo ficava guardado com a tela mostrando "— nenhum —". Agora o Painel usa o que a tela
+  mostra (ou o preset de nome parecido), e "Em uso agora" vem do perfil aplicado quando não há perfil no config.
+- Importar: sem o aviso "getdata is deprecated" do Pillow no log.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 
