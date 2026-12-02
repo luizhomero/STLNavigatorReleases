@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.13-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.14-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.13-macOS.zip`
-   - `STLNavigator-0.1.13-Windows.zip`
+   - `STLNavigator-0.1.14-macOS.zip`
+   - `STLNavigator-0.1.14-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,10 +131,15 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.13
+## Novidades da 0.1.14
 
-- **Fatiar este modelo** (detalhe do modelo, ao lado de "Abrir no fatiador"): fatia de novo só os arquivos daquele modelo (STL, 3MF e os de dentro de .zip) com o perfil atual, em segundo plano e com barra de progresso; pode rodar junto com o fatiador em loop. Ao terminar, a página recarrega com tempo, peso e preço novos e grava o preço do modelo na tabela de preços. Um modelo por vez; botão "Parar".
-- **💲 Recalcular preço deste** (aba Custo e venda): grava na tabela de preços só o preço daquele modelo, sem rodar "Recalcular preços" para todos. A tabela mostra a data de cada item.
+Visual novo: botões em relevo, ícones coloridos por função, estilo (claro/escuro e cores) e Novidades da versão.
+
+- **Botões em relevo clássico** (navegador e assistente): fundo cinza com borda clara em cima e escura embaixo, afundam ao clicar; destacam-se melhor no tema escuro. Botões pequenos das listas de arquivos (3D, Orca) no mesmo estilo.
+- **Ícones nos botões** no lugar dos emojis (impressora, pasta, engrenagem, download…): traço uniforme, legíveis no claro e no escuro. Vêm embutidos na página (Tabler Icons, licença MIT), funcionam sem internet. Os emojis das categorias da barra lateral continuam. Ícones maiores e com traço mais forte, **coloridos por função** nos botões cinza (imprimir/buscar/baixar em azul, fatiar/ajustes em roxo, sites/capa/favorito em rosa, preço/vendas/pastas em âmbar); no botão principal e na aba ativa seguem a cor do texto.
+- **Painel › Tarefas › Sistema › Estilo:** modo **Automático / Claro / Escuro**; **cor de destaque** (Verde, Azul, Roxo, Rosa, Vermelho, Laranja, Âmbar, Grafite — como no macOS); **botões** Sóbrio (cinza + destaque), Tingido (leve tom da cor de destaque) ou Por função (imprimir azul, fatiar/ajustes roxo, sites/capa/favorito rosa, preço/vendas âmbar, pasta/arquivos cinza). Aplica na hora, fica salvo na biblioteca (`_meus_dados`, chave `estilo`) e vale também no assistente; "Voltar ao padrão" desfaz.
+- **Novidades** (botão no topo, ao lado de Painel): mostra o que mudou em cada versão, lido deste CHANGELOG; um ponto avisa enquanto a versão atual não foi vista, e depois de atualizar a janela abre sozinha uma vez.
+- **Assistente (/setup): novo passo "Estilo"** antes de Concluir — modo, cor de destaque e botões, com amostra ao vivo; grava em `_meus_dados` junto com os custos.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

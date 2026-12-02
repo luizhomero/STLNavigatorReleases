@@ -47,7 +47,7 @@ DADOS = os.path.join(DADOS_DIR, 'meus_dados.json')
 BKP_DIR = os.path.join(DADOS_DIR, 'backup')
 BKP_EXT = P.CFG['backup_externo']
 CACHES = ['cache_fatiamento.json', 'cache_malhas.json', 'cache_compactados.json']
-CHAVES = {'avaliacoes', 'custos', 'vendas', 'producao', 'filamentos', 'colecoes', 'prefs', 'menu', 'precos'}
+CHAVES = {'avaliacoes', 'custos', 'vendas', 'producao', 'filamentos', 'colecoes', 'prefs', 'menu', 'precos', 'estilo'}
 TRAVA = threading.Lock()
 CAPAS = os.path.join(DADOS_DIR, 'capas')            # miniaturas geradas no visualizador 3D
 ORCA_TMP = P.dados(KIT, '.abrir_orca')               # membros de ZIP/RAR extraídos para abrir no fatiador
@@ -177,6 +177,8 @@ class H(SimpleHTTPRequestHandler):
         if u.path == '/api/versao':   # ?verificar=1 consulta o GitHub agora; sem isso, devolve a última verificação
             q = urllib.parse.parse_qs(u.query)
             return self._json(ATUALIZAR.verificar(KIT) if q.get('verificar') else ATUALIZAR.ultima(KIT))
+        if u.path == '/api/novidades':   # menu Novidades (lido do CHANGELOG.md)
+            return self._json(ATUALIZAR.novidades())
         if u.path == '/api/tarefas':
             return self._json(TAREFAS.estado())
         if u.path == '/api/fatiar_modelo':

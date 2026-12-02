@@ -69,12 +69,18 @@ def _importar(bib, origens):
         ESTADO['erro'] = f'a importação falhou (veja {log_p}); dá para repetir em Painel › Tarefas › Importar Downloads'
 
 
-def _gravar_meus_dados(bib, custos):
+ESTILO_OK = {'modo': ('auto', 'claro', 'escuro'), 'cor': ('verde', 'azul', 'roxo', 'rosa', 'vermelho', 'laranja', 'ambar', 'grafite'),
+             'botoes': ('sobrio', 'tingido', 'funcao')}
+
+
+def _gravar_meus_dados(bib, custos, estilo=None):
     d = os.path.join(bib, '_meus_dados'); os.makedirs(d, exist_ok=True)
     f = os.path.join(d, 'meus_dados.json')
     dados = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {}
     if custos:
         dados['custos'] = {**(dados.get('custos') or {}), **{k: float(v) for k, v in custos.items() if k in CUSTOS_PAD}}
+    if isinstance(estilo, dict) and all(estilo.get(k) in v for k, v in ESTILO_OK.items()):
+        dados['estilo'] = {k: estilo[k] for k in ESTILO_OK}
     json.dump(dados, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
@@ -102,7 +108,7 @@ def salvar(corpo, porta, reiniciar):
     if pf and all(pf.get(k) for k in ('fatiador', 'fabricante', 'maquina', 'processo')) and pf.get('filamentos'):
         cfg['perfil'] = pf
     P.salvar(cfg); P.recarregar()
-    _gravar_meus_dados(bib, corpo.get('custos'))
+    _gravar_meus_dados(bib, corpo.get('custos'), corpo.get('estilo'))
     ESTADO.update(etapa='Preparando a biblioteca…', erro='', pronto=False)
 
     def preparar():

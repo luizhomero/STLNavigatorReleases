@@ -5,7 +5,15 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 ## Em desenvolvimento (próximo pacote: 0.2.0 — sai só com os bugs corrigidos e os instaladores .exe/.dmg testados)
 
-- (nada ainda)
+## 0.1.14 — 02/12/2026 · [nota completa](docs/versoes/0.1.14.md)
+
+Visual novo: botões em relevo, ícones coloridos por função, estilo (claro/escuro e cores) e Novidades da versão.
+
+- **Botões em relevo clássico** (navegador e assistente): fundo cinza com borda clara em cima e escura embaixo, afundam ao clicar; destacam-se melhor no tema escuro. Botões pequenos das listas de arquivos (3D, Orca) no mesmo estilo.
+- **Ícones nos botões** no lugar dos emojis (impressora, pasta, engrenagem, download…): traço uniforme, legíveis no claro e no escuro. Vêm embutidos na página (Tabler Icons, licença MIT), funcionam sem internet. Os emojis das categorias da barra lateral continuam. Ícones maiores e com traço mais forte, **coloridos por função** nos botões cinza (imprimir/buscar/baixar em azul, fatiar/ajustes em roxo, sites/capa/favorito em rosa, preço/vendas/pastas em âmbar); no botão principal e na aba ativa seguem a cor do texto.
+- **Painel › Tarefas › Sistema › Estilo:** modo **Automático / Claro / Escuro**; **cor de destaque** (Verde, Azul, Roxo, Rosa, Vermelho, Laranja, Âmbar, Grafite — como no macOS); **botões** Sóbrio (cinza + destaque), Tingido (leve tom da cor de destaque) ou Por função (imprimir azul, fatiar/ajustes roxo, sites/capa/favorito rosa, preço/vendas âmbar, pasta/arquivos cinza). Aplica na hora, fica salvo na biblioteca (`_meus_dados`, chave `estilo`) e vale também no assistente; "Voltar ao padrão" desfaz.
+- **Novidades** (botão no topo, ao lado de Painel): mostra o que mudou em cada versão, lido deste CHANGELOG; um ponto avisa enquanto a versão atual não foi vista, e depois de atualizar a janela abre sozinha uma vez.
+- **Assistente (/setup): novo passo "Estilo"** antes de Concluir — modo, cor de destaque e botões, com amostra ao vivo; grava em `_meus_dados` junto com os custos.
 
 ## 0.1.13 — 02/12/2026 · [nota completa](docs/versoes/0.1.13.md)
 

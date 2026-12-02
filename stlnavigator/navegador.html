@@ -6,14 +6,21 @@
 <title>STL Navigator</title>
 <style>
 :root{
+  --bt-bg:#f7f8fa;--bt-hv:#eef0f3;--bt-top:#d4d8de;--bt-bot:#a9b0bb;--bt-ink:#16181d;
   --bg:#f4f5f7;--panel:#fff;--ink:#16181d;--ink2:#5b6270;--ink3:#8b919c;--line:#e3e6eb;
-  --acc:#0e9f6e;--acc-ink:#fff;--acc-soft:#e3f6ee;--chip:#f0f2f5;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
+  --acc:#0e9f6e;--acc-ink:#fff;--chip:#f0f2f5;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
   --r:12px;
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){
+  --bt-bg:#2e333c;--bt-hv:#363c47;--bt-top:#4a505b;--bt-bot:#15181d;--bt-ink:#eceef2;
   --bg:#0f1115;--panel:#181b21;--ink:#eceef2;--ink2:#a7adb8;--ink3:#737a86;--line:#272b33;
-  --acc:#2fc48d;--acc-ink:#06130d;--acc-soft:#173327;--chip:#22262e;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+  --acc:#2fc48d;--acc-ink:#06130d;--chip:#22262e;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
 }}
+:root[data-tema=escuro]{
+  --bt-bg:#2e333c;--bt-hv:#363c47;--bt-top:#4a505b;--bt-bot:#15181d;--bt-ink:#eceef2;
+  --bg:#0f1115;--panel:#181b21;--ink:#eceef2;--ink2:#a7adb8;--ink3:#737a86;--line:#272b33;
+  --acc:#2fc48d;--acc-ink:#06130d;--chip:#22262e;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 a{color:inherit}
@@ -126,7 +133,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .mine span{font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.92);color:#111}
 .meta .lucro{color:var(--acc);font-weight:600}
 .meta .lucro.neg{color:#dc2626}
-.meta .u1{font-size:10px;padding:0 4px;border-radius:4px;background:var(--acc);color:#fff;font-weight:700}
+.meta .u1{font-size:10px;padding:0 4px;border-radius:4px;background:var(--acc);color:var(--acc-ink);font-weight:700}
 #cfg select{width:100%;margin-top:4px}
 .box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
 .box h5{margin:0 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
@@ -203,18 +210,53 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .v3open:hover{background:var(--acc);border-color:var(--acc)}
 .xb{border:0;background:none;color:var(--ink3);cursor:pointer;font-size:15px}
 .card.sel{outline:3px solid var(--acc);outline-offset:-3px}
-.card.sel::after{content:"✓";position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;z-index:3}
+.card.sel::after{content:"✓";position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:700;z-index:3}
 .card{position:relative}
 .bulk{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:40;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:94vw;font-size:13px}
 .bulk input,.bulk select{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit}
 .bulk .sep{width:1px;align-self:stretch;background:var(--line)}
 .help-btn{border:1px solid var(--line);background:var(--panel);border-radius:50%;width:30px;height:30px;cursor:pointer;color:var(--ink2);flex:none;font-weight:700}
 .ajuda{width:min(620px,94vw);padding:18px 22px}.ajuda code{background:var(--chip);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.novid{width:min(680px,94vw)}.novid h4{margin:16px 0 6px;font-size:15px;display:flex;gap:8px;align-items:baseline}.novid h4 small{color:var(--ink3);font-weight:400}
+.novid ul{margin:0;padding-left:20px}.novid li{margin:0 0 7px;font-size:14px;line-height:1.5}.novid code{white-space:normal}
+.novid details{border-top:1px solid var(--line);padding:6px 0}.novid summary{cursor:pointer;font-size:14px;color:var(--ink2);padding:4px 0}
+.novid .selo{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:600}
+.nv-ponto{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:6px;vertical-align:1px}
 .ajuda table{width:100%;border-collapse:collapse;font-size:13px}.ajuda td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .dtabs{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
 .dt{display:none}.dt.on{display:block}
 .topacts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
 .topacts .btn{padding:6px 10px;font-size:13px}
+/* Estilo (Painel › Tarefas › Sistema › Estilo): modo forçado, cor de destaque e esquema dos botões */
+:root{--fn-imp:#0d74ce;--fn-fat:#6e56cf;--fn-web:#c2298a;--fn-din:#ab6400}
+:root[data-tema=escuro]{--fn-imp:#3b9eff;--fn-fat:#9a84ff;--fn-web:#e967b7;--fn-din:#ffc53d}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fn-imp:#3b9eff;--fn-fat:#9a84ff;--fn-web:#e967b7;--fn-din:#ffc53d}}
+:root,:root[data-tema]{--acc-soft:color-mix(in srgb,var(--acc) 18%,var(--panel));--pri-top:color-mix(in srgb,var(--acc) 72%,#fff);--pri-bot:color-mix(in srgb,var(--acc) 60%,#000)}
+:root[data-botoes=tingido] :is(.btn,.orb,.v3b):not(.pri){background:color-mix(in srgb,var(--bt-bg) 84%,var(--acc));border-color:color-mix(in srgb,var(--bt-top) 65%,var(--acc));border-bottom-color:color-mix(in srgb,var(--bt-bot) 78%,var(--acc))}
+:root[data-botoes=tingido] :is(.btn,.orb,.v3b):not(.pri):hover{background:color-mix(in srgb,var(--bt-hv) 78%,var(--acc))}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri):is([data-ic=printer]){--f:var(--fn-imp)}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri):is([data-ic=settings],[data-ic=adjustments],[data-ic=refresh],[data-ic=box]){--f:var(--fn-fat)}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri):is([data-ic=scissors],[data-ic=heart],[data-ic=camera],[data-ic=photo],[data-ic=sparkles]){--f:var(--fn-web)}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri):is([data-ic=coin],[data-ic=cash],[data-ic=moneybag],[data-ic=chart-bar]){--f:var(--fn-din)}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri)[data-ic]{background:color-mix(in srgb,var(--bt-bg) 78%,var(--f,var(--bt-bg)));color:color-mix(in srgb,var(--bt-ink) 45%,var(--f,var(--bt-ink)));border-color:color-mix(in srgb,var(--bt-top) 50%,var(--f,var(--bt-top)));border-bottom-color:color-mix(in srgb,var(--bt-bot) 70%,var(--f,var(--bt-bot)))}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri)[data-ic]:hover{background:color-mix(in srgb,var(--bt-hv) 70%,var(--f,var(--bt-hv)))}
+/* botões: relevo clássico (escolhido em 02/12/2026) */
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;margin-right:.35em;pointer-events:none}
+.btn .ic{margin-right:0}
+/* ícones (opção D, 02/12/2026): maiores, traço mais forte e coloridos por função; no botão principal e no ativo seguem o texto */
+.ic{width:1.35em;height:1.35em;vertical-align:-.28em;stroke-width:2.2}
+:is(button,a,.btn):not(.pri):not(.on):not(:disabled) :is(.ic[data-n=printer],.ic[data-n=search],.ic[data-n=download],.ic[data-n=upload],.ic[data-n=player-play],.ic[data-n=terminal-2],.ic[data-n=file-text],.ic[data-n=clipboard-list],.ic[data-n=stethoscope]){color:var(--fn-imp)}
+:is(button,a,.btn):not(.pri):not(.on):not(:disabled) :is(.ic[data-n=settings],.ic[data-n=adjustments],.ic[data-n=refresh],.ic[data-n=box],.ic[data-n=tools],.ic[data-n=hourglass],.ic[data-n=clock],.ic[data-n=scale]){color:var(--fn-fat)}
+:is(button,a,.btn):not(.pri):not(.on):not(:disabled) :is(.ic[data-n=scissors],.ic[data-n=heart],.ic[data-n=camera],.ic[data-n=photo],.ic[data-n=sparkles],.ic[data-n=star],.ic[data-n=needle-thread]){color:var(--fn-web)}
+:is(button,a,.btn):not(.pri):not(.on):not(:disabled) :is(.ic[data-n=coin],.ic[data-n=cash],.ic[data-n=moneybag],.ic[data-n=chart-bar],.ic[data-n=folder],.ic[data-n=folder-open],.ic[data-n=files],.ic[data-n=device-floppy]){color:var(--fn-din)}
+.btn{background:var(--bt-bg);color:var(--bt-ink);border:1px solid var(--bt-top);border-bottom-color:var(--bt-bot);border-radius:6px}
+.btn:hover{background:var(--bt-hv)}
+.btn:active{border-top-color:var(--bt-bot);border-bottom-color:var(--bt-top);transform:translateY(1px)}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--pri-top);border-bottom-color:var(--pri-bot)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn:disabled,.btn[disabled]{opacity:.5;cursor:default;transform:none}
+.orb,.v3b{background:var(--bt-bg);border:1px solid var(--bt-top);border-bottom-color:var(--bt-bot)}
+.orb:hover,.v3b:hover{background:var(--bt-hv)}
 .ext-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .ext-links a{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none;color:inherit}
 .ext-links a:hover{border-color:var(--acc);color:var(--acc)}
@@ -225,12 +267,32 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .orb{margin-left:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:6px;font-size:11px;padding:2px 6px;cursor:pointer;flex:none}
 .orb:hover{color:var(--acc);border-color:var(--acc)}
 </style>
+<script>
+/* Estilo (Painel › Tarefas › Sistema › Estilo): aplicado antes de desenhar a página, a partir do que ficou salvo */
+window.ESTILO_CORES = {verde: ['Verde', ['#2fc48d', '#06130d'], ['#0e9f6e', '#ffffff']], azul: ['Azul', ['#3b9eff', '#04101e'], ['#0d74ce', '#ffffff']],
+  roxo: ['Roxo', ['#9a84ff', '#0f0a24'], ['#6e56cf', '#ffffff']], rosa: ['Rosa', ['#e967b7', '#22051a'], ['#c2298a', '#ffffff']],
+  vermelho: ['Vermelho', ['#ff6369', '#2a0607'], ['#ce2c31', '#ffffff']], laranja: ['Laranja', ['#ff8b3e', '#2a1102'], ['#cc4e00', '#ffffff']],
+  ambar: ['Âmbar', ['#ffc53d', '#2a1d00'], ['#ab6400', '#ffffff']], grafite: ['Grafite', ['#b0b4ba', '#111318'], ['#60646c', '#ffffff']]};
+window.aplicarEstilo = e => {
+  e = Object.assign({modo: 'auto', cor: 'verde', botoes: 'sobrio'}, e || {});
+  const r = document.documentElement, mm = matchMedia('(prefers-color-scheme: dark)');
+  const efetivo = e.modo === 'auto' ? (mm.matches ? 'escuro' : 'claro') : e.modo;
+  if (e.modo === 'auto') r.removeAttribute('data-tema'); else r.dataset.tema = e.modo;
+  r.dataset.botoes = e.botoes;
+  r.style.colorScheme = efetivo === 'escuro' ? 'dark' : 'light';
+  const c = (ESTILO_CORES[e.cor] || ESTILO_CORES.verde)[efetivo === 'escuro' ? 1 : 2];
+  r.style.setProperty('--acc', c[0]); r.style.setProperty('--acc-ink', c[1]);
+  window.ESTILO = e;
+  if (!aplicarEstilo.ouvindo) { aplicarEstilo.ouvindo = 1; mm.addEventListener('change', () => aplicarEstilo(window.ESTILO)); }
+};
+try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null')); } catch { aplicarEstilo(); }
+</script>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
 </head>
 <body>
 <header>
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.13"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.14"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -314,8 +376,43 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <dialog id="cfg" class="cfg"></dialog>
 <dialog id="pn" class="pn"></dialog>
 <dialog id="ajuda" class="ajuda"></dialog>
+<dialog id="novid" class="ajuda novid"></dialog>
 <div class="bulk" id="bulk" hidden></div>
 
+<script>
+/* Ícones: Tabler Icons 3.55 (MIT, (c) 2020-2026 Paweł Kuna, tabler.io/icons), embutidos para funcionar sem internet.
+   Todo botão cujo texto começa com um destes emojis troca o emoji pelo ícone (inclusive os montados depois). */
+(() => {
+const IC = {"search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>","adjustments":"<path d=\"M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M6 4v4\"/><path d=\"M6 12v8\"/><path d=\"M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M12 4v10\"/><path d=\"M12 18v2\"/><path d=\"M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M18 4v1\"/><path d=\"M18 9v11\"/>","alert-triangle":"<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/><path d=\"M12 16h.01\"/>","box":"<path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\"/><path d=\"M12 12l8 -4.5\"/><path d=\"M12 12l0 9\"/><path d=\"M12 12l-8 -4.5\"/>","camera":"<path d=\"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2\"/><path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/>","cash":"<path d=\"M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3\"/><path d=\"M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8\"/><path d=\"M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/>","chart-bar":"<path d=\"M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6\"/><path d=\"M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10\"/><path d=\"M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14\"/><path d=\"M4 20h14\"/>","check":"<path d=\"M5 12l5 5l10 -10\"/>","checkbox":"<path d=\"M9 11l3 3l8 -8\"/><path d=\"M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9\"/>","clipboard-list":"<path d=\"M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2\"/><path d=\"M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2\"/><path d=\"M9 12l.01 0\"/><path d=\"M13 12l2 0\"/><path d=\"M9 16l.01 0\"/><path d=\"M13 16l2 0\"/>","clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 7v5l3 3\"/>","coin":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1\"/><path d=\"M12 7v10\"/>","copy":"<path d=\"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666\"/><path d=\"M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1\"/>","device-floppy":"<path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M14 4l0 4l-6 0l0 -4\"/>","download":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/>","file-text":"<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2\"/><path d=\"M9 9l1 0\"/><path d=\"M9 13l6 0\"/><path d=\"M9 17l6 0\"/>","files":"<path d=\"M15 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2\"/><path d=\"M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2\"/>","flame":"<path d=\"M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235\"/>","folder-open":"<path d=\"M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2\"/>","folder":"<path d=\"M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2\"/>","heart":"<path d=\"M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572\"/>","hourglass":"<path d=\"M6.5 7h11\"/><path d=\"M6.5 17h11\"/><path d=\"M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1\"/><path d=\"M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1\"/>","menu-2":"<path d=\"M4 6l16 0\"/><path d=\"M4 12l16 0\"/><path d=\"M4 18l16 0\"/>","moneybag":"<path d=\"M9.5 3h5a1.5 1.5 0 0 1 1.5 1.5a3.5 3.5 0 0 1 -3.5 3.5h-1a3.5 3.5 0 0 1 -3.5 -3.5a1.5 1.5 0 0 1 1.5 -1.5\"/><path d=\"M4 17v-1a8 8 0 1 1 16 0v1a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4\"/>","needle-thread":"<path d=\"M3 21c-.667 -.667 3.262 -6.236 11.785 -16.709a3.5 3.5 0 1 1 5.078 4.791c-10.575 8.612 -16.196 12.585 -16.863 11.918\"/><path d=\"M17.5 6.5l-1 1\"/><path d=\"M17 7c-2.333 -2.667 -3.5 -4 -5 -4s-2 1 -2 2c0 4 8.161 8.406 6 11c-1.056 1.268 -3.363 1.285 -5.75 .808\"/><path d=\"M5.739 15.425c-1.393 -.565 -3.739 -1.925 -3.739 -3.425\"/><path d=\"M19.5 9.5l1.5 1.5\"/>","pencil":"<path d=\"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4\"/><path d=\"M13.5 6.5l4 4\"/>","photo":"<path d=\"M15 8h.01\"/><path d=\"M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12\"/><path d=\"M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5\"/><path d=\"M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3\"/>","player-play":"<path d=\"M7 4v16l13 -8l-13 -8\"/>","player-stop":"<path d=\"M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -10\"/>","printer":"<path d=\"M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2\"/><path d=\"M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4\"/><path d=\"M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4\"/>","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\"/><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\"/>","scale":"<path d=\"M7 20l10 0\"/><path d=\"M6 6l6 -1l6 1\"/><path d=\"M12 3l0 17\"/><path d=\"M9 12l-3 -6l-3 6a3 3 0 0 0 6 0\"/><path d=\"M21 12l-3 -6l-3 6a3 3 0 0 0 6 0\"/>","scissors":"<path d=\"M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M8.6 8.6l10.4 10.4\"/><path d=\"M8.6 15.4l10.4 -10.4\"/>","settings":"<path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065\"/><path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>","stethoscope":"<path d=\"M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1\"/><path d=\"M8 15a6 6 0 1 0 12 0v-3\"/><path d=\"M11 3v2\"/><path d=\"M6 3v2\"/><path d=\"M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>","terminal-2":"<path d=\"M8 9l3 3l-3 3\"/><path d=\"M13 15l3 0\"/><path d=\"M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -12\"/>","tools":"<path d=\"M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4\"/><path d=\"M14.5 5.5l4 4\"/><path d=\"M12 8l-5 -5l-4 4l5 5\"/><path d=\"M7 8l-1.5 1.5\"/><path d=\"M16 12l5 5l-4 4l-5 -5\"/><path d=\"M16 17l-1.5 1.5\"/>","upload":"<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 9l5 -5l5 5\"/><path d=\"M12 4l0 12\"/>","x":"<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>"};
+const EMO = {"⚙":"settings","🖨":"printer","⬇":"download","💵":"cash","🔥":"flame","❤":"heart","📄":"file-text","📊":"chart-bar","⬆":"upload","📁":"folder","💲":"coin","☑":"checkbox","💰":"moneybag","📋":"clipboard-list","🖥":"terminal-2","🎛":"adjustments","🔄":"refresh","✨":"sparkles","📂":"folder-open","☰":"menu-2","✂":"scissors","📷":"camera","🧵":"needle-thread","🩺":"stethoscope","🛠":"tools","🖼":"photo","🗂":"files","🧊":"box","💾":"device-floppy","✓":"check","✎":"pencil","⏱":"clock","⚖":"scale","⚠":"alert-triangle","⏳":"hourglass","✕":"x","♊":"copy","▶":"player-play","⏹":"player-stop","★":"star"};
+const svg = n => `<svg class="ic" data-n="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+window.icone = svg;
+const RE = new RegExp('^\\s*(' + Object.keys(EMO).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\uFE0F?\\s*');
+const SEL = 'button, a.btn, .btn';
+function txt1(el){ const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.trim()) return n; return null; }
+function um(el){
+  if (el.closest('select, .stars, [data-noic]')) return;
+  const t = txt1(el), m = t && t.nodeValue.match(RE);
+  if (m) {
+    const nome = EMO[m[1]]; if (!nome) return;
+    t.nodeValue = t.nodeValue.slice(m[0].length);
+    el.querySelector(':scope > svg.ic')?.remove();
+    t.parentNode.insertBefore(document.createRange().createContextualFragment(svg(nome)), t);
+    if (!t.nodeValue.trim() && !el.getAttribute('aria-label') && el.title) el.setAttribute('aria-label', el.title);
+    el.dataset.ic = nome;
+  } else if (el.dataset.ic && !el.querySelector('svg.ic') && t) {   // texto trocado por código (ex.: "Abrindo…"): mantém o ícone
+    el.insertAdjacentHTML('afterbegin', svg(el.dataset.ic));
+  }
+}
+function varrer(raiz){ if (raiz.nodeType !== 1) return; if (raiz.matches(SEL)) um(raiz); raiz.querySelectorAll(SEL).forEach(um); }
+new MutationObserver(ms => { for (const m of ms) {
+  if (m.type === 'characterData') { const b = m.target.parentElement?.closest(SEL); if (b) um(b); continue; }
+  const b = m.target.closest?.(SEL); if (b) um(b);
+  m.addedNodes.forEach(varrer);
+} }).observe(document.documentElement, {childList: true, subtree: true, characterData: true});
+document.addEventListener('DOMContentLoaded', () => varrer(document.body));
+})();
+</script>
 <script src="data.js"></script>
 <script src="compactados.js" onerror="window.KIT_ARQ={}"></script>
 <script src="avaliacoes.js" onerror="window.KIT_AVAL={}"></script>
@@ -372,6 +469,25 @@ const AV = {...(window.KIT_AVAL || {})};
 const VENDAS = carregar('vendas', []), PROD = carregar('producao', []), FILS = carregar('filamentos', []);
 let PRECOS = carregar('precos', null);   // tabela de preços salva (Painel › Tarefas › Recalcular preços)
 const PREF = Object.assign({horasDia: 16}, carregar('prefs', {}));
+// estilo salvo na biblioteca (vale em qualquer navegador que abrir esta biblioteca); o do aparelho já foi aplicado no <head>
+{ const est = carregar('estilo', null); if (est) { aplicarEstilo(est); try { localStorage.setItem('kitstl-estilo', JSON.stringify(window.ESTILO)); } catch {} } }
+function estiloBox(){
+  const el = document.getElementById('estiloBox'); if (!el) return;
+  const e = window.ESTILO, op = (k, v, l) => `<button class="pill ${e[k] === v ? 'on' : ''}" data-est="${k}" data-v="${v}">${l}</button>`;
+  el.innerHTML = `<h5>Estilo</h5>
+    <div class="row" style="margin:0 0 8px;align-items:center;gap:6px"><span style="min-width:120px;font-size:13px;color:var(--ink2)">Modo</span>${op('modo', 'auto', 'Automático')}${op('modo', 'claro', 'Claro')}${op('modo', 'escuro', 'Escuro')}</div>
+    <div class="row" style="margin:0 0 8px;align-items:center;gap:8px"><span style="min-width:120px;font-size:13px;color:var(--ink2)">Cor de destaque</span>
+      ${Object.entries(ESTILO_CORES).map(([k, c]) => `<button data-est="cor" data-v="${k}" title="${c[0]}" aria-label="${c[0]}" style="width:24px;height:24px;border-radius:50%;cursor:pointer;padding:0;background:${c[1][0]};border:2px solid ${c[2][0]};${e.cor === k ? 'outline:2px solid var(--ink);outline-offset:2px' : ''}"></button>`).join('')}
+      <span class="hint" style="margin:0">${ESTILO_CORES[e.cor]?.[0] || ''}</span></div>
+    <div class="row" style="margin:0;align-items:center;gap:6px"><span style="min-width:120px;font-size:13px;color:var(--ink2)">Botões</span>${op('botoes', 'sobrio', 'Sóbrio')}${op('botoes', 'tingido', 'Tingido')}${op('botoes', 'funcao', 'Por função')}</div>
+    <div class="hint">${{sobrio: 'Só o principal na cor de destaque; o resto em cinza com relevo.', tingido: 'Os outros botões ganham um leve tom da cor de destaque.', funcao: 'Cor por tipo de ação: imprimir em azul, fatiar e ajustes em roxo, sites, capa e favorito em rosa, preço e vendas em âmbar; pasta e arquivos em cinza.'}[e.botoes]}
+      Vale para esta biblioteca, em qualquer navegador, e para o assistente.</div>
+    <div class="frm" style="margin-top:10px"><button class="btn" data-est="modo" data-v="${e.modo}" data-pad="1">↺ Voltar ao padrão</button></div>`;
+  el.querySelectorAll('[data-est]').forEach(b => b.onclick = () => {
+    const n = b.dataset.pad ? {modo: 'auto', cor: 'verde', botoes: 'sobrio'} : {...window.ESTILO, [b.dataset.est]: b.dataset.v};
+    aplicarEstilo(n); salvar('estilo', window.ESTILO); estiloBox();
+  });
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const hoje = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const av = id => AV[id] || {};
@@ -1230,7 +1346,7 @@ async function pnTarefas(){
     const campo = (k, rot, v, pad, ok) => `<label style="display:block;margin:8px 0 3px;font-size:12px;color:var(--ink2)">${rot} ${ok === false ? '<span class="warn">· não encontrado</span>' : ok ? '· ✓ encontrado' : ''}</label>
       <input data-cfg="${k}" value="${esc(v || '')}" placeholder="${esc(pad || '')}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">`;
     const APPS = [['orca_cli','Snapmaker Orca — executável (fatiar pela linha de comando)'],['orca_app','Snapmaker Orca — app (abrir arquivos)'],['orca_perfis_app','Perfis do Orca (pasta do programa)'],['orca_perfis_usuario','Perfis do Orca (seus perfis)'],['openscad','OpenSCAD (miniaturas de STL)']];
-    sub.innerHTML = `<div id="atuCard"></div><div class="prob"><b>🧭</b><div style="flex:1"><b>Assistente de configuração</b><br><small>Trocar a pasta da biblioteca ou refazer a configuração (fatiador, perfil, custos). Seus dados continuam na biblioteca.</small></div><a class="btn" href="/setup">Abrir assistente</a></div>
+    sub.innerHTML = `<div class="box" id="estiloBox" style="margin-top:0"></div><div id="atuCard"></div><div class="prob"><b>🧭</b><div style="flex:1"><b>Assistente de configuração</b><br><small>Trocar a pasta da biblioteca ou refazer a configuração (fatiador, perfil, custos). Seus dados continuam na biblioteca.</small></div><a class="btn" href="/setup">Abrir assistente</a></div>
       <div class="prob"><b>${{mac:'🍎', windows:'🪟', linux:'🐧'}[e.so] || '💻'}</b><div style="flex:1">Sistema em uso: <b>${{mac:'macOS', windows:'Windows', linux:'Linux'}[e.so] || e.so}</b> ${a.plataforma === 'auto' || !a.plataforma ? '(detectado automaticamente)' : '(forçado na configuração)'}<br>
       <small>Arquivo: <code>${esc(c.caminho)}</code>. Campo vazio = padrão do sistema (aparece em cinza). Pensado para compartilhar: cada pessoa ajusta só o que for diferente no computador dela.</small></div></div>
       <label style="display:block;margin:8px 0 3px;font-size:12px;color:var(--ink2)">Plataforma</label>
@@ -1256,7 +1372,7 @@ async function pnTarefas(){
     sub.querySelector('[data-cfg="importar_de"]').outerHTML = `<textarea data-cfg="importar_de" rows="${Math.max(3, impUso.length + 1)}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">${esc(impUso.join('\n'))}</textarea>
       <small class="hint">Pastas em uso agora. Para acrescentar, escreva numa linha nova (outro disco no Mac: /Volumes/&lt;nome do disco&gt;/…; no Finder, ⌥⌘C copia o caminho). Apagar tudo e salvar volta ao padrão do sistema.</small>`;
     sub.querySelector('[data-cfg="fatiador"]').onchange = ev => { $('#fatOutro').hidden = ev.target.value !== 'personalizado'; };
-    cardAtualizar();
+    cardAtualizar(); estiloBox();
     $('#cfgSalvar').onclick = async () => {
       const v = k => sub.querySelector(`[data-cfg="${k}"]`).value;
       const body = {plataforma: v('plataforma'), fatiador: v('fatiador'), fatiador_nome: v('fatiador_nome'), fatiador_caminho: v('fatiador_caminho'), importar_de: v('importar_de').split('\n'), backup_externo: v('backup_externo'), porta: v('porta'),
@@ -1474,8 +1590,8 @@ function open(id){
         ${v3 && SRV ? WEB.map(([n, u, ic, d], i) => `<button class="btn" data-web="${i}" data-wp="${esc(v3.p)}" data-wm="${esc(v3.m)}" title="${esc(n)}: ${esc(d)} — abre o site e mostra o arquivo para arrastar">${ic} ${esc(n)}</button>`).join('') : ''}
         ${SRV && fatiaveis(it).length ? `<button class="btn" id="fatMod" title="Fatia de novo só os arquivos deste modelo (${fatiaveis(it).length}) com o perfil de Painel › Tarefas › Perfil e recalcula o preço">⚙ Fatiar este modelo</button>` : ''}
         ${SRV ? '<button class="btn" id="abrirPasta">📂 Abrir pasta</button>' : `<a class="btn" href="${esc(href(it.dir))}/" target="_blank">📂 Abrir pasta</a>`}
-        ${SRV ? '<button class="btn" id="finder">Mostrar no Finder</button>' : ''}
-        <button class="btn" id="copy">Copiar caminho</button>
+        ${SRV ? `<button class="btn" id="finder">${icone('search')}Mostrar no Finder</button>` : ''}
+        <button class="btn" id="copy">${icone('copy')}Copiar caminho</button>
         ${it.drive ? `<a class="btn" href="${esc(it.drive)}" target="_blank" rel="noopener">Google Drive ↗</a>` : ''}
       </div>
       <div class="box" id="fatModSt" hidden style="margin-top:8px"></div>
@@ -1660,6 +1776,22 @@ if (SRV) fetch('/api/versao', {cache:'no-store'}).then(r => r.json()).then(v => 
   const b = document.createElement('button'); b.className = 'icon-btn'; b.textContent = `⬆ Versão ${v.remota}`; b.title = 'Há uma versão nova do STL Navigator — clique para ver e atualizar';
   b.style.cssText = 'border-color:var(--acc);color:var(--acc)'; b.onclick = () => { tarefaSub = 'cfg'; pnOpen('tarefas'); };
   $('#pnBtn').before(b); }).catch(() => {});
+// ---- Novidades da versão (do CHANGELOG.md): botão no topo, com ponto enquanto a versão atual não foi vista ----
+if (SRV) fetch('/api/novidades', {cache:'no-store'}).then(r => r.json()).then(N => { if (!N.secoes?.length) return;
+  const visto = localStorage.getItem('kitstl-novidades'), novo = visto !== N.versao;
+  const b = document.createElement('button'); b.className = 'icon-btn'; b.id = 'nvBtn'; b.title = 'O que mudou nas últimas versões';
+  const rot = () => { b.innerHTML = `${icone('sparkles')}Novidades${localStorage.getItem('kitstl-novidades') !== N.versao ? '<span class="nv-ponto" aria-label="não lidas"></span>' : ''}`; };
+  const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  const sec = (x, i) => { const tit = x.versao === 'dev' ? 'Em desenvolvimento <small>ainda não publicado</small>' : `Versão ${esc(x.versao)} <small>${esc(x.data)}</small>${x.versao === N.versao ? ' <span class="selo">sua versão</span>' : ''}`;
+    const corpo = `${x.intro.length ? `<p class="hint" style="margin:0 0 6px">${md(x.intro.join(' '))}</p>` : ''}<ul>${x.itens.map(t => `<li>${md(t)}</li>`).join('')}</ul>`;
+    return i < 2 && (x.versao === 'dev' || i === 0 || N.secoes[0].versao === 'dev') ? `<h4>${tit}</h4>${corpo}` : `<details><summary>${tit.replace(/<small>/, ' · <small>')}</summary>${corpo}</details>`; };
+  b.onclick = () => { $('#novid').innerHTML = `<div style="display:flex;align-items:center"><h3 style="margin:0;flex:1">Novidades do STL Navigator</h3><button class="xb" style="font-size:24px" onclick="this.closest('dialog').close()">×</button></div>
+      <p class="hint" style="margin:4px 0 0">Você está na versão ${esc(N.versao)}. Para atualizar: Painel › Tarefas › Sistema › Atualizar.</p>${N.secoes.map(sec).join('')}`;
+    $('#novid').showModal(); localStorage.setItem('kitstl-novidades', N.versao); rot(); };
+  $('#novid').addEventListener('click', e => { if (e.target === $('#novid')) $('#novid').close(); });
+  rot(); $('#pnBtn').before(b);
+  if (visto && novo) b.click();   // acabou de atualizar: mostra uma vez o que mudou
+}).catch(() => {});
 syncMsg(SRV ? (IMPORT ? '✓ Dados do Safari trazidos para a pasta' : '✓ Salvando na pasta') : (SERVER ? '⚠ Servidor sem resposta' : ''), SERVER && !SRV);
 if (!SERVER) {  // aberto direto do Finder: oferece levar tudo para o servidor (que salva em disco)
   const b = document.createElement('button'); b.className = 'icon-btn'; b.textContent = '💾 Levar para a pasta';

@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STL Navigator — primeiro uso</title>
 <style>
-:root{--bg:#f4f5f7;--panel:#fff;--ink:#16181d;--ink2:#5b6270;--ink3:#8b919c;--line:#e3e6eb;--acc:#2f9e6e;--chip:#eef0f3;--warn:#c2410c}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#181b21;--ink:#eceef2;--ink2:#a7adb8;--ink3:#737a86;--line:#272b33;--acc:#4cc38a;--chip:#20242b;--warn:#f59e0b}}
+:root{--bg:#f4f5f7;--panel:#fff;--ink:#16181d;--ink2:#5b6270;--ink3:#8b919c;--line:#e3e6eb;--acc:#2f9e6e;--chip:#eef0f3;--warn:#c2410c;--bt-bg:#f7f8fa;--bt-hv:#eef0f3;--bt-top:#d4d8de;--bt-bot:#a9b0bb;--bt-ink:#16181d;--panel:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1115;--panel:#181b21;--ink:#eceef2;--ink2:#a7adb8;--ink3:#737a86;--line:#272b33;--acc:#4cc38a;--chip:#20242b;--warn:#f59e0b;--bt-bg:#2e333c;--bt-hv:#363c47;--bt-top:#4a505b;--bt-bot:#15181d;--bt-ink:#eceef2;}}
+:root[data-tema=escuro]{--bg:#0f1115;--panel:#181b21;--ink:#eceef2;--ink2:#a7adb8;--ink3:#737a86;--line:#272b33;--acc:#4cc38a;--chip:#20242b;--warn:#f59e0b;--bt-bg:#2e333c;--bt-hv:#363c47;--bt-top:#4a505b;--bt-bot:#15181d;--bt-ink:#eceef2;}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 main{max-width:760px;margin:32px auto;padding:0 18px 60px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
-.brand i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--acc);color:#fff;font-style:normal}
+.brand i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--acc);color:var(--acc-ink);font-style:normal}
 h1{font-size:24px;margin:18px 0 4px}
 .sub{color:var(--ink2);margin:0 0 18px}
 .passos{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
 .passos span{padding:5px 11px;border-radius:999px;background:var(--chip);color:var(--ink2);font-size:13px}
-.passos span.on{background:var(--acc);color:#fff}
+.passos span.on{background:var(--acc);color:var(--acc-ink)}
 .passos span.ok{color:var(--acc)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
 .card h2{margin:0 0 6px;font-size:18px}
@@ -28,19 +29,67 @@ textarea{min-height:72px}
 .btn{border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:9px;padding:9px 15px;font:inherit;cursor:pointer}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .btn:disabled{opacity:.5;cursor:default}
+/* Estilo (Painel › Tarefas › Sistema › Estilo): modo forçado, cor de destaque e esquema dos botões */
+:root{--fn-imp:#0d74ce;--fn-fat:#6e56cf;--fn-web:#c2298a;--fn-din:#ab6400}
+:root[data-tema=escuro]{--fn-imp:#3b9eff;--fn-fat:#9a84ff;--fn-web:#e967b7;--fn-din:#ffc53d}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fn-imp:#3b9eff;--fn-fat:#9a84ff;--fn-web:#e967b7;--fn-din:#ffc53d}}
+:root,:root[data-tema]{--acc-soft:color-mix(in srgb,var(--acc) 18%,var(--panel));--pri-top:color-mix(in srgb,var(--acc) 72%,#fff);--pri-bot:color-mix(in srgb,var(--acc) 60%,#000)}
+:root[data-botoes=tingido] :is(.btn,.orb,.v3b):not(.pri){background:color-mix(in srgb,var(--bt-bg) 84%,var(--acc));border-color:color-mix(in srgb,var(--bt-top) 65%,var(--acc));border-bottom-color:color-mix(in srgb,var(--bt-bot) 78%,var(--acc))}
+:root[data-botoes=tingido] :is(.btn,.orb,.v3b):not(.pri):hover{background:color-mix(in srgb,var(--bt-hv) 78%,var(--acc))}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri):is([data-ic=printer]){--f:var(--fn-imp)}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri):is([data-ic=settings],[data-ic=adjustments],[data-ic=refresh],[data-ic=box]){--f:var(--fn-fat)}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri):is([data-ic=scissors],[data-ic=heart],[data-ic=camera],[data-ic=photo],[data-ic=sparkles]){--f:var(--fn-web)}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri):is([data-ic=coin],[data-ic=cash],[data-ic=moneybag],[data-ic=chart-bar]){--f:var(--fn-din)}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri)[data-ic]{background:color-mix(in srgb,var(--bt-bg) 78%,var(--f,var(--bt-bg)));color:color-mix(in srgb,var(--bt-ink) 45%,var(--f,var(--bt-ink)));border-color:color-mix(in srgb,var(--bt-top) 50%,var(--f,var(--bt-top)));border-bottom-color:color-mix(in srgb,var(--bt-bot) 70%,var(--f,var(--bt-bot)))}
+:root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri)[data-ic]:hover{background:color-mix(in srgb,var(--bt-hv) 70%,var(--f,var(--bt-hv)))}
+/* botões: relevo clássico (escolhido em 02/12/2026); ícone: Tabler Icons (MIT) */
+.ic{width:1.35em;height:1.35em;vertical-align:-.28em;margin-right:.4em;pointer-events:none;stroke-width:2.2}
+:is(button,a,.btn):not(.pri):not(.on):not(:disabled) :is([data-ic=printer]>.ic,[data-ic=search]>.ic,[data-ic=download]>.ic,[data-ic=upload]>.ic,[data-ic=player-play]>.ic,[data-ic=terminal-2]>.ic,[data-ic=file-text]>.ic,[data-ic=clipboard-list]>.ic,[data-ic=stethoscope]>.ic){color:var(--fn-imp)}
+:is(button,a,.btn):not(.pri):not(.on):not(:disabled) :is([data-ic=settings]>.ic,[data-ic=adjustments]>.ic,[data-ic=refresh]>.ic,[data-ic=box]>.ic,[data-ic=tools]>.ic,[data-ic=hourglass]>.ic,[data-ic=clock]>.ic,[data-ic=scale]>.ic){color:var(--fn-fat)}
+:is(button,a,.btn):not(.pri):not(.on):not(:disabled) :is([data-ic=scissors]>.ic,[data-ic=heart]>.ic,[data-ic=camera]>.ic,[data-ic=photo]>.ic,[data-ic=sparkles]>.ic,[data-ic=star]>.ic,[data-ic=needle-thread]>.ic){color:var(--fn-web)}
+:is(button,a,.btn):not(.pri):not(.on):not(:disabled) :is([data-ic=coin]>.ic,[data-ic=cash]>.ic,[data-ic=moneybag]>.ic,[data-ic=chart-bar]>.ic,[data-ic=folder]>.ic,[data-ic=folder-open]>.ic,[data-ic=files]>.ic,[data-ic=device-floppy]>.ic){color:var(--fn-din)}
+.btn{background:var(--bt-bg);color:var(--bt-ink);border:1px solid var(--bt-top);border-bottom-color:var(--bt-bot);border-radius:6px}
+.btn:hover{background:var(--bt-hv)}
+.btn:active{border-top-color:var(--bt-bot);border-bottom-color:var(--bt-top);transform:translateY(1px)}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--pri-top);border-bottom-color:var(--pri-bot)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn:disabled,.btn[disabled]{opacity:.5;cursor:default;transform:none}
 .hint{color:var(--ink3);font-size:13px;margin-top:6px}
+.ops{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ops .btn{padding:6px 12px;font-size:14px}.ops .btn.on{background:var(--acc);color:var(--acc-ink);border-color:var(--pri-top);border-bottom-color:var(--pri-bot)}
+.cor{width:28px;height:28px;border-radius:50%;cursor:pointer;padding:0}
+.amostra{margin-top:16px;padding:14px;border:1px dashed var(--line);border-radius:10px;display:flex;gap:8px;flex-wrap:wrap}
 .warn{color:var(--warn)}
 .acts{display:flex;justify-content:space-between;margin-top:20px}
 .res{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;font-size:14px}.res b{color:var(--ink2);font-weight:500}
 .barra{height:8px;background:var(--chip);border-radius:6px;overflow:hidden;margin:14px 0}.barra i{display:block;height:100%;width:30%;background:var(--acc);animation:vai 1.4s infinite ease-in-out}
 @keyframes vai{0%{margin-left:-30%}100%{margin-left:100%}}
 </style>
+<script>
+/* Estilo (Painel › Tarefas › Sistema › Estilo): aplicado antes de desenhar a página, a partir do que ficou salvo */
+window.ESTILO_CORES = {verde: ['Verde', ['#2fc48d', '#06130d'], ['#0e9f6e', '#ffffff']], azul: ['Azul', ['#3b9eff', '#04101e'], ['#0d74ce', '#ffffff']],
+  roxo: ['Roxo', ['#9a84ff', '#0f0a24'], ['#6e56cf', '#ffffff']], rosa: ['Rosa', ['#e967b7', '#22051a'], ['#c2298a', '#ffffff']],
+  vermelho: ['Vermelho', ['#ff6369', '#2a0607'], ['#ce2c31', '#ffffff']], laranja: ['Laranja', ['#ff8b3e', '#2a1102'], ['#cc4e00', '#ffffff']],
+  ambar: ['Âmbar', ['#ffc53d', '#2a1d00'], ['#ab6400', '#ffffff']], grafite: ['Grafite', ['#b0b4ba', '#111318'], ['#60646c', '#ffffff']]};
+window.aplicarEstilo = e => {
+  e = Object.assign({modo: 'auto', cor: 'verde', botoes: 'sobrio'}, e || {});
+  const r = document.documentElement, mm = matchMedia('(prefers-color-scheme: dark)');
+  const efetivo = e.modo === 'auto' ? (mm.matches ? 'escuro' : 'claro') : e.modo;
+  if (e.modo === 'auto') r.removeAttribute('data-tema'); else r.dataset.tema = e.modo;
+  r.dataset.botoes = e.botoes;
+  r.style.colorScheme = efetivo === 'escuro' ? 'dark' : 'light';
+  const c = (ESTILO_CORES[e.cor] || ESTILO_CORES.verde)[efetivo === 'escuro' ? 1 : 2];
+  r.style.setProperty('--acc', c[0]); r.style.setProperty('--acc-ink', c[1]);
+  window.ESTILO = e;
+  if (!aplicarEstilo.ouvindo) { aplicarEstilo.ouvindo = 1; mm.addEventListener('change', () => aplicarEstilo(window.ESTILO)); }
+};
+try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null')); } catch { aplicarEstilo(); }
+</script>
 </head>
 <body>
 <main>
   <div class="brand"><i>▲</i>STL Navigator</div>
   <h1>Vamos configurar</h1>
-  <p class="sub">Quatro passos rápidos. Dá para mudar tudo depois em Painel › Tarefas.</p>
+  <p class="sub">Cinco passos rápidos. Dá para mudar tudo depois em Painel › Tarefas.</p>
   <div class="passos" id="passos"></div>
   <div class="card" id="card"></div>
 </main>
@@ -51,8 +100,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const post = (u, b) => fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(b)}).then(r => r.json());
 const E = await (await fetch('/api/setup', {cache:'no-store'})).json();
 const C = {biblioteca: E.biblioteca || '', criar: false, importarAgora: true, importar_de: E.importar_de, fatiador: E.fatiador?.auto ? '' : (E.fatiador?.id || ''),
-  perfil: {...E.perfil}, usarPerfil: true, custos: {...E.custos}};
-const PASSOS = ['Biblioteca', 'Importar', 'Fatiador', 'Custos', 'Concluir'];
+  perfil: {...E.perfil}, usarPerfil: true, custos: {...E.custos}, estilo: {...window.ESTILO}};
+const PASSOS = ['Biblioteca', 'Importar', 'Fatiador', 'Custos', 'Estilo', 'Concluir'];
 let passo = 0;
 const instalados = Object.entries(E.fatiadores).filter(([, f]) => f.caminho);
 
@@ -65,7 +114,7 @@ async function tela(){
   if (passo === 0) {
     card.innerHTML = `<h2>1. Onde ficam seus modelos 3D?</h2>
       <p class="hint" style="margin-top:0">Escolha a pasta onde já estão seus STL/3MF (pode ter subpastas e ZIP/RAR) ou uma pasta nova. O STL Navigator cria ali só duas pastas suas: <code>_meus_dados</code> (avaliações, vendas, custos) e <code>_stlnavigator</code> (dados gerados). Seus arquivos não são alterados.</p>
-      <div class="row"><button class="btn" id="escolher">📂 Escolher pasta…</button><span class="hint" id="escMsg"></span></div>
+      <div class="row"><button class="btn" id="escolher" data-ic="folder-open"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg>Escolher pasta…</button><span class="hint" id="escMsg"></span></div>
       <label>Caminho da pasta</label><input type="text" id="bib" value="${esc(C.biblioteca)}" placeholder="${esc(E.sugestao)}">
       <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="criar" ${C.criar ? 'checked' : ''}> Criar a pasta se ela ainda não existir</label>
       <p class="hint">Sem modelos ainda? Use <a href="#" id="sug">${esc(E.sugestao)}</a> e marque “criar”.</p>` + acoes(false);
@@ -130,13 +179,32 @@ async function tela(){
         ${n('w', 'Consumo médio da impressora (W)', '10')}${n('margem', 'Lucro desejado (% sobre o custo)', '5')}</div>
       <p class="hint">Depreciação = preço da impressora ÷ vida útil × horas de impressão.</p>` + acoes(true);
     liga(() => { for (const k of ['fil','kwh','maq','vida','w','margem']) C.custos[k] = parseFloat($('#c_' + k).value) || 0; });
+  } else if (passo === 4) {
+    const e = C.estilo, op = (k, v, l) => `<button class="btn ${e[k] === v ? 'on' : ''}" data-est="${k}" data-v="${v}">${l}</button>`;
+    const ic = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    card.innerHTML = `<h2>5. Cores e aparência</h2>
+      <p class="hint" style="margin-top:0">Escolha como o STL Navigator vai aparecer. Muda na hora; dá para trocar depois em Painel › Tarefas › Sistema › Estilo.</p>
+      <label>Modo</label><div class="ops">${op('modo', 'auto', 'Automático (segue o sistema)')}${op('modo', 'claro', 'Claro')}${op('modo', 'escuro', 'Escuro')}</div>
+      <label>Cor de destaque</label><div class="ops" style="gap:10px">${Object.entries(ESTILO_CORES).map(([k, c]) => `<button class="cor" data-est="cor" data-v="${k}" title="${c[0]}" aria-label="${c[0]}" style="background:${c[1][0]};border:2px solid ${c[2][0]};${e.cor === k ? 'outline:2px solid var(--ink);outline-offset:2px' : ''}"></button>`).join('')}<span class="hint" style="margin:0">${ESTILO_CORES[e.cor]?.[0] || ''}</span></div>
+      <label>Botões</label><div class="ops">${op('botoes', 'sobrio', 'Sóbrio')}${op('botoes', 'tingido', 'Tingido')}${op('botoes', 'funcao', 'Por função')}</div>
+      <p class="hint">${{sobrio: 'Só o principal na cor de destaque; o resto em cinza com relevo.', tingido: 'Os outros botões ganham um leve tom da cor de destaque.', funcao: 'Cor por tipo de ação: imprimir em azul, fatiar e ajustes em roxo, sites e capa em rosa, preço e vendas em âmbar.'}[e.botoes]}</p>
+      <div class="amostra"><button class="btn pri" tabindex="-1">${ic('<path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 13m0 2a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z"/>')}Abrir no fatiador</button>
+        <button class="btn" data-ic="settings" tabindex="-1">${ic('<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/>')}Fatiar este modelo</button>
+        <button class="btn" data-ic="scissors" tabindex="-1">${ic('<path d="M6 7m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M6 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.6 8.6l10.4 10.4"/><path d="M8.6 15.4l10.4 -10.4"/>')}Split3MF</button>
+        <button class="btn" data-ic="coin" tabindex="-1">${ic('<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1"/><path d="M12 7v10"/>')}Recalcular preço</button>
+        <button class="btn" tabindex="-1">Copiar caminho</button></div>` + acoes(true);
+    card.querySelectorAll('[data-est]').forEach(b => b.onclick = () => {
+      C.estilo = {...C.estilo, [b.dataset.est]: b.dataset.v}; aplicarEstilo(C.estilo);
+      try { localStorage.setItem('kitstl-estilo', JSON.stringify(C.estilo)); } catch {} tela(); });
+    liga();
   } else {
     const f = Object.entries(E.fatiadores).find(([k]) => k === C.fatiador)?.[1]?.nome || 'Automático';
     card.innerHTML = `<h2>Tudo pronto para começar</h2>
       <div class="res" style="margin:12px 0"><b>Biblioteca</b><span>${esc(C.biblioteca)}${C.criar ? ' (será criada)' : ''}</span>
         <b>Importar de</b><span>${esc(C.importar_de.join(', ') || '—')}</span><b>Abrir arquivos no</b><span>${esc(f)}</span>
         <b>Fatiamento automático</b><span>${C.usarPerfil ? esc(`${C.perfil.maquina} · ${C.perfil.processo} · ${(C.perfil.filamentos || []).join(', ')}`) : 'desligado'}</span>
-        <b>Custos</b><span>R$ ${C.custos.fil}/kg · R$ ${C.custos.kwh}/kWh · impressora R$ ${C.custos.maq} / ${C.custos.vida} h · margem ${C.custos.margem}%</span></div>
+        <b>Custos</b><span>R$ ${C.custos.fil}/kg · R$ ${C.custos.kwh}/kWh · impressora R$ ${C.custos.maq} / ${C.custos.vida} h · margem ${C.custos.margem}%</span>
+        <b>Estilo</b><span>${({auto: 'Automático', claro: 'Claro', escuro: 'Escuro'})[C.estilo.modo]} · ${esc(ESTILO_CORES[C.estilo.cor]?.[0] || '')} · botões ${({sobrio: 'sóbrios', tingido: 'tingidos', funcao: 'por função'})[C.estilo.botoes]}</span></div>
       ${C.importar_de.length ? `<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:4px 0 12px"><input type="checkbox" id="impAgora" ${C.importarAgora ? 'checked' : ''} style="margin-top:3px">
         <span>Fazer a primeira importação ao concluir: copiar para a biblioteca os modelos (STL/3MF, inclusive de .zip) de ${esc(C.importar_de.join(', '))}<br><small class="hint">Pode levar alguns minutos. Dá para importar depois em Painel › Tarefas › Importar Downloads.</small></span></label>` : ''}
       <div id="prog" hidden><div class="barra"><i></i></div><p id="etapa" class="hint"></p></div>
@@ -146,7 +214,7 @@ async function tela(){
     $('#ir').onclick = async () => {
       $('#ir').disabled = $('#voltar').disabled = true; $('#prog').hidden = false; $('#etapa').textContent = 'Salvando…';
       const r = await post('/api/setup/salvar', {biblioteca: C.biblioteca, criar: C.criar, importar_de: C.importar_de, fatiador: C.fatiador,
-        perfil: C.usarPerfil ? {...C.perfil, filamentos: (C.perfil.filamentos || []).filter(Boolean)} : null, custos: C.custos,
+        perfil: C.usarPerfil ? {...C.perfil, filamentos: (C.perfil.filamentos || []).filter(Boolean)} : null, custos: C.custos, estilo: C.estilo,
         importar: !!(C.importarAgora && C.importar_de.length)});
       if (!r.ok) { $('#erro').textContent = r.erro || 'Não deu certo.'; $('#prog').hidden = true; $('#ir').disabled = $('#voltar').disabled = false; return; }
       // acompanha a preparação; o servidor reinicia na biblioteca nova e passa a responder /api/dados

@@ -27,6 +27,32 @@ def local():
     return _versao_de(open(os.path.join(RAIZ, 'VERSION'), encoding='utf-8').read()) if os.path.exists(os.path.join(RAIZ, 'VERSION')) else '?'
 
 
+def novidades(limite=8):
+    """Seções do CHANGELOG.md (a mais nova primeiro) para o menu Novidades: versão, data e itens em markdown simples."""
+    try:
+        texto = open(os.path.join(RAIZ, 'CHANGELOG.md'), encoding='utf-8').read()
+    except OSError:
+        return {'versao': local(), 'secoes': []}
+    secoes, atual = [], None
+    for linha in texto.splitlines():
+        if linha.startswith('## '):
+            t = linha[3:].strip()
+            m = re.match(r'(\d+\.\d+\.\d+)\s*[—-]\s*([\d/]+)', t)
+            atual = {'versao': m.group(1), 'data': m.group(2)} if m else {'versao': 'dev', 'data': ''} if t.lower().startswith('em desenvolvimento') else None
+            if atual is not None:
+                atual['itens'], atual['intro'] = [], []
+                secoes.append(atual)
+        elif atual is not None:
+            if linha.startswith('- '):
+                atual['itens'].append(linha[2:].strip())
+            elif linha.startswith('  ') and linha.strip() and atual['itens']:
+                atual['itens'][-1] += ' ' + linha.strip()
+            elif linha.strip() and not atual['itens']:
+                atual['intro'].append(linha.strip())
+    secoes = [s for s in secoes if s['itens']][:limite]
+    return {'versao': local(), 'secoes': secoes}
+
+
 def _git(*a, timeout=60):
     return subprocess.run(['git', '-C', RAIZ, *a], capture_output=True, text=True, timeout=timeout)
 
