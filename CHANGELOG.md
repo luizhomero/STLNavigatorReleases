@@ -7,6 +7,13 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 Nada ainda.
 
+## 0.1.16 — 02/12/2026 · [nota completa](docs/versoes/0.1.16.md)
+
+Correção da tradução em Revisar nomes.
+
+- **Revisar nomes › 🌐 A traduzir:** nova aba com a lista dos nomes que vão para a tradução (e o motivo, se a última tentativa falhar).
+- **Correção:** "Traduzir N nome(s)" podia contar um modelo que já tinha nome aceito e não enviar nada, mostrando "Nenhum serviço de tradução respondeu" (bug da 0.1.15).
+
 ## 0.1.15 — 02/12/2026 · [nota completa](docs/versoes/0.1.15.md)
 
 Nomes automáticos e revisáveis (do 3MF, com tradução opcional), categoria editável e caixas de mensagem no estilo da página.

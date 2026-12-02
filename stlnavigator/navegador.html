@@ -303,7 +303,7 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <body>
 <header>
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.15"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.16"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -589,7 +589,7 @@ const pedir = (msg, valor = '') => caixa({msg, campo: valor, ok: 'OK'});
 const T = it => { const a = av(it.id); return a.nm || a.ns || it.t; };
 const CJK = /[Ͱ-ϿЀ-ӿ֐-ۿ฀-๿぀-ヿ㐀-鿿가-힯＀-￯]/;   // escrita não latina (chinês, japonês, coreano, russo, árabe…)
 // traduções (opcional, online, pelo servidor: Google › MyMemory › Google alternativo › Lingva); cache em _stlnavigator
-const TRAD = {};
+const TRAD = {}, TRAD_ERRO = {};   // TRAD_ERRO: por que a última tentativa falhou (mostrado em Revisar nomes › A traduzir)
 if (SRV) fetch('/api/traduzir', {cache: 'no-store'}).then(r => r.json()).then(c => Object.assign(TRAD, c)).catch(() => {});
 const NAO_SALVO = /\((?:non enregistr|nicht gespeichert|not saved|unsaved|sin guardar|não salvo)/i;
 // o que traduzir: o nome do projeto no 3MF (aba Projeto do Orca) vem antes do nome do arquivo — "Mac Mini M4支架" diz
@@ -644,7 +644,8 @@ const querTrad = (it, umSo) => { const tx = textoTrad(it); if (!tx || TRAD[tx]?.
 async function traduzirPara(its, msg, umSo){   // envia só os textos dos nomes; o servidor tenta os serviços em ordem e guarda no cache
   const tx = [...new Set(its.map(it => querTrad(it, umSo)).filter(Boolean))]; let feitos = 0;
   for (let i = 0; i < tx.length; i += 60) { msg?.(`Traduzindo ${Math.min(i + 60, tx.length)} de ${tx.length} nomes…`);
-    try { const r = await post('/api/traduzir', {textos: tx.slice(i, i + 60)}); for (const [k, v] of Object.entries(r)) if (v.t) { TRAD[k] = v; feitos++; } } catch {} }
+    try { const r = await post('/api/traduzir', {textos: tx.slice(i, i + 60)}); for (const [k, v] of Object.entries(r)) if (v.t) { TRAD[k] = v; delete TRAD_ERRO[k]; feitos++; } else if (v.erro) TRAD_ERRO[k] = v.erro; }
+    catch (e) { tx.slice(i, i + 60).forEach(k => TRAD_ERRO[k] = 'servidor não respondeu'); } }
   return {pedidos: tx.length, feitos};
 }
 // pendente de revisão: sem nome seu nem sugestão aceita, e não recusada
@@ -1011,15 +1012,16 @@ let rnFiltro = 'precisa', rnN = 100; const rnMarca = new Set(), rnEdit = {};
 let rnTradFeito = false;
 function revisarNomes(){
   const d = $('#revNomes');
-  const faltaTrad = SRV ? ITEMS.filter(querTrad) : [];
+  const faltaTrad = SRV ? ITEMS.filter(it => querTrad(it)) : [];   // (não passar querTrad direto: o índice do filter viraria o 2º argumento)
   if (faltaTrad.length && PREF.traduzir && !rnTradFeito) { rnTradFeito = true;   // ligado em Sistema: traduz sozinho ao abrir
     traduzirPara(faltaTrad, t => { const m = d.querySelector('#rnTradMsg'); if (m) m.textContent = t; }).then(() => d.open && revisarNomes()); }
   const todos = ITEMS.map(it => [it, nomePendente(it)]).filter(x => x[1]);
   const recus = ITEMS.filter(it => { const a = av(it.id); return a.nsx && !a.nm && !a.ns; });
-  const grupos = {precisa: todos.filter(x => x[1].precisa), sug: todos.filter(x => x[1].n), '3mf': todos.filter(x => x[1].f === '3mf'), rec: recus.map(it => [it, sugestao(it) || {precisa: true}])};
+  const grupos = {precisa: todos.filter(x => x[1].precisa), sug: todos.filter(x => x[1].n), '3mf': todos.filter(x => x[1].f === '3mf'), rec: recus.map(it => [it, sugestao(it) || {precisa: true}]), trad: faltaTrad.map(it => [it, sugestao(it) || {precisa: true}])};
+  if (rnFiltro === 'trad' && !faltaTrad.length) rnFiltro = 'precisa';
   if (!grupos[rnFiltro].length && rnFiltro === 'precisa' && grupos.sug.length) rnFiltro = 'sug';
   const lst = grupos[rnFiltro], vis = lst.slice(0, rnN);
-  const fl = [['precisa', 'Precisam de nome'], ['sug', 'Com sugestão'], ['3mf', 'Do 3MF'], ['rec', 'Mantidos (recusados)']];
+  const fl = [['precisa', 'Precisam de nome'], ['sug', 'Com sugestão'], ['3mf', 'Do 3MF'], ['rec', 'Mantidos (recusados)'], ...(faltaTrad.length ? [['trad', '🌐 A traduzir']] : [])];
   d.innerHTML = `<div style="display:flex;align-items:center"><h3 style="margin:0;flex:1">Revisar nomes</h3><button class="xb" style="font-size:24px" onclick="this.closest('dialog').close()">×</button></div>
     <p class="hint" style="margin:4px 0 8px">Muda só o nome mostrado no STL Navigator; os arquivos não são renomeados. “Original” fica guardado e cada modelo tem “voltar ao original”.</p>
     <div class="row" style="gap:6px;flex-wrap:wrap">${fl.map(([k, l]) => `<button class="pill ${k === rnFiltro ? 'on' : ''}" data-rf="${k}">${l} <span style="opacity:.6">${grupos[k].length}</span></button>`).join('')}</div>
@@ -1033,7 +1035,7 @@ function revisarNomes(){
     <div id="rnLista">${vis.map(([it, sg]) => `<div class="rvl"><input type="checkbox" data-rm="${esc(it.id)}" ${rnMarca.has(it.id) ? 'checked' : ''}>
       ${it.th ? `<img src="${esc(it.th)}" loading="lazy" alt="">` : '<div class="noi"></div>'}
       <div style="min-width:0"><a href="#" data-abrir="${esc(it.id)}" title="${esc(it.t)}" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.t)}</a><small>${esc(it.sec)}${it.mt && sg.f !== '3mf' ? ' · 3MF: ' + esc(it.mt.slice(0, 60)) : ''}</small></div>
-      <div><input type="text" data-rn="${esc(it.id)}" value="${esc(rnEdit[it.id] ?? sg.n ?? '')}" placeholder="${sg.precisa ? 'Precisa de nome — digite' : ''}"><small>${sg.precisa ? 'sem sugestão' : esc(fonteTxt(sg))}</small></div></div>`).join('') || '<p class="hint">Nada aqui.</p>'}</div>
+      <div><input type="text" data-rn="${esc(it.id)}" value="${esc(rnEdit[it.id] ?? sg.n ?? '')}" placeholder="${sg.precisa ? 'Precisa de nome — digite' : ''}"><small>${rnFiltro === 'trad' ? `vai traduzir: “${esc(querTrad(it).slice(0, 80))}”${TRAD_ERRO[querTrad(it)] ? ' · <span class="warn">' + esc(TRAD_ERRO[querTrad(it)]) + '</span>' : ''}` : sg.precisa ? 'sem sugestão' : esc(fonteTxt(sg))}</small></div></div>`).join('') || '<p class="hint">Nada aqui.</p>'}</div>
     ${lst.length > vis.length ? `<div class="frm" style="justify-content:center;margin-top:8px"><button class="btn" id="rnMais">Mostrar mais (${lst.length - vis.length})</button></div>` : ''}`;
   if (!d.open) d.showModal();
   const sgDe = id => lst.find(x => x[0].id === id)?.[1];
@@ -1043,7 +1045,7 @@ function revisarNomes(){
   $('#rnTodos').onchange = e => d.querySelectorAll('[data-rm]').forEach(c => { c.checked = e.target.checked; e.target.checked ? rnMarca.add(c.dataset.rm) : rnMarca.delete(c.dataset.rm); });
   if ($('#rnTrad')) $('#rnTrad').onclick = async () => { $('#rnTrad').disabled = true;
     const r = await traduzirPara(faltaTrad, t => { $('#rnTradMsg').textContent = t; });
-    if (!r.feitos) { $('#rnTradMsg').textContent = 'Nenhum serviço de tradução respondeu agora. Tente mais tarde.'; $('#rnTrad').disabled = false; return; }
+    if (!r.feitos) { $('#rnTradMsg').textContent = r.pedidos ? `Nenhum serviço traduziu ${r.pedidos === 1 ? 'o nome' : 'os ' + r.pedidos + ' nomes'} agora (detalhes em “🌐 A traduzir”). Tente mais tarde.` : 'Nada para traduzir.'; $('#rnTrad').disabled = false; rnFiltro = 'trad'; revisarNomes(); return; }
     revisarNomes(); };
   if ($('#rnMais')) $('#rnMais').onclick = () => { rnN += 200; revisarNomes(); };
   const fim = (patches, msg) => { if (!patches.length) return avisar('Marque modelos primeiro (ou digite um nome).');
