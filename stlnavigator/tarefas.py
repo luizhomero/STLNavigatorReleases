@@ -152,7 +152,7 @@ class Tarefas:
             return 'já está rodando'
         if d[4]:
             for k, j in self.jobs.items():
-                if j['p'].poll() is None and self.defs[k][4]:
+                if j['p'].poll() is None and k in self.defs and self.defs[k][4]:
                     return f'espere “{self.defs[k][1]}” terminar (uma tarefa pesada por vez)'
             ext = self.fatiador_externo()
             if ext:
@@ -198,19 +198,55 @@ class Tarefas:
             if b:
                 return {'erro': b}
             cmd, kw = self._cmd(i)
-            ini = time.time(); run = f'{i}-{time.strftime("%Y%m%d-%H%M%S")}'
-            rel = os.path.join('historico', run + '.log')
-            log = open(os.path.join(PASTA, rel), 'w', encoding='utf-8')
-            log.write(f'# {time.strftime("%d/%m %H:%M:%S")} — {self.defs[i][1]}\n# {juntar(cmd)}\n\n'); log.flush()
-            p = subprocess.Popen(cmd, cwd=AQUI, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                                 env=dict(os.environ, PYTHONUNBUFFERED='1'), **P.popen_kw(kw))
-            self.jobs[i] = {'p': p, 'run': run, 'ini': ini, 'log': rel, 'parado': False}
-            h = _hist_ler()
-            h.insert(0, {'run': run, 'tarefa': i, 'titulo': self.defs[i][1], 'ini': int(ini), 'fim': None, 'dur': None,
-                         'rc': None, 'status': 'rodando', 'resumo': '', 'log': rel, 'origem': 'painel'})
-            _hist_gravar(h)
+            return self._iniciar(i, self.defs[i][1], cmd, kw)
+
+    def _iniciar(self, i, titulo, cmd, kw):
+        """Abre o processo com log próprio e registro no histórico (chamar com self.trava)."""
+        ini = time.time(); run = f'{i}-{time.strftime("%Y%m%d-%H%M%S")}'
+        rel = os.path.join('historico', run + '.log')
+        log = open(os.path.join(PASTA, rel), 'w', encoding='utf-8')
+        log.write(f'# {time.strftime("%d/%m %H:%M:%S")} — {titulo}\n# {juntar(cmd)}\n\n'); log.flush()
+        p = subprocess.Popen(cmd, cwd=AQUI, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                             env=dict(os.environ, PYTHONUNBUFFERED='1'), **P.popen_kw(kw))
+        self.jobs[i] = {'p': p, 'run': run, 'ini': ini, 'log': rel, 'parado': False}
+        h = _hist_ler()
+        h.insert(0, {'run': run, 'tarefa': i, 'titulo': titulo, 'ini': int(ini), 'fim': None, 'dur': None,
+                     'rc': None, 'status': 'rodando', 'resumo': '', 'log': rel, 'origem': 'painel'})
+        _hist_gravar(h)
         threading.Thread(target=self._esperar, args=(i, p, log), daemon=True).start()
         return {'ok': True, 'pid': p.pid, 'run': run}
+
+    # ---- "Fatiar este modelo" (detalhe do modelo no navegador): só os arquivos dele, sempre de novo ----
+    MODELO = 'fatiar_modelo'
+
+    def rodar_modelo(self, arquivos, titulo, mid=''):
+        """arquivos: caminhos relativos à biblioteca (STL/3MF/ZIP), já conferidos pelo servidor.
+        Roda à parte (cache avulso), então pode conviver com o fatiador em loop; um modelo por vez."""
+        if not arquivos:
+            return {'erro': 'este modelo não tem STL, 3MF ou ZIP para fatiar'}
+        with self.trava:
+            if self.rodando(self.MODELO):
+                return {'erro': 'já há um modelo sendo fatiado; espere terminar'}
+            lista = os.path.join(PASTA, 'fatiar_modelo.json')
+            json.dump(arquivos, open(lista, 'w', encoding='utf-8'), ensure_ascii=False)
+            base = [P.venv_python(), '-I', '-X', 'utf8', 'fatiar_u1.py', self.kit, '--lista', lista]
+            cmd, kw = P.baixa_prioridade(base, True)
+            r = self._iniciar(self.MODELO, f'Fatiar modelo: {titulo}'[:120], cmd, kw)
+            self.jobs[self.MODELO]['modelo'] = titulo; self.jobs[self.MODELO]['id'] = mid
+            return r
+
+    def estado_modelo(self):
+        j = self.jobs.get(self.MODELO)
+        if not j:
+            return {'rodando': False}
+        # sem o cabeçalho "# comando" (caminhos internos): só o que o fatiador escreveu
+        texto = '\n'.join(l for l in _cauda(os.path.join(PASTA, j['log']), 60000).splitlines() if not l.startswith('# '))
+        rc = j['p'].poll()
+        r = {'rodando': rc is None, 'rc': rc, 'run': j['run'], 'modelo': j.get('modelo', ''), 'id': j.get('id', ''), 'inicio': j['ini'],
+             'progresso': progresso(texto, j['ini']),
+             'log': '\n'.join(l for l in texto.splitlines() if l.strip() and 'Navegador atualizado' not in l)[-3000:]}
+        r['erros'] = len(re.findall(r'\] ✗ ', texto)); r['ok_n'] = len(re.findall(r'\] ✓ ', texto))
+        return r
 
     def _esperar(self, i, p, log):
         rc = p.wait(); log.close()

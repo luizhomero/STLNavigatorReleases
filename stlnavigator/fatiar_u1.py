@@ -11,6 +11,8 @@ Opções:
   --tempo-max S      tempo máximo por arquivo (padrão 900 s)
   --refazer-erros    tenta de novo os arquivos que deram erro
   --so TEXTO         só arquivos cujo caminho contém TEXTO (ex.: --so minifig-098)
+  --lista ARQ.json   só os arquivos da lista (caminhos relativos à biblioteca; .zip = todos os STL/3MF de dentro),
+                     SEMPRE de novo (ignora o que já foi fatiado). Usado pelo botão "Fatiar este modelo".
 
 O que faz:
 - Varre STL e 3MF soltos e dentro de .zip (RAR/7Z ficam de fora). Pula Navegador/ e pastas com _ ou .
@@ -59,10 +61,13 @@ RAM_MAX = arg('--ram-gb', 4.0, float) * 2**30
 TEMPO_MAX = arg('--tempo-max', 900, int)
 REFAZER = arg('--refazer-erros', False, bool)
 SO = arg('--so', '')  # só caminhos que contenham este texto (teste de um modelo)
+LISTA = None          # --lista: arquivos de um modelo (botão "Fatiar este modelo" no navegador)
+if arg('--lista'):
+    LISTA = [os.path.normpath(x) for x in json.load(open(arg('--lista'), encoding='utf-8'))]
 RAM_LIVRE_MIN = 3 * 2**30
 
-# --so (avulso): arquivos próprios, para rodar junto com o loop sem um sobrescrever o outro
-SUF = '_avulso' if SO else ''
+# --so / --lista (avulso): arquivos próprios, para rodar junto com o loop sem um sobrescrever o outro
+SUF = '_avulso' if (SO or LISTA) else ''
 # tudo o que o fatiador grava fica em <biblioteca>/_stlnavigator (não no código)
 PERFIS = P.dados(KIT, 'perfis_u1')
 CACHE = P.dados(KIT, f'cache_fatiamento{SUF}.json')
@@ -108,35 +113,45 @@ def salvar(p, d):
     os.replace(tmp, p)
 
 
+def _itens_de(p, itens):
+    """Acrescenta a itens o que dá para fatiar no arquivo p (STL/3MF solto ou os de dentro de um .zip)."""
+    low = p.lower()
+    try:
+        st = os.stat(p)
+    except OSError:
+        return
+    r = os.path.relpath(p, KIT)
+    if low.endswith(EXT):
+        if st.st_size < 1024:
+            return  # STL de 284 bytes etc.: sem geometria, o fatiador acusa "No layers"
+        itens.append((f'{r}|{st.st_size}|{int(st.st_mtime)}', p, None, st.st_size))
+    elif low.endswith('.zip'):
+        try:
+            with zipfile.ZipFile(p) as z:
+                for i in z.infolist():
+                    nm = i.filename; b = nm.rsplit('/', 1)[-1]
+                    if i.is_dir() or i.file_size < 1024 or '__MACOSX' in nm or b.startswith('._') or not b.lower().endswith(EXT):
+                        continue
+                    itens.append((f'{r}!{nm}|{i.file_size}|{int(st.st_mtime)}', p, nm, i.file_size))
+        except Exception:
+            pass
+
+
 def fila():
-    """Lista (chave, caminho, membro_zip, tamanho) de tudo que pode ser fatiado."""
+    """Lista (chave, caminho, membro_zip, tamanho) de tudo que pode ser fatiado (com --lista, só dos arquivos dela)."""
     itens = []
-    for raiz, dirs, arqs in os.walk(KIT):
-        rel = os.path.relpath(raiz, KIT)
-        dirs[:] = [d for d in dirs if not d.startswith(('.', '_')) and not (rel == '.' and d == 'Navegador')]
-        for a in arqs:
-            if a.startswith(('.', '._')):
-                continue
-            p = os.path.join(raiz, a); low = a.lower()
-            try:
-                st = os.stat(p)
-            except OSError:
-                continue
-            r = os.path.relpath(p, KIT)
-            if low.endswith(EXT):
-                if st.st_size < 1024:
-                    continue  # STL de 284 bytes etc.: sem geometria, o fatiador acusa "No layers"
-                itens.append((f'{r}|{st.st_size}|{int(st.st_mtime)}', p, None, st.st_size))
-            elif low.endswith('.zip'):
-                try:
-                    with zipfile.ZipFile(p) as z:
-                        for i in z.infolist():
-                            nm = i.filename; b = nm.rsplit('/', 1)[-1]
-                            if i.is_dir() or i.file_size < 1024 or '__MACOSX' in nm or b.startswith('._') or not b.lower().endswith(EXT):
-                                continue
-                            itens.append((f'{r}!{nm}|{i.file_size}|{int(st.st_mtime)}', p, nm, i.file_size))
-                except Exception:
-                    pass
+    if LISTA is not None:
+        for rel in LISTA:
+            p = os.path.realpath(os.path.join(KIT, rel))
+            if p.startswith(os.path.realpath(KIT) + os.sep):   # nunca fora da biblioteca
+                _itens_de(p, itens)
+    else:
+        for raiz, dirs, arqs in os.walk(KIT):
+            rel = os.path.relpath(raiz, KIT)
+            dirs[:] = [d for d in dirs if not d.startswith(('.', '_')) and not (rel == '.' and d == 'Navegador')]
+            for a in arqs:
+                if not a.startswith(('.', '._')):
+                    _itens_de(os.path.join(raiz, a), itens)
     itens.sort(key=lambda x: x[3])  # menores primeiro: resultado rápido para muitos modelos
     return itens
 
@@ -334,7 +349,7 @@ def atualizar_navegador():
 
 def passada(cache):
     itens = fila()
-    pend = [x for x in itens if f'{x[0]}|{ASSIN}' not in cache or (REFAZER and 'erro' in cache[f'{x[0]}|{ASSIN}'])]
+    pend = [x for x in itens if LISTA is not None or f'{x[0]}|{ASSIN}' not in cache or (REFAZER and 'erro' in cache[f'{x[0]}|{ASSIN}'])]
     if SO:
         pend = [x for x in pend if SO.lower() in x[0].lower()]
     if PILOTO:  # amostra espalhada por tamanho (pequenos, médios e grandes)

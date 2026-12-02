@@ -7,6 +7,11 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 - (nada ainda)
 
+## 0.1.13 — 02/12/2026 · [nota completa](docs/versoes/0.1.13.md)
+
+- **Fatiar este modelo** (detalhe do modelo, ao lado de "Abrir no fatiador"): fatia de novo só os arquivos daquele modelo (STL, 3MF e os de dentro de .zip) com o perfil atual, em segundo plano e com barra de progresso; pode rodar junto com o fatiador em loop. Ao terminar, a página recarrega com tempo, peso e preço novos e grava o preço do modelo na tabela de preços. Um modelo por vez; botão "Parar".
+- **💲 Recalcular preço deste** (aba Custo e venda): grava na tabela de preços só o preço daquele modelo, sem rodar "Recalcular preços" para todos. A tabela mostra a data de cada item.
+
 ## 0.1.12 — 01/12/2026 · [nota completa](docs/versoes/0.1.12.md)
 
 - **Abrir no fatiador** com o Snapmaker Orca (ou PrusaSlicer) já aberto agora abre o arquivo numa janela nova (`--no-single-instance`; no Mac, `open -n`), em vez de não fazer nada. Os outros fatiadores não aceitam essa opção e seguem como antes.

@@ -230,7 +230,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <body>
 <header>
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.12"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.13"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -747,8 +747,8 @@ function costBox(it){
   const alvo = c.tot * (1 + CF.margem / 100);
   const tab = PRECOS?.itens?.[it.id], agora = precosDe(it);
   const difere = tab && agora && CANAIS.some(([k]) => tab.p[k] !== agora.p[k]);
-  const tabTxt = tab ? `<div class="hint" style="margin-top:8px">📋 Tabela de preços de ${new Date(PRECOS.gerado).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}: ${CANAIS.map(([k, n]) => `${n.replace('Mercado Livre', 'ML')} ${brl(tab.p[k])}`).join(' · ')}.
-      ${difere ? '<br><b class="warn">⚠ Os custos ou parâmetros mudaram desde a tabela; os valores abaixo já são os novos. Rode “Recalcular preços” para atualizar a tabela.</b>' : '✓ Igual ao cálculo atual.'}</div>` : '';
+  const tabTxt = tab ? `<div class="hint" style="margin-top:8px">📋 Tabela de preços de ${new Date(tab.em || PRECOS.gerado).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}: ${CANAIS.map(([k, n]) => `${n.replace('Mercado Livre', 'ML')} ${brl(tab.p[k])}`).join(' · ')}.
+      ${difere ? '<br><b class="warn">⚠ Os custos ou parâmetros mudaram desde a tabela; os valores abaixo já são os novos. Use “💲 Recalcular preço deste” (ou “Recalcular preços” para todos).</b>' : '✓ Igual ao cálculo atual.'}</div>` : '';
   const sug = `<h5 style="margin-top:14px">Preço sugerido por loja · lucro de ${CF.margem}% sobre o custo</h5><table class="cost">
     <tr><td><b>Loja</b></td><td><b>Anunciar por</b></td><td><b>Taxa</b></td><td title="Lucro presumido por peça, já descontados custo e taxa"><b>Lucro</b></td></tr>
     ${CANAIS.map(([k, nome, fee, desc]) => { const p = precoSug(alvo, fee); if (!p) return '';
@@ -1472,11 +1472,13 @@ function open(id){
       <div class="topacts">
         ${v3 && SRV ? `<button class="btn pri" data-orp="${esc(v3.p)}" data-orm="${esc(v3.m)}" title="${esc(v3.n)}">🖨 Abrir no ${esc(FAT)}</button>` : ''}
         ${v3 && SRV ? WEB.map(([n, u, ic, d], i) => `<button class="btn" data-web="${i}" data-wp="${esc(v3.p)}" data-wm="${esc(v3.m)}" title="${esc(n)}: ${esc(d)} — abre o site e mostra o arquivo para arrastar">${ic} ${esc(n)}</button>`).join('') : ''}
+        ${SRV && fatiaveis(it).length ? `<button class="btn" id="fatMod" title="Fatia de novo só os arquivos deste modelo (${fatiaveis(it).length}) com o perfil de Painel › Tarefas › Perfil e recalcula o preço">⚙ Fatiar este modelo</button>` : ''}
         ${SRV ? '<button class="btn" id="abrirPasta">📂 Abrir pasta</button>' : `<a class="btn" href="${esc(href(it.dir))}/" target="_blank">📂 Abrir pasta</a>`}
         ${SRV ? '<button class="btn" id="finder">Mostrar no Finder</button>' : ''}
         <button class="btn" id="copy">Copiar caminho</button>
         ${it.drive ? `<a class="btn" href="${esc(it.drive)}" target="_blank" rel="noopener">Google Drive ↗</a>` : ''}
       </div>
+      <div class="box" id="fatModSt" hidden style="margin-top:8px"></div>
       <div class="dtabs">${[['geral','Visão geral'],['arq',`Arquivos (${nArq})`],['custo','Custo e venda']].map(([k,l]) => `<button class="pill ${k === abaDet ? 'on' : ''}" data-dt="${k}">${l}</button>`).join('')}</div>
       <div class="dt ${abaDet === 'geral' ? 'on' : ''}" data-dt="geral">
       <div class="box" id="myBox"></div>
@@ -1502,6 +1504,7 @@ function open(id){
       </div>
       <div class="dt ${abaDet === 'custo' ? 'on' : ''}" data-dt="custo">
       ${costBox(it) || '<p class="hint">Sem tempo e peso ainda (modelo não fatiado e sem dados do kit).</p>'}
+      ${it.c ? `<div class="frm" style="margin-top:8px"><button class="btn" id="precoUm" title="Grava o preço atual deste modelo na tabela de preços (Painel › Tarefas › Recalcular preços), sem mexer nos outros">💲 Recalcular preço deste</button><span class="hint" id="precoUmMsg"></span></div>` : ''}
       <div class="box" id="vpBox"></div>
       </div>
     </div></div>`;
@@ -1527,6 +1530,9 @@ function open(id){
   $('#copy').onclick = e => { navigator.clipboard?.writeText(caminhoAbs); e.target.textContent = 'Copiado ✓'; };
   const revelar = p => fetch('/api/revelar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({p})});
   if ($('#abrirPasta')) $('#abrirPasta').onclick = () => revelar(it.dir);
+  if ($('#fatMod')) $('#fatMod').onclick = () => fatiarModelo(it);
+  if ($('#precoUm')) $('#precoUm').onclick = () => { $('#precoUmMsg').textContent = precoUm(it) ? '✓ Preço gravado na tabela' : 'sem custo para calcular'; open(it.id); };
+  fmPintar();
   $('#dlg').querySelectorAll('.strip img').forEach(im => im.onclick = () => {
     $('#big').src = im.src; $('#dlg').querySelectorAll('.strip img').forEach(x => x.classList.toggle('on', x === im)); });
 }
@@ -1662,9 +1668,56 @@ if (!SERVER) {  // aberto direto do Finder: oferece levar tudo para o servidor (
     location.href = 'http://127.0.0.1:8765/Navegador/index.html#importar=' + encodeURIComponent(JSON.stringify(d)); };
   $('#sync').replaceWith(b);
 }
+// ---- "Fatiar este modelo": só os arquivos dele, sempre de novo; ao terminar recarrega e grava o preço dele ----
+let FM = null, fmT = null;
+function fatiaveis(it){ return it.f.filter(f => ['.stl', '.3mf', '.zip'].includes(f.e)).map(f => f.p); }
+function precoUm(it){
+  it.c = custo(it); const x = precosDe(it); if (!x) return false;
+  if (!PRECOS) PRECOS = {gerado: new Date().toISOString(), soU1: false, params: {...CF}, itens: {}};
+  PRECOS.itens[it.id] = {...x, em: new Date().toISOString()};
+  salvar('precos', PRECOS); refreshCard(it); return true;
+}
+function fmPintar(){
+  const el = $('#fatModSt'), b = $('#fatMod'); if (!el) return;
+  const id = $('#dlg').dataset.id, meu = FM && FM.id === id;
+  if (b) b.disabled = !!FM?.rodando;
+  if (!FM || !FM.run || (!FM.rodando && !meu)) { el.hidden = true; return; }
+  el.hidden = false;
+  if (FM.rodando && !meu) { el.innerHTML = `<div class="hint">⚙ Fatiando outro modelo (${esc(FM.modelo)}). Espere terminar para fatiar este.</div>`; return; }
+  if (FM.rodando) {
+    el.innerHTML = `<h5>⚙ Fatiando este modelo…</h5>${barra(FM.progresso, true)}<div class="frm" style="margin-top:6px"><button class="btn" id="fmParar">Parar</button><span class="hint">Pode fechar esta janela; o fatiamento continua.</span></div>`;
+    $('#fmParar').onclick = async () => { await post('/api/fatiar_modelo', {acao: 'parar'}).catch(() => {}); fmVigiar(); };
+    return;
+  }
+  const ok = FM.rc === 0 && FM.ok_n > 0;
+  const it = byId[id], res = ok && it?.u1 ? ` — ${String(it.h).replace('.', ',')} h, ${Math.round(it.g)} g${it.c?.preco ? ', preço ' + brl(it.c.preco) : ''}` : '';
+  el.innerHTML = `<h5>${ok ? '✓ Fatiado' + res : '⚠ O fatiamento não deu certo'}</h5><details ${ok ? '' : 'open'}><summary class="hint">Log</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;margin:4px 0 0">${esc(FM.log || '')}</pre></details>`;
+}
+async function fmVigiar(){
+  clearTimeout(fmT);
+  try { FM = await (await fetch('/api/fatiar_modelo', {cache: 'no-store'})).json(); } catch { return; }
+  fmPintar();
+  if (FM.rodando) { fmT = setTimeout(fmVigiar, 2000); return; }
+  // terminou agora (esta página viu rodando): recarrega com os números novos e reabre o modelo
+  if (FM.run && FM.run === sessionStorage.getItem('fmRun') && FM.rc === 0 && FM.ok_n > 0) {
+    sessionStorage.removeItem('fmRun'); sessionStorage.setItem('fmPreco', FM.id);
+    location.hash = 'm=' + encodeURIComponent(FM.id); location.reload();
+  }
+}
+async function fatiarModelo(it){
+  const arqs = fatiaveis(it);
+  if (!confirm(`Fatiar de novo ${arqs.length} arquivo(s) de “${T(it)}” com o perfil atual?\n\nRoda em segundo plano (pode levar alguns minutos). Ao terminar, a página recarrega com o tempo, o peso e o preço novos.`)) return;
+  const r = await post('/api/fatiar_modelo', {arquivos: arqs, titulo: T(it), id: it.id}).catch(e => ({erro: String(e)}));
+  if (r.erro) return alert(r.erro);
+  sessionStorage.setItem('fmRun', r.run); fmVigiar();
+}
 const deep = new URLSearchParams(location.hash.slice(1)).get('m');
 apply();
 if (deep) open(deep);
+if (deep && sessionStorage.getItem('fmPreco') === deep && byId[deep]) {   // voltou de "Fatiar este modelo": grava o preço novo
+  sessionStorage.removeItem('fmPreco'); precoUm(byId[deep]); abaDet = 'custo'; open(deep);
+}
+if (SRV) fmVigiar();
 })();
 </script>
 </body>

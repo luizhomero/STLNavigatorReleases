@@ -179,6 +179,8 @@ class H(SimpleHTTPRequestHandler):
             return self._json(ATUALIZAR.verificar(KIT) if q.get('verificar') else ATUALIZAR.ultima(KIT))
         if u.path == '/api/tarefas':
             return self._json(TAREFAS.estado())
+        if u.path == '/api/fatiar_modelo':
+            return self._json(TAREFAS.estado_modelo())
         if u.path == '/api/perfis':
             q = urllib.parse.parse_qs(u.query); g = lambda k: (q.get(k) or [None])[0]
             try:
@@ -281,6 +283,17 @@ class H(SimpleHTTPRequestHandler):
                 r = (TAREFAS.rodar(i) if ac == 'rodar' else TAREFAS.parar(i) if ac == 'parar' else TAREFAS.terminal(i) if ac == 'terminal'
                      else TAREFAS.parar_fatiador_externo() if ac == 'parar_fatiador' else TAREFAS.registrar(corpo.get('registro')) if ac == 'registrar'
                      else {'erro': 'ação inválida'})
+                return self._json(r, 200 if 'erro' not in r else 409)
+            if u.path == '/api/fatiar_modelo':
+                if corpo.get('acao') == 'parar':
+                    r = TAREFAS.parar(TAREFAS.MODELO)
+                    return self._json(r, 200 if 'erro' not in r else 409)
+                arqs = []
+                for rel in corpo.get('arquivos') or []:
+                    p = dentro_do_kit(rel)   # PermissionError (403) se sair da biblioteca
+                    if os.path.isfile(p) and p.lower().endswith(('.stl', '.3mf', '.zip')):
+                        arqs.append(os.path.relpath(p, KIT))
+                r = TAREFAS.rodar_modelo(arqs[:200], str(corpo.get('titulo') or 'modelo'), str(corpo.get('id') or '')[:200])
                 return self._json(r, 200 if 'erro' not in r else 409)
             if u.path == '/api/capa':
                 img = corpo.get('img', '')

@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.12-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.13-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.12-macOS.zip`
-   - `STLNavigator-0.1.12-Windows.zip`
+   - `STLNavigator-0.1.13-macOS.zip`
+   - `STLNavigator-0.1.13-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,12 +131,10 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.12
+## Novidades da 0.1.13
 
-- **Abrir no fatiador** com o Snapmaker Orca (ou PrusaSlicer) já aberto agora abre o arquivo numa janela nova (`--no-single-instance`; no Mac, `open -n`), em vez de não fazer nada. Os outros fatiadores não aceitam essa opção e seguem como antes.
-- **Importar Downloads mais rápido:** o SHA-1 de cada arquivo das pastas de origem fica guardado (`Pessoais/_pessoais_hash.json`, com tamanho e data); nas próximas importações só os arquivos novos ou alterados são lidos de novo (antes, ~3 min relendo ~1 GB a cada vez).
-- **Importar Downloads:** um arquivo sem permissão de leitura (ou em uso) é pulado com aviso no log, em vez de interromper a importação inteira.
-- **Painel › Tarefas › Sistema › Pastas para importar** agora vem preenchido com as pastas em uso (antes o padrão só aparecia em cinza e sumia ao digitar; salvar gravava só a pasta nova e as padrão deixavam de ser importadas). Dica no campo para pastas de outro disco (`/Volumes/…`, ⌥⌘C no Finder).
+- **Fatiar este modelo** (detalhe do modelo, ao lado de "Abrir no fatiador"): fatia de novo só os arquivos daquele modelo (STL, 3MF e os de dentro de .zip) com o perfil atual, em segundo plano e com barra de progresso; pode rodar junto com o fatiador em loop. Ao terminar, a página recarrega com tempo, peso e preço novos e grava o preço do modelo na tabela de preços. Um modelo por vez; botão "Parar".
+- **💲 Recalcular preço deste** (aba Custo e venda): grava na tabela de preços só o preço daquele modelo, sem rodar "Recalcular preços" para todos. A tabela mostra a data de cada item.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 
