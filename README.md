@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.14-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.15-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.14-macOS.zip`
-   - `STLNavigator-0.1.14-Windows.zip`
+   - `STLNavigator-0.1.15-macOS.zip`
+   - `STLNavigator-0.1.15-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,15 +131,14 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.14
+## Novidades da 0.1.15
 
-Visual novo: botões em relevo, ícones coloridos por função, estilo (claro/escuro e cores) e Novidades da versão.
+Nomes automáticos e revisáveis (do 3MF, com tradução opcional), categoria editável e caixas de mensagem no estilo da página.
 
-- **Botões em relevo clássico** (navegador e assistente): fundo cinza com borda clara em cima e escura embaixo, afundam ao clicar; destacam-se melhor no tema escuro. Botões pequenos das listas de arquivos (3D, Orca) no mesmo estilo.
-- **Ícones nos botões** no lugar dos emojis (impressora, pasta, engrenagem, download…): traço uniforme, legíveis no claro e no escuro. Vêm embutidos na página (Tabler Icons, licença MIT), funcionam sem internet. Os emojis das categorias da barra lateral continuam. Ícones maiores e com traço mais forte, **coloridos por função** nos botões cinza (imprimir/buscar/baixar em azul, fatiar/ajustes em roxo, sites/capa/favorito em rosa, preço/vendas/pastas em âmbar); no botão principal e na aba ativa seguem a cor do texto.
-- **Painel › Tarefas › Sistema › Estilo:** modo **Automático / Claro / Escuro**; **cor de destaque** (Verde, Azul, Roxo, Rosa, Vermelho, Laranja, Âmbar, Grafite — como no macOS); **botões** Sóbrio (cinza + destaque), Tingido (leve tom da cor de destaque) ou Por função (imprimir azul, fatiar/ajustes roxo, sites/capa/favorito rosa, preço/vendas âmbar, pasta/arquivos cinza). Aplica na hora, fica salvo na biblioteca (`_meus_dados`, chave `estilo`) e vale também no assistente; "Voltar ao padrão" desfaz.
-- **Novidades** (botão no topo, ao lado de Painel): mostra o que mudou em cada versão, lido deste CHANGELOG; um ponto avisa enquanto a versão atual não foi vista, e depois de atualizar a janela abre sozinha uma vez.
-- **Assistente (/setup): novo passo "Estilo"** antes de Concluir — modo, cor de destaque e botões, com amostra ao vivo; grava em `_meus_dados` junto com os custos.
+- **Nomes automáticos (revisáveis):** o navegador lê dos 3MF o nome do projeto e o designer (os campos da aba Projeto do Snapmaker Orca: `Title`, `Designer`, licença; cache em `_stlnavigator/cache_meta3mf.json`). Nome genérico ou de arquivo ("MODELO 2395998", "Mani_Dock_Max_3MF_optimized", "Body1", nomes em chinês) ganha sugestão — do 3MF, do .zip, da pasta de origem ou do nome limpo; sem fonte boa, fica como "precisa de nome". Nada muda sozinho: **✨ Revisar nome** no modelo e **Painel › Tarefas › Revisar nomes** (filtros, aceitar marcados, "Aceitar todos do 3MF", manter original). Arquivo no disco não é renomeado; o original fica guardado ("voltar ao original"). Nomes bons (como os do kit) não recebem sugestão. Nomes em outro idioma (chinês, japonês, russo…): sugere a parte em letras latinas (ex.: "XBOX Series X") e oferece **🌐 Traduzir (online)** — envia só o texto do nome; Google Tradutor e, se não responder, MyMemory, Google (endereço alternativo) e Lingva; cache em `_stlnavigator/cache_traducoes.json`. Em Painel › Tarefas › Sistema dá para ligar a tradução automática ao abrir Revisar nomes (desligada por padrão). **Chave do Gemini (opcional)**, em Sistema: última tentativa da tradução, em lotes, com limite fixo de 500 nomes por dia; a chave fica no cofre do sistema (Chaves do macOS / criptografada pelo Windows), nunca no config.json, e só o final dela aparece na tela. Quando o nome do projeto no 3MF também está em outro idioma, é ele que é traduzido (ex.: "Mac Mini M4支架" → "Suporte Mac Mini M4", em vez do nome do arquivo); designer sem nome ("user_2188327847") não aparece na grade.
+- **Caixas de mensagem no estilo da página:** avisos, confirmações (apagar, parar, aplicar perfil, aceitar do 3MF…) e pedidos de nome (nova categoria/área) usam uma janela própria com os botões do STL Navigator; o botão principal diz a ação ("Apagar", "Fatiar") e fica vermelho quando apaga ou para algo.
+- **Categoria editável:** linha "Categoria › Subcategoria ✎" abaixo do nome no detalhe — escolhe entre as existentes ou cria nova; também em lote (Selecionar › Mudar categoria). Fica em `_meus_dados` (a pasta não muda), com "voltar à da pasta"; menu lateral, filtros e busca usam a nova.
+- **Criado por:** no detalhe (do 3MF) e na grade ("por …", só quando o título do 3MF combina com o modelo). Busca: `designer="…"`, `sem-nome`, `com-sugestao`.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

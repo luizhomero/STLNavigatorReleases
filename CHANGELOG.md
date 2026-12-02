@@ -5,6 +5,17 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 ## Em desenvolvimento (próximo pacote: 0.2.0 — sai só com os bugs corrigidos e os instaladores .exe/.dmg testados)
 
+Nada ainda.
+
+## 0.1.15 — 02/12/2026 · [nota completa](docs/versoes/0.1.15.md)
+
+Nomes automáticos e revisáveis (do 3MF, com tradução opcional), categoria editável e caixas de mensagem no estilo da página.
+
+- **Nomes automáticos (revisáveis):** o navegador lê dos 3MF o nome do projeto e o designer (os campos da aba Projeto do Snapmaker Orca: `Title`, `Designer`, licença; cache em `_stlnavigator/cache_meta3mf.json`). Nome genérico ou de arquivo ("MODELO 2395998", "Mani_Dock_Max_3MF_optimized", "Body1", nomes em chinês) ganha sugestão — do 3MF, do .zip, da pasta de origem ou do nome limpo; sem fonte boa, fica como "precisa de nome". Nada muda sozinho: **✨ Revisar nome** no modelo e **Painel › Tarefas › Revisar nomes** (filtros, aceitar marcados, "Aceitar todos do 3MF", manter original). Arquivo no disco não é renomeado; o original fica guardado ("voltar ao original"). Nomes bons (como os do kit) não recebem sugestão. Nomes em outro idioma (chinês, japonês, russo…): sugere a parte em letras latinas (ex.: "XBOX Series X") e oferece **🌐 Traduzir (online)** — envia só o texto do nome; Google Tradutor e, se não responder, MyMemory, Google (endereço alternativo) e Lingva; cache em `_stlnavigator/cache_traducoes.json`. Em Painel › Tarefas › Sistema dá para ligar a tradução automática ao abrir Revisar nomes (desligada por padrão). **Chave do Gemini (opcional)**, em Sistema: última tentativa da tradução, em lotes, com limite fixo de 500 nomes por dia; a chave fica no cofre do sistema (Chaves do macOS / criptografada pelo Windows), nunca no config.json, e só o final dela aparece na tela. Quando o nome do projeto no 3MF também está em outro idioma, é ele que é traduzido (ex.: "Mac Mini M4支架" → "Suporte Mac Mini M4", em vez do nome do arquivo); designer sem nome ("user_2188327847") não aparece na grade.
+- **Caixas de mensagem no estilo da página:** avisos, confirmações (apagar, parar, aplicar perfil, aceitar do 3MF…) e pedidos de nome (nova categoria/área) usam uma janela própria com os botões do STL Navigator; o botão principal diz a ação ("Apagar", "Fatiar") e fica vermelho quando apaga ou para algo.
+- **Categoria editável:** linha "Categoria › Subcategoria ✎" abaixo do nome no detalhe — escolhe entre as existentes ou cria nova; também em lote (Selecionar › Mudar categoria). Fica em `_meus_dados` (a pasta não muda), com "voltar à da pasta"; menu lateral, filtros e busca usam a nova.
+- **Criado por:** no detalhe (do 3MF) e na grade ("por …", só quando o título do 3MF combina com o modelo). Busca: `designer="…"`, `sem-nome`, `com-sugestao`.
+
 ## 0.1.14 — 02/12/2026 · [nota completa](docs/versoes/0.1.14.md)
 
 Visual novo: botões em relevo, ícones coloridos por função, estilo (claro/escuro e cores) e Novidades da versão.

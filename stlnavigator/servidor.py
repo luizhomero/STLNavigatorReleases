@@ -56,6 +56,7 @@ os.makedirs(CAPAS, exist_ok=True)
 sys.path.insert(0, AQUI)
 from tarefas import Tarefas
 import perfis as PERFIS
+import traduzir as TRADUZIR
 TAREFAS = Tarefas(KIT)
 os.makedirs(BKP_DIR, exist_ok=True)
 
@@ -177,6 +178,10 @@ class H(SimpleHTTPRequestHandler):
         if u.path == '/api/versao':   # ?verificar=1 consulta o GitHub agora; sem isso, devolve a última verificação
             q = urllib.parse.parse_qs(u.query)
             return self._json(ATUALIZAR.verificar(KIT) if q.get('verificar') else ATUALIZAR.ultima(KIT))
+        if u.path == '/api/traduzir':   # traduções já feitas (cache); nada sai do computador
+            return self._json(TRADUZIR.cache(KIT))
+        if u.path == '/api/ia':   # estado da chave do Gemini (nunca a chave em si)
+            return self._json(TRADUZIR.estado_ia(KIT))
         if u.path == '/api/novidades':   # menu Novidades (lido do CHANGELOG.md)
             return self._json(ATUALIZAR.novidades())
         if u.path == '/api/tarefas':
@@ -286,6 +291,24 @@ class H(SimpleHTTPRequestHandler):
                      else TAREFAS.parar_fatiador_externo() if ac == 'parar_fatiador' else TAREFAS.registrar(corpo.get('registro')) if ac == 'registrar'
                      else {'erro': 'ação inválida'})
                 return self._json(r, 200 if 'erro' not in r else 409)
+            if u.path == '/api/ia':   # chave do Gemini: salvar | apagar | testar (a chave vai para o cofre do sistema)
+                ac = corpo.get('acao')
+                try:
+                    if ac == 'salvar':
+                        __import__('segredos').gravar('gemini', str(corpo.get('chave') or ''))
+                    elif ac == 'apagar':
+                        __import__('segredos').apagar('gemini')
+                    elif ac == 'testar':
+                        r = TRADUZIR.testar_ia(KIT)
+                        return self._json({**r, **TRADUZIR.estado_ia(KIT)}, 200 if 'erro' not in r else 409)
+                    else:
+                        return self._json({'erro': 'ação inválida'}, 400)
+                except ValueError as e:
+                    return self._json({'erro': str(e)}, 400)
+                return self._json(TRADUZIR.estado_ia(KIT))
+            if u.path == '/api/traduzir':   # só nomes de modelo, no máx. 60 por vez (revisão de nomes)
+                textos = [str(x)[:300] for x in (corpo.get('textos') or [])][:60]
+                return self._json(TRADUZIR.traduzir(KIT, textos))
             if u.path == '/api/fatiar_modelo':
                 if corpo.get('acao') == 'parar':
                     r = TAREFAS.parar(TAREFAS.MODELO)

@@ -114,6 +114,11 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .acts{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-weight:600;font-size:13px;cursor:pointer}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.perigo{background:#d64545;border-color:#d64545;color:#fff}
+dialog.caixa{width:min(480px,92vw)}
+.caixa .cx{padding:20px 22px 18px}.caixa h4{margin:0 0 8px;font-size:16px}.caixa p{margin:0;white-space:pre-line;line-height:1.45;color:var(--ink)}
+.caixa .cxin{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:8px 10px;font:inherit}
+.caixa .acts{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:8px;margin-top:18px}
 .files{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .files a{display:flex;gap:10px;align-items:center;padding:8px 12px;text-decoration:none;border-top:1px solid var(--line);font-size:13px}
 .files a:first-child{border-top:0}
@@ -226,6 +231,12 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .dtabs{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
 .dt{display:none}.dt.on{display:block}
 .topacts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.catln{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:2px 0 4px}.catln small{color:var(--ink3)}
+.catedit{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.catedit select{max-width:240px}
+.btn.revn{font-size:12px;padding:3px 9px;margin-left:8px;vertical-align:middle;font-weight:500}
+.rvl{display:grid;grid-template-columns:22px 48px minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.rvl img,.rvl .noi{width:48px;height:48px;object-fit:cover;border-radius:6px;background:var(--chip)}.rvl input[type=text]{width:100%}
+.rvl small{color:var(--ink3)}
 .topacts .btn{padding:6px 10px;font-size:13px}
 /* Estilo (Painel › Tarefas › Sistema › Estilo): modo forçado, cor de destaque e esquema dos botões */
 :root{--fn-imp:#0d74ce;--fn-fat:#6e56cf;--fn-web:#c2298a;--fn-din:#ab6400}
@@ -292,7 +303,7 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <body>
 <header>
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.14"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.15"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -377,6 +388,8 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <dialog id="pn" class="pn"></dialog>
 <dialog id="ajuda" class="ajuda"></dialog>
 <dialog id="novid" class="ajuda novid"></dialog>
+<dialog id="revNomes" class="ajuda" style="width:min(980px,96vw)"></dialog>
+<dialog id="caixa" class="caixa"></dialog>
 <div class="bulk" id="bulk" hidden></div>
 
 <script>
@@ -538,20 +551,148 @@ const ARQ = window.KIT_ARQ || {};
 for (const it of ITEMS) {
   // conteúdo dos RAR/ZIP/7Z (gerado por listar_compactados.py): [nome, bytes, arquivo compactado]
   it.arq = ARQ[it.dir] || [];
+  it.sec0 = it.sec; it.sub0 = it.sub;   // categoria da pasta; a "sua" (Mudar categoria) vale na tela
+  { const a = AV[it.id]; if (a?.cat) { it.sec = a.cat; it.sub = a.sub || a.cat; } }
   it.z = [...new Set([...(it.z || []), ...it.arq.map(a => a[0].split('/').pop()).filter(n => MODEL.includes(n.slice(n.lastIndexOf('.')).toLowerCase()))])];
   it.size = it.f.reduce((a,f) => a + f.s, 0);
   // tipos: arquivos soltos + o que há dentro dos ZIPs (ex.: STL dentro de um .zip conta como STL)
   it.types = [...new Set([...it.f.map(f => f.e), ...(it.z||[]).map(n => n.slice(n.lastIndexOf('.')).toLowerCase())]
     .filter(e => MODEL.includes(e) || ARCH.includes(e)))];
-  it.hay = norm([it.t, it.id, it.sec, it.sub, it.b, it.ct, it.sc, ...it.f.map(f => f.p.split('/').pop()), ...(it.z||[]), ...it.arq.map(a => a[0])].join(' '));
+  it.hay = norm([it.t, it.id, it.sec, it.sub, it.b, it.ct, it.sc, it.mt, it.md, ...it.f.map(f => f.p.split('/').pop()), ...(it.z||[]), ...it.arq.map(a => a[0])].join(' '));
   it.ht = norm(it.t);
   it.hk = it.h; it.gk = it.g;           // valores informados pelo kit
   if (it.u1 && it.u1.parcial) { it.u1p = it.u1; it.u1 = null; }  // fatiamento ainda incompleto: mantém o kit
   if (it.u1) { it.h = it.u1.h; it.g = it.u1.g; }  // fatiado na Snapmaker U1 (fatiar_u1.py)
   it.c = custo(it);
 }
-const hayMine = it => { const a = av(it.id); return a.n || a.t || a.nm ? norm((a.t || []).join(' ') + ' ' + (a.n || '') + ' ' + (a.nm || '')) : ''; };
-const T = it => av(it.id).nm || it.t;
+const hayMine = it => { const a = av(it.id); return a.n || a.t || a.nm || a.ns ? norm((a.t || []).join(' ') + ' ' + (a.n || '') + ' ' + (a.nm || '') + ' ' + (a.ns || '')) : ''; };
+// ---- caixas de mensagem (no lugar de alert/confirm/prompt do navegador), no estilo dos botões da página ----
+function caixa({titulo = '', msg = '', ok = 'OK', cancelar = 'Cancelar', perigo = false, campo = null}){
+  const d = $('#caixa');
+  if (!titulo && /\n\n/.test(msg)) [titulo, msg] = [msg.split('\n\n')[0], msg.split('\n\n').slice(1).join('\n\n')];   // 1º parágrafo vira título
+  return new Promise(res => {   // o botão principal vem primeiro no HTML (Enter = confirmar) e aparece à direita
+    d.innerHTML = `<form method="dialog" class="cx">${titulo ? `<h4>${esc(titulo)}</h4>` : ''}<p>${esc(msg)}</p>
+      ${campo !== null ? `<input class="cxin" value="${esc(campo)}" autocomplete="off">` : ''}
+      <div class="acts"><button class="btn ${perigo ? 'perigo' : 'pri'}" value="s">${esc(ok)}</button>${cancelar ? `<button class="btn" value="n" formnovalidate>${esc(cancelar)}</button>` : ''}</div></form>`;
+    const inp = d.querySelector('.cxin');
+    d.onclose = () => { const sim = d.returnValue === 's'; res(campo !== null ? (sim ? inp.value : null) : sim); };
+    d.returnValue = ''; d.showModal(); if (inp) { inp.focus(); inp.select(); } else d.querySelector('.acts .btn').focus();
+  });
+}
+const avisar = (msg, titulo) => caixa({msg, titulo, ok: 'Entendi', cancelar: ''});
+function confirmar(msg, o = {}){   // o verbo do começo da pergunta vira o botão ("Apagar esta venda?" → [Apagar])
+  const v = String(msg).match(/^(Apagar|Parar|Substituir|Aceitar|Aplicar|Atualizar|Voltar|Fatiar)\b/);
+  return caixa({msg, ok: v ? v[1] : 'Continuar', perigo: !!v && /Apagar|Parar|Substituir/.test(v[1]), ...o});
+}
+const pedir = (msg, valor = '') => caixa({msg, campo: valor, ok: 'OK'});
+// ---- nomes: original (it.t, nunca muda), sugestão aceita (av.ns) e o seu (av.nm, lápis ✎). Arquivo no disco não muda. ----
+const T = it => { const a = av(it.id); return a.nm || a.ns || it.t; };
+const CJK = /[Ͱ-ϿЀ-ӿ֐-ۿ฀-๿぀-ヿ㐀-鿿가-힯＀-￯]/;   // escrita não latina (chinês, japonês, coreano, russo, árabe…)
+// traduções (opcional, online, pelo servidor: Google › MyMemory › Google alternativo › Lingva); cache em _stlnavigator
+const TRAD = {};
+if (SRV) fetch('/api/traduzir', {cache: 'no-store'}).then(r => r.json()).then(c => Object.assign(TRAD, c)).catch(() => {});
+const NAO_SALVO = /\((?:non enregistr|nicht gespeichert|not saved|unsaved|sin guardar|não salvo)/i;
+// o que traduzir: o nome do projeto no 3MF (aba Projeto do Orca) vem antes do nome do arquivo — "Mac Mini M4支架" diz
+// mais que "瓦力终稿" (rascunho final do WALL-E)
+const textoTrad = it => it.mt && CJK.test(it.mt) && !NAO_SALVO.test(it.mt) ? it.mt : CJK.test(it.t) ? it.t : '';
+const latinoDe = s => (String(s || '').match(/[A-Za-z0-9][A-Za-z0-9 .'&\-]*[A-Za-z0-9]/g) || []).join(' ');
+function limpaNome(s, leve){
+  if (leve) return String(s || '').replace(/_+/g, ' ').replace(/\(\d+\)/g, ' ').replace(/\s{2,}/g, ' ').trim();   // nomes do kit: já curados
+  let x = String(s || '').replace(/\bcopy of\b/gi, ' ').replace(/^(?:obj|object|body|part)\s*\d+\s+/i, '').replace(/\.(3mf|stl|zip|rar|7z|obj|step|stp)$/i, '').replace(/[_+]+/g, ' ')
+    .replace(/\((?:\d+|v\d[^)]*|[^)]*recovered[^)]*)\)/gi, ' ')
+    .replace(/\b(?:3mf|stl|optimi[sz]ed|final|copy|c[oó]pia|print ?ready|prusa ?slicer|bambu ?studio|orca ?slicer|multicolou?r|multi ?color)\b/gi, ' ')
+    .replace(/\bv\d+(?:\.\d+)*\b/gi, ' ').replace(/\(\s*\)/g, ' ').replace(/\s*[-–·|]\s*$/, '').replace(/^\s*[-–·|]\s*/, '').replace(/\s{2,}/g, ' ').trim();
+  if (x && x === x.toLowerCase()) x = x[0].toUpperCase() + x.slice(1);
+  return x;
+}
+function generico(n){
+  const x = String(n || '').replace(/\[[^\]]*\]/g, ' ').replace(/\.(3mf|stl|zip)$/i, '').trim();
+  if (!x || CJK.test(x) || NAO_SALVO.test(x)) return true;
+  if (/^(?:modelo|model|item|arquivo|file|objeto|object|body|part|parte|pe[cç]a|untitled|sem t[ií]tulo|plate|placa|mesh|umesh|bottom|top|new|novo|default|export|scene|test|teste|blank)?[\s\d#._()\-~]*$/i.test(x)) return true;
+  if (/^(?:pes|loc)-[0-9a-f]{6,}$/i.test(x) || /^[0-9a-f]{8,}$/i.test(x)) return true;
+  if (/^(?:umesh|mesh|body|part|object|untitled|plate)[\s_\-\d]/i.test(x)) return true;
+  return x.replace(/[^a-zà-ú]/gi, '').length <= 3;
+}
+const palavras = s => new Set(norm(s).split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !['3mf','stl','the','and','com','para','sem'].includes(w)));
+const temComum = (a, b) => { const A = palavras(a); return [...palavras(b)].some(w => A.has(w)); };
+const PASTAS_GEN = /^(downloads?|desktop|documentos|documents|[aá]rea de trabalho|mesa|pessoais|sem pasta|outros|novos?|stl|3mf|modelos?)$/i;
+const FONTE_NOME = {'3mf': 'nome do projeto no 3MF (aba Projeto do Orca)', zip: 'nome do .zip', pasta: 'nome da pasta de origem', limpeza: 'nome do arquivo, limpo',
+  traducao: 'tradução online', parcial: 'parte em letras latinas do nome, sem tradução'};
+const fonteTxt = sg => sg.f === 'traducao' && sg.via ? `tradução (${sg.via})` : FONTE_NOME[sg.f] || '';
+// sugestão para o nome ORIGINAL: {n, f} | {precisa: true} | null (nome já é bom)
+function sugestao(it){
+  const t = it.t, gen = generico(t), cands = [];
+  if (it.mt) { const m = limpaNome(it.mt); if (!generico(m)) cands.push({n: m, f: '3mf'}); }
+  const zip = it.f.find(f => f.e === '.zip'); if (zip) { const z = limpaNome(zip.p.split('/').pop()); if (!generico(z)) cands.push({n: z, f: 'zip'}); }
+  if (it.sec0 === 'Pessoais') { const ult = (it.sub0 || '').split(' / ').pop(); if (ult && !PASTAS_GEN.test(ult.trim())) { const pz = limpaNome(ult); if (!generico(pz)) cands.push({n: pz, f: 'pasta'}); } }
+  // nome "de arquivo": _ + extensão, (1), optimized, final, copy… — só esses ganham sugestão quando não são genéricos
+  const kit = !/^(pes|loc)-/.test(it.id);
+  const arquivo = kit ? /_|\(\d+\)/.test(t) : /[_+]|\.(3mf|stl|zip)$|\(\d+\)|\b(optimi[sz]ed|final|copy|c[oó]pia|print ?ready)\b|^obj\s*\d/i.test(t);
+  const lp = limpaNome(t, kit), limpou = arquivo && lp && norm(lp) !== norm(t);
+  if (limpou && !generico(lp)) cands.push({n: lp, f: 'limpeza'});
+  const ok = c => c && norm(c.n) !== norm(t);
+  if (gen) { const c = cands.find(ok); if (c) return c;
+    const tx = textoTrad(it), tr = tx && TRAD[tx]?.t;   // em outro idioma: tradução (se feita) › parte latina do título/nome
+    if (tr) { const n = limpaNome(tr); if (!generico(n)) return {n, f: 'traducao', via: TRAD[tx].via}; }
+    for (const src of [it.mt, t]) { const n = limpaNome(latinoDe(src)); if (src && CJK.test(src) && !generico(n) && norm(n) !== norm(t)) return {n, f: 'parcial'}; }
+    return {precisa: true}; }
+  if (!limpou) return null;   // nome bom (ex.: os do kit): fica como está, mesmo com Title diferente no 3MF
+  return [cands.find(c => c.f === '3mf' && temComum(c.n, t)), cands.find(c => c.f === 'limpeza')].find(ok) || null;
+}
+const querTrad = (it, umSo) => { const tx = textoTrad(it); if (!tx || TRAD[tx]?.t || (!umSo && (av(it.id).nm || av(it.id).ns))) return '';   // umSo: Revisar nome do modelo (mesmo já renomeado)
+  const sg = sugestao(it); return sg && (sg.precisa || sg.f === 'parcial') ? tx : ''; };
+async function traduzirPara(its, msg, umSo){   // envia só os textos dos nomes; o servidor tenta os serviços em ordem e guarda no cache
+  const tx = [...new Set(its.map(it => querTrad(it, umSo)).filter(Boolean))]; let feitos = 0;
+  for (let i = 0; i < tx.length; i += 60) { msg?.(`Traduzindo ${Math.min(i + 60, tx.length)} de ${tx.length} nomes…`);
+    try { const r = await post('/api/traduzir', {textos: tx.slice(i, i + 60)}); for (const [k, v] of Object.entries(r)) if (v.t) { TRAD[k] = v; feitos++; } } catch {} }
+  return {pedidos: tx.length, feitos};
+}
+// pendente de revisão: sem nome seu nem sugestão aceita, e não recusada
+function nomePendente(it){
+  const a = av(it.id); if (a.nm || a.ns) return null;
+  const sg = sugestao(it); if (!sg) return null;
+  if (a.nsx && (a.nsx === '*' || a.nsx === sg.n)) return null;
+  return sg;
+}
+// "criado por" só quando o título do 3MF bate com o modelo (no kit, o 3MF às vezes é um projeto reaproveitado de outro)
+const DESIGNER_GEN = /^(?:user|usuario|usuário|maker|designer)[_\-\s]?\d+$/i;   // "user_2188327847": conta sem nome
+const designer = it => it.md && !DESIGNER_GEN.test(it.md) && it.mt && (temComum(it.mt, T(it)) || av(it.id).nso === '3mf' || generico(it.t)) ? it.md : '';
+const agora = () => new Date().toISOString();
+function nomeAplica(lista, msg){   // lista de [id, patch]: grava tudo de uma vez (um salvamento só)
+  for (const [id, patch] of lista) { const a = {...av(id), ...patch, u: agora()};
+    for (const k of Object.keys(a)) if (a[k] === '' || a[k] == null) delete a[k];
+    AV[id] = a; }
+  salvar('avaliacoes', AV); avInfo(); apply();
+  if (msg) syncMsg('✓ ' + msg);
+}
+// categoria: a "sua" (virtual, em _meus_dados) por cima da pasta; a pasta no disco não muda
+function aplicaCat(it){ const a = av(it.id); it.sec = a.cat || it.sec0; it.sub = a.cat ? (a.sub || a.cat) : it.sub0;
+  it.hay = norm([it.t, it.id, it.sec, it.sub, it.b, it.ct, it.sc, it.mt, it.md, ...it.f.map(f => f.p.split('/').pop()), ...(it.z||[]), ...it.arq.map(x => x[0])].join(' ')); }
+function refazArvore(){
+  for (const k of Object.keys(tree)) delete tree[k];
+  for (const it of ITEMS) { let no = (tree[it.sec] ??= {n: 0, k: {}}); no.n++;
+    for (const p of (it.sub && it.sub !== it.sec ? it.sub.split(' / ') : [])) { no = (no.k[p] ??= {n: 0, k: {}}); no.n++; } }
+  montaGrupos(); renderCats(); marcaCats();
+}
+function catSalva(ids, sec, sub){
+  nomeAplica(ids.map(id => { const it = byId[id]; const igual = sec === it.sec0 && (sub || sec) === it.sub0;
+    return [id, igual || !sec ? {cat: '', sub: ''} : {cat: sec, sub: sub || ''}]; }));
+  ids.forEach(id => aplicaCat(byId[id])); refazArvore(); apply();
+}
+const subsDe = sec => [...new Set(ITEMS.filter(i => i.sec === sec || i.sec0 === sec).map(i => i.sec === sec ? i.sub : i.sub0))].filter(x => x && x !== sec).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+// seletor de categoria (detalhe e seleção em lote): chama ok(sec, sub)
+function catEditor(el, sec, sub, ok, cancelar){
+  const secs = Object.keys(tree).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const pinta = () => { const ss = subsDe(sec);
+    el.innerHTML = `<div class="catedit"><select data-c="sec">${secs.map(x => `<option ${x === sec ? 'selected' : ''}>${esc(x)}</option>`).join('')}<option value="+">+ nova categoria…</option></select>
+      <select data-c="sub"><option value="">(sem subcategoria)</option>${ss.map(x => `<option value="${esc(x)}" ${x === sub ? 'selected' : ''}>${esc(x.split(' / ').join(' › '))}</option>`).join('')}${sub && !ss.includes(sub) && sub !== sec ? `<option selected value="${esc(sub)}">${esc(sub)}</option>` : ''}<option value="+">+ nova subcategoria…</option></select>
+      <button class="btn pri" data-c="ok">Salvar</button><button class="btn" data-c="x">Cancelar</button></div>`;
+    el.querySelector('[data-c=sec]').onchange = async e => { if (e.target.value === '+') { const n = await pedir('Nome da nova categoria:'); if (n?.trim()) sec = n.trim(); } else sec = e.target.value; sub = ''; pinta(); };
+    el.querySelector('[data-c=sub]').onchange = async e => { if (e.target.value === '+') { const n = await pedir(`Nova subcategoria em “${sec}” (use “ / ” para criar níveis):`); if (n?.trim()) sub = n.trim(); pinta(); } else sub = e.target.value; };
+    el.querySelector('[data-c=ok]').onclick = () => ok(sec, sub);
+    el.querySelector('[data-c=x]').onclick = cancelar; };
+  pinta();
+}
 // fatiador escolhido em Painel › Tarefas › Sistema (servidor): nome completo e curto para os botões
 // ferramentas na web que recebem o arquivo arrastado (o site não aceita arquivo local por link)
 const WEB = [['Split3MF', 'https://split3mf.com/pt', '✂', 'dividir por cor, em peças, conectores, ajustar à impressora', 10]];
@@ -721,16 +862,19 @@ const CAMPOS = {h: it => it.h, g: it => it.g, lucro: it => it.c?.lucro, custo: i
   mb: it => it.size / 1048576, tri: it => it.m?.[3], estrelas: it => av(it.id).e || 0, preco: it => it.pr};
 const textoTem = (it, t) => it.hay.includes(t) || hayMine(it).includes(t);
 function parseBusca(q){
-  q = q.replace(/\b(tag|etiqueta)\s*[:=]\s*/gi, 'tag=').replace(/\b(h|g|lucro|custo|pq|mb|tri|estrelas|preco)\s*(<=|>=|<|>|=)\s*/gi, (m, a, b) => a.toLowerCase() + b);
+  q = q.replace(/\b(tag|etiqueta)\s*[:=]\s*/gi, 'tag=').replace(/\b(designer|criador|autor)\s*[:=]\s*/gi, 'designer=').replace(/\b(h|g|lucro|custo|pq|mb|tri|estrelas|preco)\s*(<=|>=|<|>|=)\s*/gi, (m, a, b) => a.toLowerCase() + b);
   const pos = [];
   const alts = q.split(/\s+(?:ou|or)\s+/i).map(alt => {
-    const toks = alt.match(/-?tag="[^"]*"|-?"[^"]*"|\S+/g) || [];
+    const toks = alt.match(/-?(?:tag|designer)="[^"]*"|-?"[^"]*"|\S+/g) || [];
     const preds = []; let negNext = false;
     for (let tk of toks) {
       if (/^(não|nao|not)$/i.test(tk)) { negNext = true; continue; }
       let neg = negNext; negNext = false;
       if (tk.length > 1 && tk[0] === '-') { neg = true; tk = tk.slice(1); }
       let m;
+      if ((m = tk.match(/^designer=(.+)$/))) { const v = norm(m[1].replace(/^"|"$/g, '')); preds.push({neg, f: it => norm(it.md || '').includes(v)}); continue; }
+      if (/^sem-?nome$/i.test(tk)) { preds.push({neg, f: it => !!nomePendente(it)?.precisa}); continue; }
+      if (/^com-?sugest[aã]o$/i.test(tk)) { preds.push({neg, f: it => !!nomePendente(it)?.n}); continue; }
       if ((m = tk.match(/^tag=(.+)$/))) { const v = norm(m[1].replace(/^"|"$/g, '')); preds.push({neg, f: it => (av(it.id).t || []).some(t => norm(t) === v)}); continue; }
       if ((m = tk.match(/^(h|g|lucro|custo|pq|mb|tri|estrelas|preco)(<=|>=|<|>|=)(-?[\d.,]+)$/))) {
         const [, c, op, n] = m, v = parseFloat(n.replace(',', '.'));
@@ -814,7 +958,7 @@ function card(it){
   const meta = [it.u1 ? `<b class="u1" title="Tempo e peso fatiados ${esc(IMPR.nome ? 'na ' + IMPR.nome : 'no fatiador')}">${esc(IMPC || '⚙')}</b>` : '', it.h ? `⏱ ${String(it.h).replace('.',',')} h` : '', it.g ? `⚖ ${Math.round(it.g)} g` : '', !preco && it.size ? fmtB(it.size) : ''].filter(Boolean).map(m => `<span>${m}</span>`).join('') + extra + lucro;
   return `<button class="card${SEL.has(it.id) ? ' sel' : ''}" data-id="${esc(it.id)}">
     <div class="thumb">${it.th ? `<img loading="lazy" src="${esc(it.th)}" alt="">` : '<div class="noimg">▲</div>'}<div class="tags">${tags}</div>${mine ? `<div class="mine">${mine}</div>` : ''}${it.ok ? `<span class="score s${nv}" title="Pronto para imprimir: ${it.pq}/100">${nl} · ${it.pq}</span>` : ''}</div>
-    <div class="body"><div class="title">${esc(T(it))}</div><div class="sub">${esc(it.sub)}</div><div class="meta">${meta}</div>${preco}</div></button>`;
+    <div class="body"><div class="title">${esc(T(it))}</div><div class="sub">${esc(it.sub)}${designer(it) ? ` · <span title="Criado por (do arquivo 3MF)">por ${esc(designer(it))}</span>` : ''}</div><div class="meta">${meta}</div>${preco}</div></button>`;
 }
 function more(){
   const chunk = list.slice(shown, shown + PAGE);
@@ -842,6 +986,78 @@ function myBox(it){
   $('#tagIn').onchange = e => save({t: [...new Set(e.target.value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean))]});
   $('#noteIn').onchange = e => { setAv(it.id, {n: e.target.value.trim()}); refreshCard(it); $('#savedAt').textContent = 'Salvo agora'; };
 }
+function revisarUm(it){
+  const sg = sugestao(it), a = av(it.id), box = $('#revBox');
+  const dicas = [it.mt && `Nome no 3MF: “${esc(it.mt)}”`, it.md && `criado por ${esc(it.md)}`].filter(Boolean).join(' · ');
+  box.innerHTML = `<div class="box revn-box"><h5>Revisar nome</h5>
+    <div class="hint" style="margin-top:0">Original: <b>${esc(it.t)}</b>${a.nm ? ` · seu nome atual: <b>${esc(a.nm)}</b>` : ''}</div>
+    ${SRV && querTrad(it, true) ? `<div class="frm" style="margin:4px 0"><button class="btn" id="revTrad">🌐 Traduzir o nome (online)</button><small class="hint" id="revTradMsg">envia só o texto do nome: “${esc(querTrad(it, true).slice(0, 60))}”</small></div>` : ''}
+    ${sg?.precisa ? `<div class="hint warn">Precisa de nome: o original é genérico ou em outro idioma e não achei sugestão.</div>${dicas ? `<div class="hint">${dicas}</div>` : ''}${it.mx ? `<div class="hint"><small>${esc(it.mx.slice(0, 200))}</small></div>` : ''}`
+      : sg ? `<div class="hint">Sugestão (${esc(fonteTxt(sg))}):</div>` : '<div class="hint">Sem sugestão automática: o nome já parece bom. Dá para digitar um nome abaixo.</div>'}
+    <div class="frm" style="margin-top:6px"><input id="revIn" value="${esc(sg?.n || '')}" placeholder="Digite o nome" style="flex:1;min-width:220px">
+      <button class="btn pri" id="revOk">✓ Aceitar</button><button class="btn" id="revMant">Manter original</button><button class="btn" id="revX">Cancelar</button></div></div>`;
+  const i = $('#revIn'); i.focus(); i.select();
+  const trad = async () => { $('#revTrad').disabled = true; $('#revTradMsg').textContent = 'Traduzindo…';
+    const r = await traduzirPara([it], null, true); if (r.feitos) revisarUm(it); else $('#revTradMsg').textContent = 'Nenhum serviço de tradução respondeu agora. Tente mais tarde ou digite o nome.'; };
+  if ($('#revTrad')) { $('#revTrad').onclick = trad; if (PREF.traduzir) trad(); }
+  $('#revOk').onclick = () => { const v = i.value.trim(); if (!v) return i.focus();
+    nomeAplica([[it.id, v === sg?.n ? {ns: v, nso: sg.f, nm: '', nsx: ''} : {nm: v !== it.t ? v : '', ns: '', nso: ''}]], 'Nome atualizado'); open(it.id); };
+  $('#revMant').onclick = () => { nomeAplica([[it.id, {nm: '', ns: '', nso: '', nsx: sg?.n || '*'}]], 'Mantido o nome original'); open(it.id); };
+  $('#revX').onclick = () => { box.innerHTML = ''; };
+  i.onkeydown = e => { if (e.key === 'Enter') $('#revOk').click(); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); box.innerHTML = ''; } };
+}
+// ---- Revisar nomes (Painel › Tarefas): lista dos pendentes, aceitar/editar/manter em lote ----
+let rnFiltro = 'precisa', rnN = 100; const rnMarca = new Set(), rnEdit = {};
+let rnTradFeito = false;
+function revisarNomes(){
+  const d = $('#revNomes');
+  const faltaTrad = SRV ? ITEMS.filter(querTrad) : [];
+  if (faltaTrad.length && PREF.traduzir && !rnTradFeito) { rnTradFeito = true;   // ligado em Sistema: traduz sozinho ao abrir
+    traduzirPara(faltaTrad, t => { const m = d.querySelector('#rnTradMsg'); if (m) m.textContent = t; }).then(() => d.open && revisarNomes()); }
+  const todos = ITEMS.map(it => [it, nomePendente(it)]).filter(x => x[1]);
+  const recus = ITEMS.filter(it => { const a = av(it.id); return a.nsx && !a.nm && !a.ns; });
+  const grupos = {precisa: todos.filter(x => x[1].precisa), sug: todos.filter(x => x[1].n), '3mf': todos.filter(x => x[1].f === '3mf'), rec: recus.map(it => [it, sugestao(it) || {precisa: true}])};
+  if (!grupos[rnFiltro].length && rnFiltro === 'precisa' && grupos.sug.length) rnFiltro = 'sug';
+  const lst = grupos[rnFiltro], vis = lst.slice(0, rnN);
+  const fl = [['precisa', 'Precisam de nome'], ['sug', 'Com sugestão'], ['3mf', 'Do 3MF'], ['rec', 'Mantidos (recusados)']];
+  d.innerHTML = `<div style="display:flex;align-items:center"><h3 style="margin:0;flex:1">Revisar nomes</h3><button class="xb" style="font-size:24px" onclick="this.closest('dialog').close()">×</button></div>
+    <p class="hint" style="margin:4px 0 8px">Muda só o nome mostrado no STL Navigator; os arquivos não são renomeados. “Original” fica guardado e cada modelo tem “voltar ao original”.</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${fl.map(([k, l]) => `<button class="pill ${k === rnFiltro ? 'on' : ''}" data-rf="${k}">${l} <span style="opacity:.6">${grupos[k].length}</span></button>`).join('')}</div>
+    ${faltaTrad.length ? `<div class="frm" style="margin:8px 0 0;gap:8px;flex-wrap:wrap"><button class="btn" id="rnTrad">🌐 Traduzir ${faltaTrad.length} nome(s) em outro idioma</button>
+      <small class="hint" id="rnTradMsg">Online: envia só o texto dos nomes (Google Tradutor; se não responder, MyMemory e outros). ${PREF.traduzir ? '' : 'Para traduzir sempre ao abrir: Painel › Tarefas › Sistema.'}</small></div>` : ''}
+    <div class="frm" style="margin:10px 0 4px;flex-wrap:wrap;gap:6px">
+      <label style="font-size:13px"><input type="checkbox" id="rnTodos"> marcar os ${vis.length} visíveis</label><span style="flex:1"></span>
+      <button class="btn pri" id="rnAceita">✓ Aceitar marcados</button>
+      <button class="btn" id="rn3mf" ${grupos['3mf'].length ? '' : 'disabled'}>✓ Aceitar todos do 3MF (${grupos['3mf'].length})</button>
+      <button class="btn" id="rnMant">Manter original nos marcados</button></div>
+    <div id="rnLista">${vis.map(([it, sg]) => `<div class="rvl"><input type="checkbox" data-rm="${esc(it.id)}" ${rnMarca.has(it.id) ? 'checked' : ''}>
+      ${it.th ? `<img src="${esc(it.th)}" loading="lazy" alt="">` : '<div class="noi"></div>'}
+      <div style="min-width:0"><a href="#" data-abrir="${esc(it.id)}" title="${esc(it.t)}" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.t)}</a><small>${esc(it.sec)}${it.mt && sg.f !== '3mf' ? ' · 3MF: ' + esc(it.mt.slice(0, 60)) : ''}</small></div>
+      <div><input type="text" data-rn="${esc(it.id)}" value="${esc(rnEdit[it.id] ?? sg.n ?? '')}" placeholder="${sg.precisa ? 'Precisa de nome — digite' : ''}"><small>${sg.precisa ? 'sem sugestão' : esc(fonteTxt(sg))}</small></div></div>`).join('') || '<p class="hint">Nada aqui.</p>'}</div>
+    ${lst.length > vis.length ? `<div class="frm" style="justify-content:center;margin-top:8px"><button class="btn" id="rnMais">Mostrar mais (${lst.length - vis.length})</button></div>` : ''}`;
+  if (!d.open) d.showModal();
+  const sgDe = id => lst.find(x => x[0].id === id)?.[1];
+  d.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { rnFiltro = b.dataset.rf; rnN = 100; rnMarca.clear(); revisarNomes(); });
+  d.querySelectorAll('[data-rm]').forEach(c => c.onchange = () => c.checked ? rnMarca.add(c.dataset.rm) : rnMarca.delete(c.dataset.rm));
+  d.querySelectorAll('[data-rn]').forEach(i => i.oninput = () => { rnEdit[i.dataset.rn] = i.value; const c = d.querySelector(`[data-rm="${CSS.escape(i.dataset.rn)}"]`); if (c && i.value.trim()) { c.checked = true; rnMarca.add(i.dataset.rn); } });
+  $('#rnTodos').onchange = e => d.querySelectorAll('[data-rm]').forEach(c => { c.checked = e.target.checked; e.target.checked ? rnMarca.add(c.dataset.rm) : rnMarca.delete(c.dataset.rm); });
+  if ($('#rnTrad')) $('#rnTrad').onclick = async () => { $('#rnTrad').disabled = true;
+    const r = await traduzirPara(faltaTrad, t => { $('#rnTradMsg').textContent = t; });
+    if (!r.feitos) { $('#rnTradMsg').textContent = 'Nenhum serviço de tradução respondeu agora. Tente mais tarde.'; $('#rnTrad').disabled = false; return; }
+    revisarNomes(); };
+  if ($('#rnMais')) $('#rnMais').onclick = () => { rnN += 200; revisarNomes(); };
+  const fim = (patches, msg) => { if (!patches.length) return avisar('Marque modelos primeiro (ou digite um nome).');
+    nomeAplica(patches, msg); patches.forEach(([id]) => { rnMarca.delete(id); delete rnEdit[id]; });
+    post('/api/tarefas', {acao: 'registrar', registro: {tarefa: 'nomes', titulo: 'Revisar nomes', status: 'ok', resumo: msg}}).catch(() => {});
+    revisarNomes(); };
+  $('#rnAceita').onclick = () => fim([...rnMarca].map(id => { const it = byId[id], sg = sgDe(id) || sugestao(it) || {}, v = (rnEdit[id] ?? sg.n ?? '').trim();
+    return v ? [id, v === sg.n ? {ns: v, nso: sg.f, nm: '', nsx: ''} : {nm: v !== it.t ? v : '', ns: '', nso: '', nsx: ''}] : null; }).filter(Boolean), `Revisar nomes: ${rnMarca.size} aceito(s)`);
+  $('#rn3mf').onclick = async () => { const ps = grupos['3mf'].map(([it, sg]) => [it.id, {ns: sg.n, nso: '3mf', nm: '', nsx: ''}]);
+    if (await confirmar(`Aceitar o nome do projeto 3MF em ${ps.length} modelos? (dá para voltar ao original em cada um)`)) fim(ps, `Revisar nomes: ${ps.length} aceitos do 3MF`); };
+  $('#rnMant').onclick = () => fim([...rnMarca].map(id => [id, {nm: '', ns: '', nso: '', nsx: (sgDe(id) || sugestao(byId[id]))?.n || '*'}]), `Revisar nomes: ${rnMarca.size} mantido(s) com o original`);
+}
+$('#revNomes').addEventListener('click', e => { if (e.target === $('#revNomes')) return $('#revNomes').close();
+  const a = e.target.closest('[data-abrir]'); if (a) { e.preventDefault(); $('#revNomes').close(); $('#pn').close?.(); open(a.dataset.abrir); } });
 function refreshCard(it){
   const c = document.querySelector(`.card[data-id="${CSS.escape(it.id)}"]`);
   if (c) c.outerHTML = card(it);
@@ -933,13 +1149,13 @@ $('#impFile').onchange = async e => {
     const avs = d._backup ? (d.avaliacoes || {}) : d;   // backup completo ou só avaliacoes.json
     for (const [id, a] of Object.entries(avs)) if (!AV[id] || (a.u || '') >= (AV[id].u || '')) { AV[id] = a; n++; }
     salvar('avaliacoes', AV);
-    if (d._backup && confirm('O backup também tem custos, vendas, produção e filamentos. Substituir os atuais por esses?')) {
+    if (d._backup && await confirmar('O backup também tem custos, vendas, produção e filamentos. Substituir os atuais por esses?')) {
       if (d.custos) { Object.assign(CF, d.custos); salvar('custos', CF); ITEMS.forEach(i => i.c = custo(i)); extra.push('custos'); }
       for (const [k, arr] of [['vendas', VENDAS], ['producao', PROD], ['filamentos', FILS]]) if (Array.isArray(d[k])) { arr.splice(0, arr.length, ...d[k]); salvar(k, arr); extra.push(k); }
       if (d.prefs) { Object.assign(PREF, d.prefs); salvar('prefs', PREF); }
     }
-    avInfo(); apply(); alert(`${n} avaliações importadas${extra.length ? '; também: ' + extra.join(', ') : ''}.`);
-  } catch { alert('Arquivo inválido.'); }
+    avInfo(); apply(); avisar(`${n} avaliações importadas${extra.length ? '; também: ' + extra.join(', ') : ''}.`);
+  } catch { avisar('Arquivo inválido.'); }
   e.target.value = '';
 };
 
@@ -1003,7 +1219,7 @@ function grupoPrincipal(T, pecas){
 const liberar = (r, scene) => { scene.traverse(o => { o.geometry?.dispose(); (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(m => m.dispose()); }); r.dispose(); r.forceContextLoss?.(); };
 async function ver3d(p, m, nome){
   const box = $('#dlg .gal .main');
-  if (!SERVER) { alert('O visualizador 3D precisa do servidor local.\n\nAbra o STL Navigator pelo app/atalho criado pelo instalador.'); return; }
+  if (!SERVER) { avisar('O visualizador 3D precisa do servidor local.\n\nAbra o STL Navigator pelo app/atalho criado pelo instalador.'); return; }
   parar3d();
   box.innerHTML = `<div class="v3d"><div class="v3msg">Carregando ${esc(nome)}…</div></div>`;
   try {
@@ -1139,7 +1355,7 @@ function pnVendas(){
   $('#vCsv').onclick = () => csvBaixar('vendas.csv', [['data','modelo','id','loja','qtd','preco','taxa','custo','frete','lucro'],
     ...vs.map(v => [v.d, v.t, v.id, canal(v.k)[1], v.q, v.p.toFixed(2).replace('.', ','), v.tx.toFixed(2).replace('.', ','), v.c.toFixed(2).replace('.', ','), (v.fr || 0).toFixed(2).replace('.', ','), lucroV(v).toFixed(2).replace('.', ',')])]);
   $('#pnC').querySelectorAll('[data-fr]').forEach(i => i.onchange = () => { const v = VENDAS.find(x => x.i === i.dataset.fr); v.fr = parseFloat(i.value) || 0; salvar('vendas', VENDAS); pnVendas(); });
-  $('#pnC').querySelectorAll('[data-delv]').forEach(b => b.onclick = () => { if (!confirm('Apagar esta venda?')) return; VENDAS.splice(VENDAS.findIndex(x => x.i === b.dataset.delv), 1); salvar('vendas', VENDAS); pnVendas(); });
+  $('#pnC').querySelectorAll('[data-delv]').forEach(b => b.onclick = async () => { if (!await confirmar('Apagar esta venda?')) return; VENDAS.splice(VENDAS.findIndex(x => x.i === b.dataset.delv), 1); salvar('vendas', VENDAS); pnVendas(); });
 }
 function pnProd(){
   const linhas = PROD.map(p => { const it = byId[p.id] || {}; return {p, it, h: (it.h || 0) * p.q, g: (it.g || 0) * p.q, c: (it.c?.tot || 0) * p.q}; });
@@ -1195,7 +1411,7 @@ function pnFil(){
     salvar('filamentos', FILS); pnFil(); };
   $('#pnC').querySelectorAll('[data-fk]').forEach(i => i.onchange = () => { const f = FILS.find(x => x.i === i.dataset.fi), k = i.dataset.fk;
     f[k] = ['rest','kg'].includes(k) ? Math.max(0, +i.value || 0) : i.value.trim(); salvar('filamentos', FILS); pnFil(); });
-  $('#pnC').querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => { if (!confirm('Apagar este rolo?')) return; FILS.splice(FILS.findIndex(x => x.i === b.dataset.fdel), 1); salvar('filamentos', FILS); pnFil(); });
+  $('#pnC').querySelectorAll('[data-fdel]').forEach(b => b.onclick = async () => { if (!await confirmar('Apagar este rolo?')) return; FILS.splice(FILS.findIndex(x => x.i === b.dataset.fdel), 1); salvar('filamentos', FILS); pnFil(); });
 }
 function pnProb(){
   const n = k => ITEMS.filter(SHOW_FN[k]).length, du = D.dup || {};
@@ -1239,7 +1455,7 @@ function recalcularPrecos(soU1){
   return resumo;
 }
 function tabelaPrecosCSV(){
-  if (!PRECOS) return alert('Rode “Recalcular preços” antes.');
+  if (!PRECOS) return avisar('Rode “Recalcular preços” antes.');
   const num = v => v == null ? '' : String(v.toFixed ? v.toFixed(2) : v).replace('.', ',');
   const linhas = [['id','modelo','categoria','subcategoria','custo_origem','tempo_h','peso_g','custo', ...CANAIS.flatMap(([k, n]) => [`${n} preço`, `${n} lucro`])]];
   for (const [id, x] of Object.entries(PRECOS.itens)) { const it = byId[id]; if (!it) continue;
@@ -1320,10 +1536,14 @@ async function pnTarefas(){
         <br><label style="font-size:12px"><input type="checkbox" id="prSoU1"> só modelos já fatiados (custo real)</label>
         <br><small id="prMsg" style="opacity:.85">${PRECOS ? `Última tabela: ${new Date(PRECOS.gerado).toLocaleString('pt-BR')} · ${Object.keys(PRECOS.itens).length} modelos · margem ${PRECOS.params?.margem}%` : 'Nenhuma tabela salva ainda.'}</small></div>
         <div style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:260px"><button class="btn pri" id="prGo">▶ Recalcular</button><button class="btn" id="prCsv" ${PRECOS ? '' : 'disabled'}>⬇ Tabela (CSV)</button><button class="btn" id="prCfg">⚙ Parâmetros</button></div></div>
+      <div class="prob" style="align-items:flex-start"><div style="flex:1"><b>✨ Revisar nomes</b><br><small>Sugere nomes para modelos com nome genérico ou de arquivo (ex.: “MODELO 2395998”, “Mani_Dock_Max_3MF_optimized”), a partir do nome do projeto dentro do 3MF (aba Projeto do Orca), do .zip ou da pasta. Muda só o nome mostrado aqui; os arquivos não são renomeados e dá para voltar ao original.</small>
+        <br><small id="rnMsg" style="opacity:.85">${(() => { const ps = ITEMS.map(nomePendente).filter(Boolean); return `${ps.filter(x => x.n).length} com sugestão · ${ps.filter(x => x.precisa).length} precisam de nome`; })()}</small></div>
+        <div style="display:flex;gap:6px;flex:none"><button class="btn pri" id="rnGo">✨ Revisar</button></div></div>
       <div class="prob" style="align-items:flex-start"><div style="flex:1"><b>Gerar miniaturas 3D que faltam</b><br><small>Renderiza capas para os modelos sem imagem, um por vez, aqui no navegador (o servidor só guarda as imagens). Fica no histórico.</small>
         <div class="meter" id="capaBar" hidden style="margin:6px 0"><i style="width:0"></i></div><br><small id="capaMsg2" style="opacity:.85"></small></div>
         <div style="display:flex;gap:6px;flex:none"><button class="btn pri" id="capaGo2">▶ Gerar</button><button class="btn" id="irCapas" title="Ver a lista em Problemas">Problemas</button></div></div>
       <div class="hint">“Rodar” executa em segundo plano (log e progresso aqui); “Terminal” abre uma janela própria. Só os scripts desta lista podem ser executados.</div>`;
+    $('#rnGo').onclick = () => revisarNomes();
   } else if (tarefaSub === 'hist') {
     const tot = hist.length, ok = hist.filter(h => h.status === 'ok').length, er = hist.filter(h => ['erro','interrompido'].includes(h.status)).length;
     sub.innerHTML = `<div class="kpis"><div class="kpi"><span>Execuções</span><b>${tot}</b></div><div class="kpi"><span>Concluídas</span><b style="color:var(--acc)">${ok}</b></div>
@@ -1346,7 +1566,14 @@ async function pnTarefas(){
     const campo = (k, rot, v, pad, ok) => `<label style="display:block;margin:8px 0 3px;font-size:12px;color:var(--ink2)">${rot} ${ok === false ? '<span class="warn">· não encontrado</span>' : ok ? '· ✓ encontrado' : ''}</label>
       <input data-cfg="${k}" value="${esc(v || '')}" placeholder="${esc(pad || '')}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">`;
     const APPS = [['orca_cli','Snapmaker Orca — executável (fatiar pela linha de comando)'],['orca_app','Snapmaker Orca — app (abrir arquivos)'],['orca_perfis_app','Perfis do Orca (pasta do programa)'],['orca_perfis_usuario','Perfis do Orca (seus perfis)'],['openscad','OpenSCAD (miniaturas de STL)']];
-    sub.innerHTML = `<div class="box" id="estiloBox" style="margin-top:0"></div><div id="atuCard"></div><div class="prob"><b>🧭</b><div style="flex:1"><b>Assistente de configuração</b><br><small>Trocar a pasta da biblioteca ou refazer a configuração (fatiador, perfil, custos). Seus dados continuam na biblioteca.</small></div><a class="btn" href="/setup">Abrir assistente</a></div>
+    sub.innerHTML = `<div class="box" id="estiloBox" style="margin-top:0"></div>
+      <div class="prob"><b>🌐</b><div style="flex:1"><b>Traduzir nomes em outro idioma</b><br><small>Em Revisar nomes, nomes em chinês, japonês, russo… sem outra fonte de nome são traduzidos online ao abrir (Google Tradutor; se não responder, MyMemory, Google alternativo, Lingva e, se você guardar a chave abaixo, Gemini). Envia só o texto do nome; o resultado fica guardado e continua passando pela revisão. Desligado: há um botão “Traduzir” para usar quando quiser.</small></div>
+        <label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="trOpt" ${PREF.traduzir ? 'checked' : ''}> Ligado</label></div>
+      <div class="prob" id="iaBox"><b>🔑</b><div style="flex:1"><b>Chave do Gemini (opcional)</b> <span id="iaSt" class="hint"></span><br><small>Última tentativa da tradução, quando os serviços gratuitos não traduzem um nome. Limite fixo de <span id="iaLim">500</span> nomes por dia. A chave fica no cofre do sistema (no Mac, Chaves do macOS; no Windows, criptografada pelo Windows) — nunca no config.json, na biblioteca ou nesta página.</small>
+        <div class="frm" style="margin-top:6px"><input type="password" id="iaChave" placeholder="Cole aqui a chave (AIza…)" autocomplete="off" spellcheck="false" style="flex:1;min-width:220px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">
+          <button class="btn" id="iaSalvar">Salvar chave</button><button class="btn" id="iaTestar" style="display:none">Testar</button><button class="btn" id="iaApagar" style="display:none">Apagar</button></div>
+        <small class="hint" id="iaMsg"></small></div></div>
+      <div id="atuCard"></div><div class="prob"><b>🧭</b><div style="flex:1"><b>Assistente de configuração</b><br><small>Trocar a pasta da biblioteca ou refazer a configuração (fatiador, perfil, custos). Seus dados continuam na biblioteca.</small></div><a class="btn" href="/setup">Abrir assistente</a></div>
       <div class="prob"><b>${{mac:'🍎', windows:'🪟', linux:'🐧'}[e.so] || '💻'}</b><div style="flex:1">Sistema em uso: <b>${{mac:'macOS', windows:'Windows', linux:'Linux'}[e.so] || e.so}</b> ${a.plataforma === 'auto' || !a.plataforma ? '(detectado automaticamente)' : '(forçado na configuração)'}<br>
       <small>Arquivo: <code>${esc(c.caminho)}</code>. Campo vazio = padrão do sistema (aparece em cinza). Pensado para compartilhar: cada pessoa ajusta só o que for diferente no computador dela.</small></div></div>
       <label style="display:block;margin:8px 0 3px;font-size:12px;color:var(--ink2)">Plataforma</label>
@@ -1373,6 +1600,25 @@ async function pnTarefas(){
       <small class="hint">Pastas em uso agora. Para acrescentar, escreva numa linha nova (outro disco no Mac: /Volumes/&lt;nome do disco&gt;/…; no Finder, ⌥⌘C copia o caminho). Apagar tudo e salvar volta ao padrão do sistema.</small>`;
     sub.querySelector('[data-cfg="fatiador"]').onchange = ev => { $('#fatOutro').hidden = ev.target.value !== 'personalizado'; };
     cardAtualizar(); estiloBox();
+    $('#trOpt').onchange = e => { PREF.traduzir = e.target.checked; salvar('prefs', PREF); };
+    const iaMostra = st => {
+      $('#iaLim').textContent = st.limite;
+      $('#iaSt').innerHTML = st.tem ? `· ✓ guardada (termina em …${esc(st.final)}) · ${esc(st.onde)} · hoje: ${st.usados}/${st.limite} nomes${st.modelo ? ' · ' + esc(st.modelo) : ''}` : '· nenhuma chave';
+      $('#iaTestar').style.display = $('#iaApagar').style.display = st.tem ? '' : 'none'; $('#iaSalvar').textContent = st.tem ? 'Trocar chave' : 'Salvar chave';
+    };
+    const ia = async (corpo, msg) => {
+      $('#iaMsg').textContent = msg || '';
+      const r = await fetch('/api/ia', corpo ? {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(corpo)} : {cache:'no-store'});
+      const j = await r.json(); if (j.limite) iaMostra(j); return j;
+    };
+    ia();
+    $('#iaSalvar').onclick = async () => {
+      const v = $('#iaChave').value.trim(); if (!v) { $('#iaMsg').textContent = 'Cole a chave no campo primeiro.'; return; }
+      const j = await ia({acao:'salvar', chave: v}, 'Guardando…'); $('#iaChave').value = '';
+      $('#iaMsg').textContent = j.erro ? '⚠ ' + j.erro : '✓ Chave guardada. Use “Testar” para conferir.';
+    };
+    $('#iaTestar').onclick = async () => { const j = await ia({acao:'testar'}, 'Testando com o Gemini…'); $('#iaMsg').textContent = j.erro ? '⚠ ' + j.erro : `✓ Funcionou (${j.modelo}): ${j.exemplo}`; };
+    $('#iaApagar').onclick = async () => { if (!await confirmar('Apagar a chave do Gemini deste computador?')) return; await ia({acao:'apagar'}); $('#iaMsg').textContent = 'Chave apagada.'; };
     $('#cfgSalvar').onclick = async () => {
       const v = k => sub.querySelector(`[data-cfg="${k}"]`).value;
       const body = {plataforma: v('plataforma'), fatiador: v('fatiador'), fatiador_nome: v('fatiador_nome'), fatiador_caminho: v('fatiador_caminho'), importar_de: v('importar_de').split('\n'), backup_externo: v('backup_externo'), porta: v('porta'),
@@ -1382,7 +1628,7 @@ async function pnTarefas(){
     };
   }
   $('#pnC').querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { tarefaSub = b.dataset.sub; pnTarefas(); });
-  if ($('#pararExt')) $('#pararExt').onclick = async () => { if (!confirm('Parar o fatiador que está rodando em background? O que já foi fatiado fica salvo.')) return;
+  if ($('#pararExt')) $('#pararExt').onclick = async () => { if (!await confirmar('Parar o fatiador que está rodando em background? O que já foi fatiado fica salvo.')) return;
     await post('/api/tarefas', {acao: 'parar_fatiador'}); setTimeout(pnTarefas, 800); };
   if ($('#irCapas')) $('#irCapas').onclick = () => pnOpen('problemas');
   if ($('#capaGo2')) $('#capaGo2').onclick = () => capasLote();
@@ -1394,11 +1640,11 @@ async function pnTarefas(){
   $('#pnC').querySelectorAll('[data-log]').forEach(b => b.onclick = () => { tarefaLog = b.dataset.log; mostraLog(); $('#logBox').scrollIntoView({block: 'nearest'}); });
   $('#pnC').querySelectorAll('[data-ta]').forEach(b => b.onclick = async () => {
     const id = b.dataset.ti, ac = b.dataset.ta;
-    if (ac === 'parar' && !confirm('Parar esta tarefa?')) return;
-    if (ac === 'rodar' && id === 'perfis' && !confirm('Reler os perfis muda a assinatura e o fatiador vai refazer TODOS os arquivos. Continuar?')) return;
+    if (ac === 'parar' && !await confirmar('Parar esta tarefa?')) return;
+    if (ac === 'rodar' && id === 'perfis' && !await confirmar('Reler os perfis muda a assinatura e o fatiador vai refazer TODOS os arquivos. Continuar?')) return;
     b.disabled = true;
     const r = await post('/api/tarefas', {id, acao: ac});
-    if (r.erro) alert(r.erro);
+    if (r.erro) avisar(r.erro);
     if (ac === 'rodar' && r.run) tarefaLog = r.run;
     setTimeout(pnTarefas, 500);
   });
@@ -1422,7 +1668,7 @@ async function cardAtualizar(verificar){
     <div style="display:flex;gap:6px;flex:none">${v.ha_nova ? '<button class="btn pri" id="atuGo">⬆ Atualizar agora</button>' : ''}<button class="btn" id="atuVer">Verificar agora</button></div></div>`;
   $('#atuVer').onclick = () => cardAtualizar(true);
   if ($('#atuGo')) $('#atuGo').onclick = async () => {
-    if (!confirm(`Atualizar para a versão ${v.remota}? O servidor reinicia sozinho (leva alguns segundos). Seus dados não mudam.`)) return;
+    if (!await confirmar(`Atualizar para a versão ${v.remota}? O servidor reinicia sozinho (leva alguns segundos). Seus dados não mudam.`)) return;
     $('#atuGo').disabled = $('#atuVer').disabled = true; $('#atuMsg').textContent = 'Baixando e instalando…';
     const r = await post('/api/atualizar', {}).catch(e => ({erro: String(e)}));
     if (!r.ok) { $('#atuMsg').innerHTML = `<span class="warn">⚠ ${esc(r.erro || 'falhou')}</span>`; $('#atuGo').disabled = $('#atuVer').disabled = false; return; }
@@ -1493,7 +1739,7 @@ async function perfilEditor(sub){
   PF.filamentos = [casa('#pfFil1', PF.filamentos[0]), casa('#pfFil2', PF.filamentos[1], true)].filter(Boolean);
   if (JSON.stringify(PF) !== antes) return perfilEditor(sub);
   $('#pfAplicar').onclick = async () => {
-    if (!confirm('Aplicar este perfil? O fatiador vai refazer TODOS os arquivos com ele (pode levar horas). Os resultados antigos ficam guardados.')) return;
+    if (!await confirmar('Aplicar este perfil? O fatiador vai refazer TODOS os arquivos com ele (pode levar horas). Os resultados antigos ficam guardados.')) return;
     const body = {...PF, filamentos: PF.filamentos.filter(Boolean)};
     const res = await post('/api/perfis', body);
     $('#pfMsg').textContent = res.ok ? `✓ Perfil aplicado (assinatura ${res.assinatura}). Rode “Fatiar o que falta” em Executar para recalcular.` : '⚠ ' + res.erro;
@@ -1525,16 +1771,16 @@ function menuEditor(sub){
   sub.querySelectorAll('[data-nm]').forEach(i => i.onchange = () => { R[+i.dataset.nm][1] = i.value.trim() || 'Sem nome'; re(); });
   sub.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [R[i - 1], R[i]] = [R[i], R[i - 1]]; re(); });
   sub.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [R[i + 1], R[i]] = [R[i], R[i + 1]]; re(); });
-  sub.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const i = +b.dataset.rm; if (!confirm(`Apagar a área “${R[i][1]}”? As categorias dela vão para “Outros”.`)) return; R.splice(i, 1); re(); });
+  sub.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const i = +b.dataset.rm; if (!await confirmar(`Apagar a área “${R[i][1]}”? As categorias dela vão para “Outros”.`)) return; R.splice(i, 1); re(); });
   sub.querySelectorAll('select[data-sec]').forEach(s => s.onchange = () => { const x = s.dataset.sec; R.forEach(g => g[2] = g[2].filter(y => y !== x)); if (+s.value >= 0) R[+s.value][2].push(x); re(); });
-  $('#mnNova').onclick = () => { const n = prompt('Nome da nova área:'); if (n?.trim()) { R.push(['📁', n.trim(), []]); re(); } };
+  $('#mnNova').onclick = async () => { const n = await pedir('Nome da nova área:'); if (n?.trim()) { R.push(['📁', n.trim(), []]); re(); } };
   $('#mnDesfaz').onclick = () => { menuRasc = null; re(); };
   $('#mnAuto').onclick = () => { menuRasc = organizarAuto(); re();
     const n = menuRasc.reduce((a, g) => a + g[2].length, 0), tot = Object.keys(tree).length;
     $('#mnMsg').textContent = `✨ Sugestão: ${menuRasc.length} áreas, ${n} de ${tot} categorias classificadas${n < tot ? ' (o resto fica em “Outros”)' : ''}. Revise e clique em “Salvar menu”.`; };
-  $('#mnPadrao').onclick = () => { if (!confirm('Voltar ao menu padrão?')) return; menuRasc = JSON.parse(JSON.stringify(GRUPOS_PAD)); re(); };
+  $('#mnPadrao').onclick = async () => { if (!await confirmar('Voltar ao menu padrão?')) return; menuRasc = JSON.parse(JSON.stringify(GRUPOS_PAD)); re(); };
   $('#mnSalvar').onclick = () => {
-    const nomes = R.map(g => g[1]); if (new Set(nomes).size !== nomes.length) return alert('Há duas áreas com o mesmo nome.');
+    const nomes = R.map(g => g[1]); if (new Set(nomes).size !== nomes.length) return avisar('Há duas áreas com o mesmo nome.');
     GRUPOS = JSON.parse(JSON.stringify(R)); montaGrupos();
     salvar('menu', {areas: GRUPOS.filter(g => !g[3]), em: new Date().toISOString()});
     if (st.grp && !GRUPOS.some(g => g[1] === st.grp)) st.grp = '';
@@ -1565,7 +1811,8 @@ function open(id){
   const files = [...it.f].filter(f => !['.jpg','.jpeg','.png','.webp'].includes(f.e) || !it.imgs.length).sort((a,b) => (MODEL.includes(b.e)||ARCH.includes(b.e)) - (MODEL.includes(a.e)||ARCH.includes(a.e)) || b.s - a.s);
   const kv = [['Categoria', it.sec], ['Subcategoria', it.sub], ['Escala', it.sc], ['Tempo de impressão', it.h ? String(it.h).replace('.',',') + ' h' : ''],
     ['Filamento', it.g ? Math.round(it.g) + ' g' : ''], ['Preenchimento', it.inf], ['Cores', it.ct], ['Tamanho total', it.size ? fmtB(it.size) : ''],
-    ['Preço sugerido', it.pr ? 'R$ ' + it.pr.toFixed(2).replace('.',',') : '']].filter(x => x[1]);
+    ['Preço sugerido', it.pr ? 'R$ ' + it.pr.toFixed(2).replace('.',',') : ''], ['Criado por (3MF)', it.md],
+    ['Nome no projeto 3MF', it.mt && norm(it.mt) !== norm(T(it)) ? it.mt : ''], ['Licença (3MF)', it.ml]].filter(x => x[1]);
   const v3 = primeiro3d(it);
   const idx = list.findIndex(x => x.id === it.id);
   const nArq = files.length + it.arq.length;
@@ -1582,8 +1829,10 @@ function open(id){
       <button class="x" id="close" aria-label="Fechar">×</button>
       ${idx >= 0 ? `<span class="navpos" title="Use as setas ← → do teclado">← ${idx + 1} de ${list.length} →</span>` : ''}
       <div class="crumbs">${esc(it.id)}${it.b ? ' · ' + esc(it.b) : ''}</div>
-      <h3 id="titBox"><span id="tit">${esc(T(it))}</span><button class="ren" id="renBtn" title="Renomear (só no navegador; o arquivo não muda)">✎</button></h3>
-      ${av(it.id).nm ? `<div class="hint" style="margin-top:0">Nome original: ${esc(it.t)}</div>` : ''}
+      <h3 id="titBox"><span id="tit">${esc(T(it))}</span><button class="ren" id="renBtn" title="Renomear (só no navegador; o arquivo não muda)">✎</button>${nomePendente(it) || sugestao(it) ? `<button class="btn revn" id="revBtn" title="Ver a sugestão de nome para este modelo">✨ Revisar nome${nomePendente(it) ? '<span class="nv-ponto"></span>' : ''}</button>` : ''}</h3>
+      ${T(it) !== it.t ? `<div class="hint" style="margin-top:0">Original: ${esc(it.t)}${av(it.id).ns && !av(it.id).nm ? ` · sugestão aceita (${esc(FONTE_NOME[av(it.id).nso] || 'automática')})` : ''} · <a href="#" id="nomeOrig">voltar ao original</a></div>` : ''}
+      <div class="catln" id="catLn"><span>${esc(it.sec)}${it.sub && it.sub !== it.sec ? ' › ' + esc(it.sub.split(' / ').join(' › ')) : ''}</span><button class="ren" id="catBtn" title="Mudar categoria e subcategoria (só no navegador; a pasta não muda)">✎</button>${av(it.id).cat ? `<small>· sua categoria (pasta: ${esc(it.sec0)}) · <a href="#" id="catVolta">voltar à da pasta</a></small>` : ''}</div>
+      <div id="revBox"></div>
       ${it.ok ? '' : '<div class="tag pend" style="display:inline-block;margin-top:4px">Download pendente</div>'}
       <div class="topacts">
         ${v3 && SRV ? `<button class="btn pri" data-orp="${esc(v3.p)}" data-orm="${esc(v3.m)}" title="${esc(v3.n)}">🖨 Abrir no ${esc(FAT)}</button>` : ''}
@@ -1638,6 +1887,12 @@ function open(id){
     i.onblur = () => fim(true);
   };
 
+  if ($('#nomeOrig')) $('#nomeOrig').onclick = e => { e.preventDefault(); const sg = sugestao(it);
+    nomeAplica([[it.id, {nm: '', ns: '', nso: '', nsx: sg?.n || '*'}]], 'Voltou ao nome original'); open(it.id); };
+  if ($('#revBtn')) $('#revBtn').onclick = () => revisarUm(it);
+  $('#catBtn').onclick = () => catEditor($('#catLn'), it.sec, it.sub === it.sec ? '' : it.sub,
+    (sec, sub) => { catSalva([it.id], sec, sub); open(it.id); }, () => open(it.id));
+  if ($('#catVolta')) $('#catVolta').onclick = e => { e.preventDefault(); catSalva([it.id], '', ''); open(it.id); };
   // caminho completo no disco: o arquivo (se o modelo tem um só arquivo de modelo) ou a pasta
   const modelos = it.f.filter(f => MODEL.includes(f.e) || ARCH.includes(f.e)), alvoRel = modelos.length === 1 ? modelos[0].p : it.dir;
   const caminhoAbs = SRV?._kit ? SRV._kit + '/' + alvoRel : decodeURIComponent(new URL(href(alvoRel), location.href).pathname);
@@ -1666,16 +1921,16 @@ async function abrirWeb(i, p, m, bt){
   try {
     const r = await post('/api/preparar', {p, m});
     if (r.erro) throw new Error(r.erro);
-    alert(`${nome} aberto numa aba nova.\n\nO arquivo “${r.arquivo}” está selecionado no ${navigator.platform.startsWith('Win') ? 'Explorer' : 'Finder'}: arraste-o para a página do ${nome}.`
+    avisar(`${nome} aberto numa aba nova.\n\nO arquivo “${r.arquivo}” está selecionado no ${navigator.platform.startsWith('Win') ? 'Explorer' : 'Finder'}: arraste-o para a página do ${nome}.`
       + (limite && r.mb > limite ? `\n\nAtenção: o arquivo tem ${String(r.mb).replace('.', ',')} MB; o ${nome} avisa que acima de ${limite} MB pode ficar lento ou falhar.` : ''));
-  } catch (e) { alert('Não consegui preparar o arquivo: ' + (e.message || e)); }
+  } catch (e) { avisar('Não consegui preparar o arquivo: ' + (e.message || e)); }
   bt.disabled = false; bt.textContent = t;
 }
 async function abrirOrca(p, m, bt){
-  if (!SRV) return alert('Precisa do servidor local (Abrir Navegador.command).');
+  if (!SRV) return avisar('Precisa do servidor local (Abrir Navegador.command).');
   const t = bt.textContent; bt.textContent = 'Abrindo…'; bt.disabled = true;
   try { const r = await (await fetch('/api/orca', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({p, m})})).json();
-    bt.textContent = r.ok ? '✓ Enviado ao ' + (r.fatiador || FATC) : '⚠ ' + (r.erro || 'falhou'); if (r.erro) alert(r.erro); }
+    bt.textContent = r.ok ? '✓ Enviado ao ' + (r.fatiador || FATC) : '⚠ ' + (r.erro || 'falhou'); if (r.erro) avisar(r.erro); }
   catch { bt.textContent = '⚠ falhou'; }
   setTimeout(() => { bt.textContent = t; bt.disabled = false; }, 2500);
 }
@@ -1728,7 +1983,7 @@ document.addEventListener('keydown', e => {
 // ---- ajuda da busca ----
 $('#ajudaBtn').onclick = () => {
   const L = [['caneca time', 'tem as duas palavras (em qualquer ordem)'], ['"caneca de time"', 'frase exata'], ['funko ou pokemon', 'uma OU outra'],
-    ['-funko  ou  não funko', 'sem a palavra'], ['tag="pote monjaro"', 'com a etiqueta (use aspas se tiver espaço)'], ['-tag=venda', 'sem a etiqueta'],
+    ['-funko  ou  não funko', 'sem a palavra'], ['tag="pote monjaro"', 'com a etiqueta (use aspas se tiver espaço)'], ['-tag=venda', 'sem a etiqueta'], ['designer="less design"', 'criado por (do arquivo 3MF)'], ['sem-nome', 'nome genérico ou em outro idioma, sem sugestão (Revisar nomes)'], ['com-sugestao', 'com sugestão de nome para revisar'],
     ['h<2', 'tempo de impressão menor que 2 h (também h>, h<=, h>=)'], ['g<50', 'menos de 50 g de filamento'], ['lucro>15', 'lucro por peça acima de R$ 15'],
     ['custo<10', 'custo de produção abaixo de R$ 10'], ['pq>=80', 'nota “pronto para imprimir” 80 ou mais'], ['mb>100', 'arquivos com mais de 100 MB'],
     ['estrelas>=4', 'que você deu 4 ou 5 estrelas'], ['tri>500000', 'malhas muito detalhadas'], ['monjaro h<3 lucro>10', 'combine à vontade']];
@@ -1748,12 +2003,12 @@ function bulkBar(){
     <input id="bTag" placeholder="etiqueta" style="width:130px" list="bTags"><datalist id="bTags">${[...new Set(Object.values(AV).flatMap(a => a.t || []))].map(t => `<option value="${esc(t)}">`).join('')}</datalist>
     <button class="btn" data-b="tag+">＋ Etiqueta</button><button class="btn" data-b="tag-">− Etiqueta</button><span class="sep"></span>
     <select id="bSt"><option value="">Status…</option>${STATUS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}<option value="-">(limpar status)</option></select>
-    <button class="btn" data-b="fav">❤ Favoritar</button><button class="btn" data-b="prod">🖨 Produção</button><span class="sep"></span>
+    <button class="btn" data-b="fav">❤ Favoritar</button><button class="btn" data-b="prod">🖨 Produção</button><button class="btn" data-b="cat">🗂 Mudar categoria</button><span class="sep"></span><span id="bCat"></span>
     <button class="btn pri" data-b="sair">Concluir</button>`;
   $('#bSt').onchange = e => { const v = e.target.value; if (!v) return; aplicaSel(id => setAv(id, {s: v === '-' ? '' : v}), `Status aplicado`); };
 }
 function aplicaSel(fn, msg){
-  if (!SEL.size) return alert('Selecione modelos primeiro (clique nos cards).');
+  if (!SEL.size) return avisar('Selecione modelos primeiro (clique nos cards).');
   for (const id of SEL) fn(id);
   avInfo(); apply(); bulkBar(); syncMsg('✓ ' + msg + ` em ${SEL.size} modelo(s)`);
 }
@@ -1767,6 +2022,9 @@ $('#bulk').addEventListener('click', e => {
   if (k === 'sair') $('#selBtn').click();
   if (k === 'tag+' && tag) aplicaSel(id => setAv(id, {t: [...new Set([...(av(id).t || []), tag])]}), `Etiqueta “${tag}” adicionada`);
   if (k === 'tag-' && tag) aplicaSel(id => setAv(id, {t: (av(id).t || []).filter(t => t !== tag)}), `Etiqueta “${tag}” removida`);
+  if (k === 'cat') { if (!SEL.size) return avisar('Selecione modelos primeiro (clique nos cards).');
+    const it0 = byId[[...SEL][0]]; catEditor($('#bCat'), it0.sec, it0.sub === it0.sec ? '' : it0.sub,
+      (sec, sub) => { const n = SEL.size; catSalva([...SEL], sec, sub); bulkBar(); syncMsg(`✓ Categoria mudada em ${n} modelo(s)`); }, () => { $('#bCat').innerHTML = ''; }); return; }
   if (k === 'fav') aplicaSel(id => setAv(id, {f: true}), 'Favoritado');
   if (k === 'prod') aplicaSel(id => { const it = byId[id]; PROD.push({i: uid(), id, t: T(it), q: 1, fil: '', d: hoje()}); }, 'Adicionado à produção'), salvar('producao', PROD);
 });
@@ -1838,9 +2096,9 @@ async function fmVigiar(){
 }
 async function fatiarModelo(it){
   const arqs = fatiaveis(it);
-  if (!confirm(`Fatiar de novo ${arqs.length} arquivo(s) de “${T(it)}” com o perfil atual?\n\nRoda em segundo plano (pode levar alguns minutos). Ao terminar, a página recarrega com o tempo, o peso e o preço novos.`)) return;
+  if (!await confirmar(`Fatiar de novo ${arqs.length} arquivo(s) de “${T(it)}” com o perfil atual?\n\nRoda em segundo plano (pode levar alguns minutos). Ao terminar, a página recarrega com o tempo, o peso e o preço novos.`)) return;
   const r = await post('/api/fatiar_modelo', {arquivos: arqs, titulo: T(it), id: it.id}).catch(e => ({erro: String(e)}));
-  if (r.erro) return alert(r.erro);
+  if (r.erro) return avisar(r.erro);
   sessionStorage.setItem('fmRun', r.run); fmVigiar();
 }
 const deep = new URLSearchParams(location.hash.slice(1)).get('m');

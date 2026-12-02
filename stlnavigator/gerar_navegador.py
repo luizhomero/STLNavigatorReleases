@@ -363,6 +363,83 @@ for nivel1 in sorted(os.listdir(dest)):
 items += locais
 print(f'{len(locais)} modelos de pastas próprias (fora do kit e de Pessoais)', flush=True)
 
+# metadados dos 3MF (aba "Projeto" do Snapmaker Orca / Bambu): Title = nome do modelo, Designer = criado por.
+# Lê só o começo de 3D/3dmodel.model (as malhas ficam em outros arquivos ou depois); cache por tamanho + data.
+import html as _html
+from collections import Counter
+META_P = P.dados(dest, 'cache_meta3mf.json')
+try:
+    META = json.load(open(META_P, encoding='utf-8'))
+except Exception:
+    META = {}
+META_NOVO = {}
+_RE_META = re.compile(r'<metadata name="(Title|Designer|License|Description)">(.*?)</metadata>', re.S)
+def _meta_de(fh):
+    with zipfile.ZipFile(fh) as z:
+        nome = next((n for n in z.namelist() if n.lower() == '3d/3dmodel.model'), None)
+        if not nome:
+            return {}
+        with z.open(nome) as m:
+            txt = m.read(131072).decode('utf-8', 'ignore')
+    r = {}
+    for k, v in _RE_META.findall(txt):
+        v = _html.unescape(_html.unescape(v))
+        if k == 'Description':
+            v = re.sub(r'<[^>]+>', ' ', v); v = _html.unescape(v)
+        v = re.sub(r'\s+', ' ', v).strip()
+        if v and v not in ('[]',):
+            r[{'Title': 't', 'Designer': 'd', 'License': 'l', 'Description': 'x'}[k]] = v[:300] if k == 'Description' else v[:160]
+    return r
+def _meta(rel, membro=None):
+    ap = os.path.join(dest, rel)
+    try:
+        st_ = os.stat(ap)
+    except OSError:
+        return {}
+    ch = rel + ('!' + membro if membro else ''); k = [st_.st_size, int(st_.st_mtime)]
+    c = META.get(ch)
+    if c and c.get('k') == k:
+        META_NOVO[ch] = c; return c['r']
+    r = {}
+    try:
+        if membro:
+            with zipfile.ZipFile(ap) as zz, zz.open(membro) as fh:
+                r = _meta_de(fh)
+        else:
+            r = _meta_de(ap)
+    except Exception:
+        r = {}
+    META_NOVO[ch] = {'k': k, 'r': r}
+    return r
+def _meta_item(it):
+    rs = []
+    for f in it['f']:
+        if f['e'] == '.3mf':
+            rs.append(_meta(f['p']))
+        elif f['e'] == '.zip':
+            try:
+                with zipfile.ZipFile(os.path.join(dest, f['p'])) as z:
+                    ms = [i for i in z.infolist() if i.filename.lower().endswith('.3mf') and not i.filename.startswith('__MACOSX')
+                          and i.file_size < 150 * 2**20][:3]
+            except Exception:
+                ms = []
+            rs += [_meta(f['p'], i.filename) for i in ms]
+    rs = [r for r in rs if r]
+    if not rs:
+        return
+    for k, campo in (('t', 'mt'), ('d', 'md'), ('l', 'ml'), ('x', 'mx')):
+        vs = [r[k] for r in rs if r.get(k)]
+        if vs:
+            it[campo] = Counter(vs).most_common(1)[0][0]
+_t = time.time()
+with ThreadPoolExecutor(6) as ex:
+    list(ex.map(_meta_item, items))
+_tmp = META_P + '.tmp'
+json.dump(META_NOVO, open(_tmp, 'w', encoding='utf-8'), ensure_ascii=False)
+os.replace(_tmp, META_P)
+print(f"Metadados 3MF: {sum(1 for i in items if i.get('mt'))} modelos com nome do projeto, "
+      f"{sum(1 for i in items if i.get('md'))} com designer ({time.time() - _t:.0f} s)", flush=True)
+
 # duplicatas e STL ASCII (duplicatas.py) -> painel "Problemas"
 subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(here, 'duplicatas.py'), dest], capture_output=True)  # incremental (cache de CRC)
 DUP = _ld('cache_duplicatas.json')
