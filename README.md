@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.16-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.17-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.16-macOS.zip`
-   - `STLNavigator-0.1.16-Windows.zip`
+   - `STLNavigator-0.1.17-macOS.zip`
+   - `STLNavigator-0.1.17-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,12 +131,13 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.16
+## Novidades da 0.1.17
 
-Correção da tradução em Revisar nomes.
+Controle do servidor: quadro Servidor na página, launcher de duplo clique e link do MakerWorld no detalhe.
 
-- **Revisar nomes › 🌐 A traduzir:** nova aba com a lista dos nomes que vão para a tradução (e o motivo, se a última tentativa falhar).
-- **Correção:** "Traduzir N nome(s)" podia contar um modelo que já tinha nome aceito e não enviar nada, mostrando "Nenhum serviço de tradução respondeu" (bug da 0.1.15).
+- **Quadro Servidor** (Painel › Tarefas › Sistema): endereço, porta, PID, tempo ligado, biblioteca, versão e log; **Reiniciar**, **Desligar** e **Abrir pasta de logs**.
+- **Controle STL Navigator** (pasta `launchers`, duplo clique): iniciar em segundo plano, ver se está ligado, parar e ver o log (`.command` no Mac, `.bat` no Windows).
+- **Link do MakerWorld no detalhe:** botão a partir do `DesignModelId` dos 3MF baixados do MakerWorld, com link exato editável (✎).
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

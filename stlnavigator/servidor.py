@@ -20,7 +20,7 @@ Backup: cada gravação guarda uma cópia em _meus_dados/backup/ (no máximo 1 a
 mantém as 60 últimas) e, 1 vez por dia, copia _meus_dados e os caches caros (fatiamento,
 malhas) para a pasta de backup (config.json › backup_externo) (no disco interno, outro disco = proteção extra).
 """
-import base64, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse, webbrowser, zipfile
+import base64, json, os, platform, re, shutil, subprocess, sys, threading, time, urllib.parse, webbrowser, zipfile
 import tempfile
 if sys.stdout is None or sys.stderr is None:   # pythonw (Windows) não tem console: manda saída para um log
     _log = open(os.path.join(tempfile.gettempdir(), 'stlnavigator-servidor.log'), 'a', encoding='utf-8', buffering=1)
@@ -58,6 +58,33 @@ from tarefas import Tarefas
 import perfis as PERFIS
 import traduzir as TRADUZIR
 TAREFAS = Tarefas(KIT)
+INICIO = time.time()   # para "ligado há …" (o reinício troca o processo e zera)
+
+
+def arquivo_log():
+    """Arquivo para onde a saída do servidor está indo (log do Controle STL Navigator, do pythonw…), se for um arquivo."""
+    try:
+        nome = getattr(sys.stdout, 'name', '')
+        if isinstance(nome, str) and os.path.isfile(nome):
+            return os.path.realpath(nome)
+        if P.MAC:
+            import fcntl
+            nome = fcntl.fcntl(sys.stdout.fileno(), 50, b'\0' * 1024).split(b'\0', 1)[0].decode()   # F_GETPATH
+        elif not P.WIN:
+            nome = os.readlink('/proc/self/fd/1')
+        if nome and os.path.isfile(nome) and not nome.startswith('/dev/'):
+            return nome
+    except Exception:
+        pass
+    return None
+
+
+def estado_servidor():
+    log = arquivo_log()
+    return {'pid': os.getpid(), 'porta': PORTA, 'endereco': f'http://127.0.0.1:{PORTA}', 'inicio': INICIO,
+            'agora': time.time(), 'biblioteca': KIT, 'versao': ATUALIZAR.local(), 'python': platform.python_version(),
+            'log': log, 'pasta_logs': os.path.dirname(log) if log else P.dados(KIT, 'logs'),
+            'tarefas': [i for i in TAREFAS.jobs if TAREFAS.rodando(i)]}
 os.makedirs(BKP_DIR, exist_ok=True)
 
 
@@ -180,6 +207,8 @@ class H(SimpleHTTPRequestHandler):
             return self._json(ATUALIZAR.verificar(KIT) if q.get('verificar') else ATUALIZAR.ultima(KIT))
         if u.path == '/api/traduzir':   # traduções já feitas (cache); nada sai do computador
             return self._json(TRADUZIR.cache(KIT))
+        if u.path == '/api/servidor':   # quadro Servidor (Painel › Tarefas › Sistema)
+            return self._json(estado_servidor())
         if u.path == '/api/ia':   # estado da chave do Gemini (nunca a chave em si)
             return self._json(TRADUZIR.estado_ia(KIT))
         if u.path == '/api/novidades':   # menu Novidades (lido do CHANGELOG.md)
@@ -251,6 +280,27 @@ class H(SimpleHTTPRequestHandler):
                 if r.get('ok'):   # recarrega o código novo (o navegador espera e recarrega a página)
                     threading.Timer(1.0, lambda: primeiro_uso.reiniciar_servidor(KIT, PORTA)).start()
                 return self._json(r, 200 if r.get('ok') else 409)
+            if u.path == '/api/servidor':   # reiniciar | desligar | logs
+                acao = corpo.get('acao')
+                if acao == 'logs':
+                    pasta = estado_servidor()['pasta_logs']; os.makedirs(pasta, exist_ok=True)
+                    P.revelar(arquivo_log() or pasta)
+                    return self._json({'ok': True, 'pasta': pasta})
+                if acao not in ('reiniciar', 'desligar'):
+                    return self._json({'erro': 'ação inválida'}, 400)
+                for i in [i for i in TAREFAS.jobs if TAREFAS.rodando(i)]:   # não deixa tarefa órfã rodando
+                    TAREFAS.parar(i)
+                TAREFAS.registrar({'tarefa': 'servidor', 'titulo': 'Reiniciar servidor' if acao == 'reiniciar' else 'Desligar servidor',
+                                   'ini': time.time(), 'fim': time.time(), 'status': 'ok', 'resumo': f'pela página (PID {os.getpid()})'})
+
+                def fim():
+                    with TRAVA:   # espera uma gravação em andamento terminar
+                        if acao == 'reiniciar':
+                            primeiro_uso.reiniciar_servidor(KIT, PORTA)
+                        print('Servidor desligado pela página.', flush=True)
+                        os._exit(0)
+                threading.Timer(0.8, fim).start()
+                return self._json({'ok': True, 'acao': acao})
             if u.path == '/api/setup/pasta':
                 return self._json(primeiro_uso.escolher_pasta())
             if u.path == '/api/setup/salvar':

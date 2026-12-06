@@ -303,7 +303,7 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <body>
 <header>
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.16"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.17"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -581,8 +581,8 @@ function caixa({titulo = '', msg = '', ok = 'OK', cancelar = 'Cancelar', perigo 
 }
 const avisar = (msg, titulo) => caixa({msg, titulo, ok: 'Entendi', cancelar: ''});
 function confirmar(msg, o = {}){   // o verbo do começo da pergunta vira o botão ("Apagar esta venda?" → [Apagar])
-  const v = String(msg).match(/^(Apagar|Parar|Substituir|Aceitar|Aplicar|Atualizar|Voltar|Fatiar)\b/);
-  return caixa({msg, ok: v ? v[1] : 'Continuar', perigo: !!v && /Apagar|Parar|Substituir/.test(v[1]), ...o});
+  const v = String(msg).match(/^(Apagar|Parar|Substituir|Aceitar|Aplicar|Atualizar|Voltar|Fatiar|Desligar|Reiniciar)\b/);
+  return caixa({msg, ok: v ? v[1] : 'Continuar', perigo: !!v && /Apagar|Parar|Substituir|Desligar/.test(v[1]), ...o});
 }
 const pedir = (msg, valor = '') => caixa({msg, campo: valor, ok: 'OK'});
 // ---- nomes: original (it.t, nunca muda), sugestão aceita (av.ns) e o seu (av.nm, lápis ✎). Arquivo no disco não muda. ----
@@ -647,6 +647,16 @@ async function traduzirPara(its, msg, umSo){   // envia só os textos dos nomes;
     try { const r = await post('/api/traduzir', {textos: tx.slice(i, i + 60)}); for (const [k, v] of Object.entries(r)) if (v.t) { TRAD[k] = v; delete TRAD_ERRO[k]; feitos++; } else if (v.erro) TRAD_ERRO[k] = v.erro; }
     catch (e) { tx.slice(i, i + 60).forEach(k => TRAD_ERRO[k] = 'servidor não respondeu'); } }
   return {pedidos: tx.length, feitos};
+}
+// página do modelo no site de origem: o link que você colou (✎) ou, se o 3MF veio do MakerWorld (DesignModelId),
+// a busca pelo título original do 3MF, que traz o modelo como 1º resultado (o MakerWorld não abre a página pelo DesignModelId)
+function siteModelo(it){
+  const u = av(it.id).url;
+  if (u) { let h = ''; try { h = new URL(u).hostname.replace(/^www\./, ''); } catch {}
+    return {u, n: /makerworld/.test(h) ? 'MakerWorld' : /printables/.test(h) ? 'Printables' : /thingiverse/.test(h) ? 'Thingiverse' : h || 'Site', exato: true}; }
+  if (!it.mw) return null;
+  const [mid, , reg, tit] = it.mw, dom = /^cn$/i.test(reg) ? 'https://makerworld.com.cn/zh' : 'https://makerworld.com/pt';
+  return {u: `${dom}/search/models?keyword=${encodeURIComponent(tit || it.mt || T(it))}`, n: 'MakerWorld', exato: false, mid};
 }
 // pendente de revisão: sem nome seu nem sugestão aceita, e não recusada
 function nomePendente(it){
@@ -1568,7 +1578,11 @@ async function pnTarefas(){
     const campo = (k, rot, v, pad, ok) => `<label style="display:block;margin:8px 0 3px;font-size:12px;color:var(--ink2)">${rot} ${ok === false ? '<span class="warn">· não encontrado</span>' : ok ? '· ✓ encontrado' : ''}</label>
       <input data-cfg="${k}" value="${esc(v || '')}" placeholder="${esc(pad || '')}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">`;
     const APPS = [['orca_cli','Snapmaker Orca — executável (fatiar pela linha de comando)'],['orca_app','Snapmaker Orca — app (abrir arquivos)'],['orca_perfis_app','Perfis do Orca (pasta do programa)'],['orca_perfis_usuario','Perfis do Orca (seus perfis)'],['openscad','OpenSCAD (miniaturas de STL)']];
-    sub.innerHTML = `<div class="box" id="estiloBox" style="margin-top:0"></div>
+    sub.innerHTML = `<div class="prob" id="srvBox" style="margin-top:0"><b>🖥</b><div style="flex:1"><b>Servidor</b> <span id="srvSt" class="hint">· verificando…</span>
+        <div id="srvInfo" style="font-size:13px;margin-top:4px"></div>
+        <div class="frm" style="margin-top:6px"><button class="btn" id="srvReini">↻ Reiniciar</button><button class="btn" id="srvDesl" style="color:#d64545;border-color:#d64545">⏻ Desligar</button><button class="btn" id="srvLogs">📁 Abrir pasta de logs</button></div>
+        <small class="hint" id="srvMsg">Depois de desligar, esta página para de responder. Para ligar de novo, use o atalho do STL Navigator ou “Controle STL Navigator” na pasta launchers.</small></div></div>
+      <div class="box" id="estiloBox"></div>
       <div class="prob"><b>🌐</b><div style="flex:1"><b>Traduzir nomes em outro idioma</b><br><small>Em Revisar nomes, nomes em chinês, japonês, russo… sem outra fonte de nome são traduzidos online ao abrir (Google Tradutor; se não responder, MyMemory, Google alternativo, Lingva e, se você guardar a chave abaixo, Gemini). Envia só o texto do nome; o resultado fica guardado e continua passando pela revisão. Desligado: há um botão “Traduzir” para usar quando quiser.</small></div>
         <label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input type="checkbox" id="trOpt" ${PREF.traduzir ? 'checked' : ''}> Ligado</label></div>
       <div class="prob" id="iaBox"><b>🔑</b><div style="flex:1"><b>Chave do Gemini (opcional)</b> <span id="iaSt" class="hint"></span><br><small>Última tentativa da tradução, quando os serviços gratuitos não traduzem um nome. Limite fixo de <span id="iaLim">500</span> nomes por dia. A chave fica no cofre do sistema (no Mac, Chaves do macOS; no Windows, criptografada pelo Windows) — nunca no config.json, na biblioteca ou nesta página.</small>
@@ -1602,6 +1616,7 @@ async function pnTarefas(){
       <small class="hint">Pastas em uso agora. Para acrescentar, escreva numa linha nova (outro disco no Mac: /Volumes/&lt;nome do disco&gt;/…; no Finder, ⌥⌘C copia o caminho). Apagar tudo e salvar volta ao padrão do sistema.</small>`;
     sub.querySelector('[data-cfg="fatiador"]').onchange = ev => { $('#fatOutro').hidden = ev.target.value !== 'personalizado'; };
     cardAtualizar(); estiloBox();
+    servidorBox();
     $('#trOpt').onchange = e => { PREF.traduzir = e.target.checked; salvar('prefs', PREF); };
     const iaMostra = st => {
       $('#iaLim').textContent = st.limite;
@@ -1656,6 +1671,35 @@ async function pnTarefas(){
 }
 let tarefaSub = 'acoes';
 // ---- atualizações do STL Navigator (git pull ou zip do GitHub) ----
+// Quadro Servidor (Painel › Tarefas › Sistema): endereço, PID, tempo ligado, reiniciar, desligar e pasta de logs
+const tempoLigado = seg => { seg = Math.max(0, Math.round(seg)); const d = Math.floor(seg / 86400), h = Math.floor(seg % 86400 / 3600), m = Math.floor(seg % 3600 / 60);
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : m ? `${m} min` : `${seg} s`; };
+async function servidorBox() {
+  if (!$('#srvBox')) return;
+  let s; try { s = await (await fetch('/api/servidor', {cache:'no-store'})).json(); } catch { $('#srvSt').textContent = '· não respondeu'; return; }
+  const lin = (r, v) => `<div style="display:flex;gap:8px;padding:2px 0"><span style="color:var(--ink2);width:105px;flex:none">${r}</span><span style="min-width:0;overflow-wrap:anywhere">${v}</span></div>`;
+  $('#srvSt').innerHTML = `· <span style="color:var(--acc)">● ligado há ${tempoLigado(s.agora - s.inicio)}</span>`;
+  $('#srvInfo').innerHTML = lin('Endereço', `<code>${esc(s.endereco)}</code> <button class="xb" id="srvCopiar" title="Copiar endereço">📋</button>`)
+    + lin('Porta · PID', `${s.porta} · ${s.pid}`) + lin('Biblioteca', `<code>${esc(s.biblioteca)}</code>`)
+    + lin('Versão', `${esc(s.versao)} · Python ${esc(s.python)}`) + lin('Log', s.log ? `<code>${esc(s.log)}</code>` : '<small class="hint">a saída não vai para arquivo (servidor aberto num Terminal ou pelo atalho)</small>');
+  $('#srvCopiar').onclick = async () => { try { await navigator.clipboard.writeText(s.endereco); $('#srvMsg').textContent = '✓ Endereço copiado.'; } catch { $('#srvMsg').textContent = s.endereco; } };
+  const tarefasTxt = s.tarefas.length ? `\n\n${s.tarefas.length} tarefa(s) em andamento (${s.tarefas.join(', ')}) serão paradas.` : '';
+  $('#srvLogs').onclick = async () => { const r = await post('/api/servidor', {acao:'logs'}); $('#srvMsg').textContent = r.ok ? `Pasta aberta: ${r.pasta}` : '⚠ ' + (r.erro || 'falhou'); };
+  $('#srvDesl').onclick = async () => {
+    if (!await confirmar(`Desligar o servidor?\n\nA página fica sem resposta até você ligá-lo de novo (atalho do STL Navigator ou “Controle STL Navigator”).${tarefasTxt}`)) return;
+    await post('/api/servidor', {acao:'desligar'}).catch(() => {});
+    $('#srvSt').innerHTML = '· <span class="warn">desligado</span>'; $('#srvMsg').textContent = 'Servidor desligado. Pode fechar esta aba.';
+    $('#srvReini').disabled = $('#srvDesl').disabled = $('#srvLogs').disabled = true;
+  };
+  $('#srvReini').onclick = async () => {
+    if (!await confirmar(`Reiniciar o servidor? Leva alguns segundos; a página recarrega sozinha. Seus dados não mudam.${tarefasTxt}`)) return;
+    await post('/api/servidor', {acao:'reiniciar'}).catch(() => {});
+    $('#srvSt').textContent = '· reiniciando…';
+    for (let i = 0; i < 60; i++) { await new Promise(x => setTimeout(x, 1000));
+      try { const x = await (await fetch('/api/servidor', {cache:'no-store'})).json(); if (x.inicio !== s.inicio) { location.reload(); return; } } catch {} }
+    $('#srvSt').innerHTML = '· <span class="warn">não voltou em 60 s</span>'; $('#srvMsg').textContent = 'Use o “Controle STL Navigator” para ver o log e ligar de novo.';
+  };
+}
 async function cardAtualizar(verificar){
   const box = $('#atuCard'); if (!box) return;
   box.innerHTML = `<div class="prob"><b>🔄</b><div style="flex:1">${verificar ? 'Verificando…' : 'Carregando…'}</div></div>`;
@@ -1814,7 +1858,9 @@ function open(id){
   const kv = [['Categoria', it.sec], ['Subcategoria', it.sub], ['Escala', it.sc], ['Tempo de impressão', it.h ? String(it.h).replace('.',',') + ' h' : ''],
     ['Filamento', it.g ? Math.round(it.g) + ' g' : ''], ['Preenchimento', it.inf], ['Cores', it.ct], ['Tamanho total', it.size ? fmtB(it.size) : ''],
     ['Preço sugerido', it.pr ? 'R$ ' + it.pr.toFixed(2).replace('.',',') : ''], ['Criado por (3MF)', it.md],
-    ['Nome no projeto 3MF', it.mt && norm(it.mt) !== norm(T(it)) ? it.mt : ''], ['Licença (3MF)', it.ml]].filter(x => x[1]);
+    ['Nome no projeto 3MF', it.mt && norm(it.mt) !== norm(T(it)) ? it.mt : ''], ['Licença (3MF)', it.ml],
+    ['Origem (3MF)', it.mw ? `MakerWorld · modelo ${it.mw[0]}${it.mw[1] ? ' · perfil ' + it.mw[1] : ''}` : '']].filter(x => x[1]);
+  const site = siteModelo(it);
   const v3 = primeiro3d(it);
   const idx = list.findIndex(x => x.id === it.id);
   const nArq = files.length + it.arq.length;
@@ -1844,6 +1890,8 @@ function open(id){
         ${SRV ? `<button class="btn" id="finder">${icone('search')}Mostrar no Finder</button>` : ''}
         <button class="btn" id="copy">${icone('copy')}Copiar caminho</button>
         ${it.drive ? `<a class="btn" href="${esc(it.drive)}" target="_blank" rel="noopener">Google Drive ↗</a>` : ''}
+        ${site ? `<a class="btn" id="siteBtn" href="${esc(site.u)}" target="_blank" rel="noopener noreferrer" title="${esc(site.exato ? 'Página do modelo: ' + site.u
+          : 'Este 3MF veio do MakerWorld (modelo ' + site.mid + '). Abre a busca pelo título original, que traz o modelo em 1º lugar. Use ✎ para colar o link exato.')}">🌐 ${esc(site.n)} ↗</a><button class="btn" id="siteEd" title="${site.exato ? 'Trocar ou apagar o link da página do modelo' : 'Colar o link exato da página do modelo'}">✎</button>` : ''}
       </div>
       <div class="box" id="fatModSt" hidden style="margin-top:8px"></div>
       <div class="dtabs">${[['geral','Visão geral'],['arq',`Arquivos (${nArq})`],['custo','Custo e venda']].map(([k,l]) => `<button class="pill ${k === abaDet ? 'on' : ''}" data-dt="${k}">${l}</button>`).join('')}</div>
@@ -1903,6 +1951,14 @@ function open(id){
   $('#copy').onclick = e => { navigator.clipboard?.writeText(caminhoAbs); e.target.textContent = 'Copiado ✓'; };
   const revelar = p => fetch('/api/revelar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({p})});
   if ($('#abrirPasta')) $('#abrirPasta').onclick = () => revelar(it.dir);
+  if ($('#siteEd')) $('#siteEd').onclick = async () => {
+    const v = await caixa({titulo: 'Link da página do modelo', msg: 'Cole o endereço da página do modelo (ex.: https://makerworld.com/pt/models/…). Deixe vazio para voltar à busca automática.',
+      campo: av(it.id).url || '', ok: 'Salvar'});
+    if (v === null) return;
+    const u = v.trim();
+    if (u && !/^https?:\/\/\S+$/i.test(u)) return avisar('O link precisa começar com http:// ou https://');
+    setAv(it.id, {url: u}); open(it.id);
+  };
   if ($('#fatMod')) $('#fatMod').onclick = () => fatiarModelo(it);
   if ($('#precoUm')) $('#precoUm').onclick = () => { $('#precoUmMsg').textContent = precoUm(it) ? '✓ Preço gravado na tabela' : 'sem custo para calcular'; open(it.id); };
   fmPintar();

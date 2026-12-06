@@ -282,6 +282,8 @@ def abrir_com(app_chave, arquivo):
 
 
 def revelar(caminho):
+    if os.environ.get('STLNAV_TESTE') == '1':   # testes: não abre Finder/Explorer
+        print('[teste] revelar', caminho, flush=True); return None
     if MAC:
         return subprocess.run(['open', '-R', caminho] if os.path.isfile(caminho) else ['open', caminho])
     if WIN:

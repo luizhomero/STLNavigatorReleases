@@ -365,6 +365,7 @@ print(f'{len(locais)} modelos de pastas próprias (fora do kit e de Pessoais)', 
 
 # metadados dos 3MF (aba "Projeto" do Snapmaker Orca / Bambu): Title = nome do modelo, Designer = criado por.
 # Lê só o começo de 3D/3dmodel.model (as malhas ficam em outros arquivos ou depois); cache por tamanho + data.
+# DesignModelId/DesignProfileId/DesignRegion: 3MF baixado do MakerWorld (vira o botão "MakerWorld" no detalhe).
 import html as _html
 from collections import Counter
 META_P = P.dados(dest, 'cache_meta3mf.json')
@@ -373,7 +374,9 @@ try:
 except Exception:
     META = {}
 META_NOVO = {}
-_RE_META = re.compile(r'<metadata name="(Title|Designer|License|Description)">(.*?)</metadata>', re.S)
+_RE_META = re.compile(r'<metadata name="(Title|Designer|License|Description|DesignModelId|DesignProfileId|DesignRegion)">(.*?)</metadata>', re.S)
+_META_K = {'Title': 't', 'Designer': 'd', 'License': 'l', 'Description': 'x', 'DesignModelId': 'i', 'DesignProfileId': 'p', 'DesignRegion': 'g'}
+_META_VER = 2   # muda quando passa a ler campos novos: refaz o cache
 def _meta_de(fh):
     with zipfile.ZipFile(fh) as z:
         nome = next((n for n in z.namelist() if n.lower() == '3d/3dmodel.model'), None)
@@ -388,7 +391,7 @@ def _meta_de(fh):
             v = re.sub(r'<[^>]+>', ' ', v); v = _html.unescape(v)
         v = re.sub(r'\s+', ' ', v).strip()
         if v and v not in ('[]',):
-            r[{'Title': 't', 'Designer': 'd', 'License': 'l', 'Description': 'x'}[k]] = v[:300] if k == 'Description' else v[:160]
+            r[_META_K[k]] = v[:300] if k == 'Description' else v[:160]
     return r
 def _meta(rel, membro=None):
     ap = os.path.join(dest, rel)
@@ -396,7 +399,7 @@ def _meta(rel, membro=None):
         st_ = os.stat(ap)
     except OSError:
         return {}
-    ch = rel + ('!' + membro if membro else ''); k = [st_.st_size, int(st_.st_mtime)]
+    ch = rel + ('!' + membro if membro else ''); k = [st_.st_size, int(st_.st_mtime), _META_VER]
     c = META.get(ch)
     if c and c.get('k') == k:
         META_NOVO[ch] = c; return c['r']
@@ -431,6 +434,10 @@ def _meta_item(it):
         vs = [r[k] for r in rs if r.get(k)]
         if vs:
             it[campo] = Counter(vs).most_common(1)[0][0]
+    # origem MakerWorld: [id do modelo, id do perfil, região, título original] do 3MF mais comum
+    mws = [(r['i'], r.get('p', ''), r.get('g', ''), r.get('t', '')) for r in rs if re.fullmatch(r'[A-Za-z0-9]{6,40}', r.get('i', ''))]
+    if mws:
+        it['mw'] = list(Counter(mws).most_common(1)[0][0])
 _t = time.time()
 with ThreadPoolExecutor(6) as ex:
     list(ex.map(_meta_item, items))
@@ -438,7 +445,8 @@ _tmp = META_P + '.tmp'
 json.dump(META_NOVO, open(_tmp, 'w', encoding='utf-8'), ensure_ascii=False)
 os.replace(_tmp, META_P)
 print(f"Metadados 3MF: {sum(1 for i in items if i.get('mt'))} modelos com nome do projeto, "
-      f"{sum(1 for i in items if i.get('md'))} com designer ({time.time() - _t:.0f} s)", flush=True)
+      f"{sum(1 for i in items if i.get('md'))} com designer, {sum(1 for i in items if i.get('mw'))} do MakerWorld "
+      f"({time.time() - _t:.0f} s)", flush=True)
 
 # duplicatas e STL ASCII (duplicatas.py) -> painel "Problemas"
 subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(here, 'duplicatas.py'), dest], capture_output=True)  # incremental (cache de CRC)

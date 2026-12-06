@@ -7,6 +7,14 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 Nada ainda.
 
+## 0.1.17 — 06/12/2026 · [nota completa](docs/versoes/0.1.17.md)
+
+Controle do servidor: quadro Servidor na página, launcher de duplo clique e link do MakerWorld no detalhe.
+
+- **Quadro Servidor** (Painel › Tarefas › Sistema): endereço, porta, PID, tempo ligado, biblioteca, versão e log; **Reiniciar**, **Desligar** e **Abrir pasta de logs**.
+- **Controle STL Navigator** (pasta `launchers`, duplo clique): iniciar em segundo plano, ver se está ligado, parar e ver o log (`.command` no Mac, `.bat` no Windows).
+- **Link do MakerWorld no detalhe:** botão a partir do `DesignModelId` dos 3MF baixados do MakerWorld, com link exato editável (✎).
+
 ## 0.1.16 — 02/12/2026 · [nota completa](docs/versoes/0.1.16.md)
 
 Correção da tradução em Revisar nomes.
