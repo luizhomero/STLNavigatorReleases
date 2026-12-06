@@ -32,6 +32,8 @@ def pasta_usuario():
 if EMPACOTADO:
     os.makedirs(pasta_usuario(), exist_ok=True)
 CFG_P = os.path.join(pasta_usuario(), 'config.json') if EMPACOTADO else os.path.join(AQUI, 'config.json')
+if os.environ.get('STLNAV_TESTE') == '1' and os.environ.get('STLNAV_CONFIG'):   # testes: config.json separado
+    CFG_P = os.environ['STLNAV_CONFIG']
 
 
 def padroes(so):
@@ -137,6 +139,7 @@ def _carregar():
     for k in ('downloads', 'importar_de', 'backup_externo'):
         if salvo.get(k):
             cfg[k] = salvo[k]
+    cfg['importar_opcoes'] = salvo.get('importar_opcoes') or {}   # modo por pasta, Lixeira/apagar, zips (importacoes.py)
     if salvo.get('perfil'):   # perfil de fatiamento escolhido (assistente / Painel › Tarefas › Perfil)
         cfg['perfil'] = salvo['perfil']
     for k, v in (salvo.get('apps') or {}).items():

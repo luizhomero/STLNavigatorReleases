@@ -7,6 +7,15 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 Nada ainda.
 
+## 0.1.18 — 06/12/2026 · [nota completa](docs/versoes/0.1.18.md)
+
+Importações: mover em vez de só copiar, copiar sem gastar espaço, liberar espaço sob demanda e registro de tudo.
+
+- **Importações** (Painel › Tarefas › Sistema): modo por pasta — Copiar (padrão), Mover (confere a cópia e tira o original) ou Copiar sem gastar espaço (Mac, mesmo disco); original para a Lixeira (padrão) ou apagado; zips mantidos (padrão) ou movidos para o Kit.
+- **🧹 Liberar espaço:** revisa, por pasta, o que já está no Kit e os zips; você marca e escolhe Lixeira, apagar ou mover o zip para o Kit.
+- **📜 Registro:** toda mudança de configuração e toda remoção, com data, hora, usuário e quem fez.
+- **Correção:** 3MF corrompido nas pastas de importação interrompia o Importar.
+
 ## 0.1.17 — 06/12/2026 · [nota completa](docs/versoes/0.1.17.md)
 
 Controle do servidor: quadro Servidor na página, launcher de duplo clique e link do MakerWorld no detalhe.

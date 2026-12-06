@@ -57,6 +57,7 @@ sys.path.insert(0, AQUI)
 from tarefas import Tarefas
 import perfis as PERFIS
 import traduzir as TRADUZIR
+import importacoes as IMP
 TAREFAS = Tarefas(KIT)
 INICIO = time.time()   # para "ligado há …" (o reinício troca o processo e zera)
 
@@ -207,6 +208,10 @@ class H(SimpleHTTPRequestHandler):
             return self._json(ATUALIZAR.verificar(KIT) if q.get('verificar') else ATUALIZAR.ultima(KIT))
         if u.path == '/api/traduzir':   # traduções já feitas (cache); nada sai do computador
             return self._json(TRADUZIR.cache(KIT))
+        if u.path == '/api/importacoes':   # Sistema › Importações: opções por pasta e o registro (log)
+            return self._json({'opcoes': IMP.opcoes(), 'rotulos': IMP.ROTULO, 'mac': P.MAC,
+                               'pastas': [{'p': p, 'existe': os.path.isdir(p), 'clone': IMP.clone_possivel(p, KIT)} for p in IMP.origens()],
+                               'registro': IMP.registro(KIT, 300), 'log': IMP._log_p(KIT)})
         if u.path == '/api/servidor':   # quadro Servidor (Painel › Tarefas › Sistema)
             return self._json(estado_servidor())
         if u.path == '/api/ia':   # estado da chave do Gemini (nunca a chave em si)
@@ -280,6 +285,25 @@ class H(SimpleHTTPRequestHandler):
                 if r.get('ok'):   # recarrega o código novo (o navegador espera e recarrega a página)
                     threading.Timer(1.0, lambda: primeiro_uso.reiniciar_servidor(KIT, PORTA)).start()
                 return self._json(r, 200 if r.get('ok') else 409)
+            if u.path == '/api/importacoes':   # salvar | varrer | executar (lixeira | apagar | zip_kit)
+                acao = corpo.get('acao')
+                if acao == 'salvar':
+                    return self._json(IMP.salvar_opcoes(KIT, corpo.get('opcoes') or {}))
+                if acao == 'varrer':
+                    return self._json(IMP.varrer(KIT))
+                if acao == 'executar':
+                    ini = time.time(); r = IMP.executar(KIT, corpo.get('itens') or [], corpo.get('como'))
+                    if r.get('ok') and (r['feitos'] or r['pulados']):
+                        TAREFAS.registrar({'tarefa': 'importacoes', 'titulo': 'Liberar espaço (importações)', 'ini': ini, 'fim': time.time(),
+                                           'status': 'ok' if not r['pulados'] else 'erro', 'itens': str(r['feitos']),
+                                           'resumo': f"{IMP.ROTULO.get(corpo.get('como'), 'Zip para o Kit')}: {r['feitos']} arquivo(s), {r['liberado'] / 1e6:.1f} MB"
+                                                     + (f"; {len(r['pulados'])} ficaram" if r['pulados'] else '') + ' · detalhes em _stlnavigator/logs/importacoes.jsonl'})
+                    return self._json(r, 200 if r.get('ok') else 400)
+                if acao == 'abrir_log':
+                    lp = IMP._log_p(KIT); os.makedirs(os.path.dirname(lp), exist_ok=True)
+                    P.revelar(lp if os.path.exists(lp) else os.path.dirname(lp))
+                    return self._json({'ok': True})
+                return self._json({'erro': 'ação inválida'}, 400)
             if u.path == '/api/servidor':   # reiniciar | desligar | logs
                 acao = corpo.get('acao')
                 if acao == 'logs':
@@ -332,7 +356,12 @@ class H(SimpleHTTPRequestHandler):
                 for k, v in (corpo.get('apps') or {}).items():
                     if k in novo.get('apps', {}): novo['apps'][k] = str(v).strip()
                 if 'porta' in corpo: novo['porta'] = int(corpo['porta'] or 8765)
+                antes = P.bruto()
                 P.salvar(novo); P.recarregar()
+                try:
+                    IMP.log_config(KIT, antes, novo)
+                except Exception:
+                    pass
                 TAREFAS.defs = __import__('tarefas').lista(KIT)   # comandos dependem da config
                 return self._json({'ok': True, 'efetiva': P.CFG})
             if u.path == '/api/tarefas':

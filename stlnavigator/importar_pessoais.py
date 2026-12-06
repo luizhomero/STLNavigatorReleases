@@ -3,7 +3,9 @@
 Uso:  python3 importar_pessoais.py "<biblioteca>" [pasta_origem ...]
       (sem origens: ~/Downloads e ~/Documents/Impressao 3D)
 
-- Copia preservando datas (os originais não são alterados nem apagados).
+- Copia preservando datas. O que acontece com o original depende do modo de cada pasta (Painel › Tarefas › Sistema ›
+  Importações; padrão: copiar e não mexer no original): mover = copia, confere o SHA-1 da cópia e manda o original para
+  a Lixeira (ou apaga, se assim escolhido); clonar = clone APFS no Mac (não ocupa espaço novo). Ver importacoes.py.
 - STL/3MF dentro de .zip são extraídos para Pessoais/<origem>/<nome do zip>/.
 - Estrutura: Pessoais/<nome da origem>/<subpastas>/<arquivo>
 - Arquivos com conteúdo idêntico (SHA-1) são copiados uma vez só; repetir o comando
@@ -15,6 +17,7 @@ Uso:  python3 importar_pessoais.py "<biblioteca>" [pasta_origem ...]
 import hashlib, json, os, shutil, subprocess, sys, tempfile, time, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plataforma as P   # Mac / Windows / Linux (config.json)
+import importacoes as IMP
 
 
 dest = os.path.abspath(sys.argv[1])
@@ -24,7 +27,10 @@ thumbs = os.path.join(dest, 'Navegador', 'thumbs')
 cat_p = os.path.join(base, '_pessoais.json')
 os.makedirs(base, exist_ok=True); os.makedirs(thumbs, exist_ok=True)
 EXT = ('.stl', '.3mf')
-NOMES = {'Downloads': 'Downloads', 'Impressao 3D': 'Documentos - Impressao 3D'}
+NOMES = IMP.NOMES
+OPC = IMP.opcoes()
+sair = []        # (caminho, sha1) de originais que saem da origem (pastas em "mover"), depois do catálogo gravado
+zips_kit = []    # .zip que vão inteiros para Pessoais/_originais (pastas em "mover" + zips "mover")
 OPENSCAD = P.CFG['apps']['openscad']
 
 cat = json.load(open(cat_p, encoding='utf-8')) if os.path.exists(cat_p) else []
@@ -141,13 +147,17 @@ def thumb_render(p, out, _tentativa=0):
         if vazio:
             if _tentativa == 0 and p.lower().endswith('.3mf'):
                 stl = os.path.join(td, 'maior.stl')
-                if maior_malha_3mf(p, stl):
+                try:
+                    malha = maior_malha_3mf(p, stl)
+                except Exception:   # 3MF corrompido / não é zip: fica sem miniatura, a importação segue
+                    malha = False
+                if malha:
                     return thumb_render(stl, out, 1)
             return False
         return P.imagem_jpeg(png, out, 480)
 
 
-def importar_zip(zp, src, nome_origem):
+def importar_zip(zp, src, nome_origem):   # noqa: C901
     """Extrai os STL/3MF de um .zip para Pessoais/<origem>/<subpastas>/<nome do zip>/<caminho interno>."""
     n_novos = n_dup = 0
     try:
@@ -190,6 +200,9 @@ novos = dup = 0
 for src in srcs:
     src = os.path.abspath(src)
     nome_origem = NOMES.get(os.path.basename(src), os.path.basename(src))
+    modo = IMP.modo_de(src)
+    if modo != 'copiar':
+        print(f'· {src}: modo “{IMP.ROTULO[modo]}”' + (f' (original → {IMP.ROTULO[OPC["remocao"]]})' if modo == 'mover' else ''), flush=True)
     for root, dirs, files in os.walk(src):
         # pula pastas ocultas, a própria biblioteca e qualquer cópia do STL Navigator (ex.: zip descompactado em Downloads)
         dirs[:] = [d for d in dirs if not d.startswith('.') and os.path.realpath(os.path.join(root, d)) != os.path.realpath(dest)
@@ -201,6 +214,8 @@ for src in srcs:
             if f.lower().endswith('.zip') and not f.startswith('._'):
                 n_novos, n_dup = importar_zip(os.path.join(root, f), src, nome_origem)
                 novos += n_novos; dup += n_dup
+                if modo == 'mover' and OPC['zips'] == 'mover':   # executar() confere se todos os modelos estão no Kit
+                    zips_kit.append(os.path.join(root, f))
                 continue
             if not f.lower().endswith(EXT) or f.startswith('._'):
                 continue
@@ -214,6 +229,8 @@ for src in srcs:
                 c = por_hash[h]
                 if p not in c['origens']:
                     c['origens'].append(p); dup += 1
+                if modo == 'mover':
+                    sair.append((p, h))
                 continue
             rel_sub = os.path.relpath(root, src)
             alvo_dir = os.path.join(base, nome_origem, '' if rel_sub == '.' else rel_sub)
@@ -222,7 +239,7 @@ for src in srcs:
             if os.path.exists(alvo) and sha1(alvo) != h:  # mesmo nome, conteúdo diferente
                 n, e = os.path.splitext(f); alvo = os.path.join(alvo_dir, f'{n} ({h[:6]}){e}')
             if not (os.path.exists(alvo) and sha1(alvo) == h):   # já copiado (ex.: importação interrompida antes)
-                shutil.copy2(p, alvo)
+                IMP.copiar(p, alvo, modo)
             st = os.stat(p)
             c = {'id': 'pes-' + h[:10], 'sha1': h, 'arquivo': os.path.relpath(alvo, dest),
                  'titulo': os.path.splitext(f)[0].replace('+', ' ').replace('_', ' ').strip(),
@@ -230,10 +247,39 @@ for src in srcs:
                  'origens': [p], 'tamanho': st.st_size, 'data': time.strftime('%Y-%m-%d', time.localtime(st.st_mtime)),
                  'ext': os.path.splitext(f)[1].lower()}
             cat.append(c); por_hash[h] = c; novos += 1
+            if modo == 'mover':
+                sair.append((p, h))
 
 # catálogo gravado já aqui: se algo falhar nas miniaturas, a próxima importação não copia tudo de novo
 json.dump(cat, open(cat_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 json.dump(cache_novo, open(cache_p, 'w', encoding='utf-8'), ensure_ascii=False)
+
+# pastas em "mover": o original só sai depois do catálogo gravado e com a cópia no Kit conferida (SHA-1)
+n_sair = liberado = 0
+for p, h in sair:
+    try:
+        if time.time() - os.path.getmtime(p) < IMP.RECENTE:
+            print('· fica (alterado há menos de 5 min):', p, flush=True); continue
+        if sha1(p) != h or not IMP.copia_no_kit(dest, h, por_hash):
+            print('✗ fica (a cópia no Kit não confere):', p, flush=True); continue
+        tam = os.path.getsize(p)
+        IMP.remover(p, OPC['remocao'])
+        k = IMP.copia_no_kit(dest, h, por_hash, conferir=False)
+        IMP.log(dest, {'tipo': 'remocao', 'como': OPC['remocao'], 'arquivo': p, 'tam': tam, 'sha1': h,
+                       'copia_no_kit': os.path.relpath(k, dest) if k else '', 'origem': 'importar'})
+        n_sair += 1; liberado += tam
+    except OSError as e:
+        print('✗ fica (não deu para tirar):', p, '—', e, flush=True)
+for zp in zips_kit:
+    try:
+        r = IMP.executar(dest, [zp], 'zip_kit', origem='importar')
+        for x in r.get('pulados', []):
+            print('· zip fica na origem:', x['p'], '—', x['motivo'], flush=True)
+    except Exception as e:
+        print('✗ zip fica na origem:', zp, '—', e, flush=True)
+if sair:
+    print(f'Originais tirados das pastas em “Mover”: {n_sair} de {len(sair)} '
+          f'({liberado / 1e6:.1f} MB; {"na Lixeira — o espaço volta ao esvaziá-la" if OPC["remocao"] == "lixeira" else "apagados"}). Registro: _stlnavigator/logs/importacoes.jsonl', flush=True)
 
 # miniaturas (só as que faltam)
 sem = 0
