@@ -2,5 +2,7 @@
 psutil>=5.9        # fatiar_u1 / analisar_malhas: vigia de memória
 numpy>=1.26        # analisar_malhas
 trimesh>=4.0       # analisar_malhas: medidas e malha fechada
-pillow>=10         # miniaturas fora do macOS (no Mac usa o sips)
+pillow>=10         # miniaturas fora do macOS (no Mac usa o sips); prévia dos geradores
+manifold3d>=3.0    # geradores (moeda de baioneta): sólidos e extrusão
+shapely>=2.0       # geradores: desenho 2D (cores, contorno, traço mínimo)
 gdown>=5.2         # opcional: kits/central3d (downloads do Google Drive)

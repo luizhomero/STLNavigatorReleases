@@ -5,7 +5,14 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 ## Em desenvolvimento (próximo pacote: 0.2.0 — sai só com os bugs corrigidos e os instaladores .exe/.dmg testados)
 
-Nada ainda.
+## 0.1.19 — 06/12/2026 · [nota completa](docs/versoes/0.1.19.md)
+
+Gerador de moedas: botão 🪙 Criar moeda e página Personalizar, no estilo do MakerWorld.
+
+- **🪙 Criar moeda** no detalhe dos modelos com STL/3MF. Abre a página **Personalizar**, que copia a arte para uma moeda de baioneta (Ø50 × 1,4 mm, até 4 cores), com prévia PNG e 3D, campos por grupo, regerar sozinho, histórico e dicas "Não ficou bom?".
+- **Baixar, abrir no fatiador ou salvar na biblioteca.** As moedas salvas vão para Pessoais › Moedas com o selo **GERADA**, o link para o modelo original e o botão **🪙 Refazer**.
+- **Novas dependências:** manifold3d e shapely, instaladas pelo Atualizar.
+- **Para desenvolvedores:** formato genérico `stlnavigator/geradores/<id>/gerador.json`, rotas `/api/gerador*` e `ferramentas/testar_gerador.py`.
 
 ## 0.1.18 — 06/12/2026 · [nota completa](docs/versoes/0.1.18.md)
 

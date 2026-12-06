@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.18-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.19-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.18-macOS.zip`
-   - `STLNavigator-0.1.18-Windows.zip`
+   - `STLNavigator-0.1.19-macOS.zip`
+   - `STLNavigator-0.1.19-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,14 +131,14 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.18
+## Novidades da 0.1.19
 
-Importações: mover em vez de só copiar, copiar sem gastar espaço, liberar espaço sob demanda e registro de tudo.
+Gerador de moedas: botão 🪙 Criar moeda e página Personalizar, no estilo do MakerWorld.
 
-- **Importações** (Painel › Tarefas › Sistema): modo por pasta — Copiar (padrão), Mover (confere a cópia e tira o original) ou Copiar sem gastar espaço (Mac, mesmo disco); original para a Lixeira (padrão) ou apagado; zips mantidos (padrão) ou movidos para o Kit.
-- **🧹 Liberar espaço:** revisa, por pasta, o que já está no Kit e os zips; você marca e escolhe Lixeira, apagar ou mover o zip para o Kit.
-- **📜 Registro:** toda mudança de configuração e toda remoção, com data, hora, usuário e quem fez.
-- **Correção:** 3MF corrompido nas pastas de importação interrompia o Importar.
+- **🪙 Criar moeda** no detalhe dos modelos com STL/3MF. Abre a página **Personalizar**, que copia a arte para uma moeda de baioneta (Ø50 × 1,4 mm, até 4 cores), com prévia PNG e 3D, campos por grupo, regerar sozinho, histórico e dicas "Não ficou bom?".
+- **Baixar, abrir no fatiador ou salvar na biblioteca.** As moedas salvas vão para Pessoais › Moedas com o selo **GERADA**, o link para o modelo original e o botão **🪙 Refazer**.
+- **Novas dependências:** manifold3d e shapely, instaladas pelo Atualizar.
+- **Para desenvolvedores:** formato genérico `stlnavigator/geradores/<id>/gerador.json`, rotas `/api/gerador*` e `ferramentas/testar_gerador.py`.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

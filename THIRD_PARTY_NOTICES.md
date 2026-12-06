@@ -17,6 +17,8 @@ outros autores, cada um com a sua própria licença.
 | [psutil](https://github.com/giampaolo/psutil) | BSD-3-Clause | vigia de memória no fatiamento e na análise de malhas |
 | [NumPy](https://numpy.org) | BSD-3-Clause (e componentes 0BSD, MIT, Zlib, CC0) | análise de malhas |
 | [trimesh](https://github.com/mikedh/trimesh) | MIT | medidas e verificação de malha fechada |
+| [manifold3d](https://github.com/elalish/manifold) | Apache-2.0 | geradores: sólidos, booleanas e extrusão |
+| [Shapely](https://github.com/shapely/shapely) | BSD-3-Clause | geradores: geometria 2D |
 | [Pillow](https://python-pillow.org) | MIT-CMU (HPND) | miniaturas fora do macOS e geração do ícone |
 | [gdown](https://github.com/wkentaro/gdown) | MIT | opcional: downloads do Google Drive |
 

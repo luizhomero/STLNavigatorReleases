@@ -270,13 +270,22 @@ if os.path.exists(pes_p):
         fl = [{'p': c['arquivo'], 's': os.path.getsize(ap), 'e': c['ext']}]
         m = malha(fl)
         pq, why = nota({}, fl, [], m, pessoal=True)
+        ger = c.get('gerado') or {}
+        if ger:   # feito por um gerador (página Personalizar): diz de onde veio e permite "Refazer"
+            o = ger.get('origem') or {}
+            desc = (f"Gerada pelo STL Navigator ({ger.get('gerador', '')}) a partir de “{o.get('titulo') or o.get('arquivo') or '?'}”"
+                    f"  ·  Arquivo: {os.path.basename(dest)}/{c['arquivo']}")
+        else:
+            desc = ('Cópia na biblioteca: ' + os.path.basename(dest) + '/' + c['arquivo'] + '  ·  Copiado de (original intacto): '
+                    + ' | '.join(o.replace(os.path.expanduser('~'), '~') for o in c['origens']))
         items.append({
             'pq': pq, 'pw': why, 'm': m, 'hot': 0, 'u1': fatiado(fl),
             'id': c['id'], 't': c['titulo'], 'sec': 'Pessoais', 'sub': sub,
-            'b': f"Pessoal · {c['ext'][1:].upper()} · {c['data']}", 'sc': None, 'h': None, 'g': None, 'pr': None,
+            'b': f"{'Gerada' if ger else 'Pessoal'} · {c['ext'][1:].upper()} · {c['data']}", 'sc': None, 'h': None, 'g': None, 'pr': None,
             'inf': None, 'ct': None,
-            'd': 'Cópia na biblioteca: ' + os.path.basename(dest) + '/' + c['arquivo'] + '  ·  Copiado de (original intacto): '
-                 + ' | '.join(o.replace(os.path.expanduser('~'), '~') for o in c['origens']),
+            'd': desc,
+            'gr': {'g': ger.get('gerador'), 'run': ger.get('run'), 'o': (ger.get('origem') or {}).get('id'),
+                   'ot': (ger.get('origem') or {}).get('titulo')} if ger else None,
             'dir': os.path.dirname(c['arquivo']), 'th': c.get('thumb'),
             'f': fl, 'z': [], 'imgs': [],
             'drive': None, 'ok': True, 'data': c['data'],

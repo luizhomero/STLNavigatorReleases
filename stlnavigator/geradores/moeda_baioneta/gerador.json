@@ -1,0 +1,321 @@
+{
+  "id": "moeda_baioneta",
+  "versao": 1,
+  "titulo": "Moeda de baioneta",
+  "botao": "🪙 Criar moeda",
+  "descricao": "Copia a arte de um STL ou 3MF para uma moeda de Ø50 × 1,4 mm com encaixe de baioneta (capa Moto G82 v3): fundo de 1,0 mm + desenho de 0,4 mm, até 4 cores. Para trocar a moeda, gire no sentido anti-horário e tire; para pôr, alinhe os entalhes com as abas, empurre e gire no sentido horário até o clique.",
+  "entradas": [
+    ".stl",
+    ".3mf"
+  ],
+  "grupos": [
+    {
+      "id": "arte",
+      "titulo": "Arte",
+      "campos": [
+        {
+          "id": "objeto",
+          "rotulo": "Objeto do arquivo",
+          "tipo": "objeto",
+          "padrao": "",
+          "ajuda": "Em 3MF com vários objetos (por exemplo, versões alternativas do desenho), qual usar. Automático = o que tem mais partes."
+        },
+        {
+          "id": "diametro",
+          "rotulo": "Tamanho do desenho",
+          "tipo": "numero",
+          "padrao": 45.0,
+          "min": 30.0,
+          "max": 47.0,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "Diâmetro do círculo em que o desenho é encaixado (o contorno entra nesse tamanho)."
+        },
+        {
+          "id": "girar",
+          "rotulo": "Girar",
+          "tipo": "numero",
+          "padrao": 0.0,
+          "min": -180.0,
+          "max": 180.0,
+          "passo": 1.0,
+          "unidade": "°",
+          "ajuda": "Sentido anti-horário. Com a moeda travada na capa, o topo da prévia fica para cima.",
+          "atalhos": [
+            [
+              -90,
+              "↺ 90°"
+            ],
+            [
+              180,
+              "180°"
+            ],
+            [
+              90,
+              "↻ 90°"
+            ]
+          ]
+        },
+        {
+          "id": "espelhar",
+          "rotulo": "Espelhar",
+          "tipo": "bool",
+          "padrao": false,
+          "ajuda": "Para arquivos feitos para imprimir de face para baixo."
+        },
+        {
+          "id": "deslocar_x",
+          "rotulo": "Deslocar na horizontal",
+          "tipo": "numero",
+          "padrao": 0.0,
+          "min": -10.0,
+          "max": 10.0,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "deslocar_y",
+          "rotulo": "Deslocar na vertical",
+          "tipo": "numero",
+          "padrao": 0.0,
+          "min": -10.0,
+          "max": 10.0,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "manter_tudo",
+          "rotulo": "Manter placas e chaveiro",
+          "tipo": "bool",
+          "padrao": false,
+          "ajuda": "Normalmente a bandeja, a placa de fundo e o contorno de chaveiro são descartados e só a arte vai para a moeda."
+        }
+      ]
+    },
+    {
+      "id": "cores",
+      "titulo": "Cores",
+      "campos": [
+        {
+          "id": "fundo",
+          "rotulo": "Cor do fundo",
+          "tipo": "cor_auto",
+          "padrao": "auto",
+          "ajuda": "Automático = a cor da placa descartada; se não houver, a cor mais escura do desenho. O fundo é sempre o filamento 1."
+        },
+        {
+          "id": "trocar_cores",
+          "rotulo": "Trocar cores",
+          "tipo": "mapa_cores",
+          "padrao": {},
+          "ajuda": "Cor encontrada no arquivo → cor que vai na moeda. Cores iguais viram um filamento só."
+        },
+        {
+          "id": "max_cores",
+          "rotulo": "Máximo de filamentos",
+          "tipo": "inteiro",
+          "padrao": 4,
+          "min": 1,
+          "max": 4,
+          "ajuda": "Contando o fundo. Se o desenho tiver mais cores, as de menor área entram na cor mais parecida."
+        },
+        {
+          "id": "contorno",
+          "rotulo": "Contorno em volta do desenho",
+          "tipo": "bool",
+          "padrao": true,
+          "ajuda": "Ajuda o desenho a não sumir no fundo."
+        },
+        {
+          "id": "contorno_largura",
+          "rotulo": "Largura do contorno",
+          "tipo": "numero",
+          "padrao": 0.8,
+          "min": 0.4,
+          "max": 1.6,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "contorno"
+        },
+        {
+          "id": "contorno_cor",
+          "rotulo": "Cor do contorno",
+          "tipo": "cor_auto",
+          "padrao": "auto",
+          "ajuda": "Automático = a cor de maior contraste com o fundo.",
+          "mostrar_se": "contorno"
+        },
+        {
+          "id": "anel",
+          "rotulo": "Anel na borda",
+          "tipo": "bool",
+          "padrao": false
+        },
+        {
+          "id": "anel_cor",
+          "rotulo": "Cor do anel",
+          "tipo": "cor",
+          "padrao": "#FFFFFF",
+          "mostrar_se": "anel"
+        },
+        {
+          "id": "traco_min",
+          "rotulo": "Traço mínimo",
+          "tipo": "numero",
+          "padrao": 0.8,
+          "min": 0.4,
+          "max": 1.2,
+          "passo": 0.05,
+          "unidade": "mm",
+          "ajuda": "Linhas mais finas que isso são engrossadas (0,8 mm = 2 linhas do bico de 0,4)."
+        }
+      ]
+    },
+    {
+      "id": "impressao",
+      "titulo": "Impressão",
+      "campos": [
+        {
+          "id": "ferro",
+          "rotulo": "Passar a ferro o topo",
+          "tipo": "bool",
+          "padrao": true,
+          "ajuda": "Só a última camada (concêntrico, recuo de 0,2 mm): deixa o desenho liso."
+        }
+      ]
+    },
+    {
+      "id": "encaixe",
+      "titulo": "Encaixe (avançado)",
+      "avancado": true,
+      "aviso": "Estas medidas têm que bater com a capa impressa. Só mude se mudou a capa.",
+      "campos": [
+        {
+          "id": "moeda_prof",
+          "rotulo": "Espessura da moeda",
+          "tipo": "numero",
+          "padrao": 1.4,
+          "min": 1.0,
+          "max": 3.0,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "esp_arte",
+          "rotulo": "Altura do desenho",
+          "tipo": "numero",
+          "padrao": 0.4,
+          "min": 0.2,
+          "max": 1.0,
+          "passo": 0.2,
+          "unidade": "mm",
+          "ajuda": "Use múltiplos da altura de camada (0,2 mm)."
+        },
+        {
+          "id": "moeda_diam",
+          "rotulo": "Diâmetro da moeda",
+          "tipo": "numero",
+          "padrao": 50.0,
+          "min": 30.0,
+          "max": 70.0,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "bai_r_topo",
+          "rotulo": "Raio do topo",
+          "tipo": "numero",
+          "padrao": 23.6,
+          "min": 13.0,
+          "max": 34.0,
+          "passo": 0.05,
+          "unidade": "mm",
+          "ajuda": "A parte de cima da moeda passa por dentro das abas da capa."
+        },
+        {
+          "id": "bai_aba_esp",
+          "rotulo": "Espessura da aba",
+          "tipo": "numero",
+          "padrao": 0.9,
+          "min": 0.4,
+          "max": 2.0,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "bai_lug_ang",
+          "rotulo": "Largura das abas da capa",
+          "tipo": "numero",
+          "padrao": 45.0,
+          "min": 20.0,
+          "max": 60.0,
+          "passo": 1.0,
+          "unidade": "°"
+        },
+        {
+          "id": "bai_ressalto",
+          "rotulo": "Ressalto da trava",
+          "tipo": "numero",
+          "padrao": 0.15,
+          "min": 0.0,
+          "max": 0.5,
+          "passo": 0.05,
+          "unidade": "mm",
+          "ajuda": "0 = sem covinha (a moeda não dá o clique)."
+        }
+      ]
+    }
+  ],
+  "dicas": [
+    {
+      "problema": "Sumiu uma parte do desenho",
+      "rotulo": "Manter placas e chaveiro",
+      "params": {
+        "manter_tudo": true
+      }
+    },
+    {
+      "problema": "Veio a versão errada do modelo, ou duas sobrepostas",
+      "rotulo": "Escolher o objeto",
+      "foco": "objeto"
+    },
+    {
+      "problema": "O desenho está de lado ou de cabeça para baixo",
+      "rotulo": "Girar 90°",
+      "somar": {
+        "girar": 90
+      }
+    },
+    {
+      "problema": "O texto aparece invertido",
+      "rotulo": "Espelhar",
+      "alternar": "espelhar"
+    },
+    {
+      "problema": "O fundo ficou na cor errada",
+      "rotulo": "Escolher a cor do fundo",
+      "foco": "fundo"
+    },
+    {
+      "problema": "O contorno atrapalha",
+      "rotulo": "Tirar o contorno",
+      "params": {
+        "contorno": false
+      }
+    },
+    {
+      "problema": "O desenho encosta na borda da moeda",
+      "rotulo": "Tamanho 40 mm",
+      "params": {
+        "diametro": 40.0
+      }
+    }
+  ],
+  "instrucoes": [
+    "Imprima com o desenho para cima: o “passar a ferro” deixa a face de cima lisa.",
+    "PLA ou PETG (sem TPU). Os filamentos 3 e 4 vêm como PLA Silk do perfil: troque no fatiador se precisar.",
+    "Para colocar: alinhe os entalhes da moeda com as abas da capa, empurre e gire no sentido horário (~49°) até o clique. O desenho fica em pé.",
+    "Para tirar: gire no sentido anti-horário e puxe.",
+    "Na primeira moeda, confira no fatiador se as cores e as partes aparecem certas (o 3MF é montado pelo gerador, não salvo pelo fatiador)."
+  ]
+}

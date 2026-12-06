@@ -15,6 +15,8 @@ Rotas:
   POST /api/dados                -> {"chave": "...", "valor": ...}  grava uma chave
   GET  /api/arquivo?p=..&m=..    -> arquivo p (ou o membro m dentro do compactado p)
   POST /api/revelar              -> {"p": "..."} mostra o arquivo no Finder
+  GET  /api/geradores            -> esquemas dos geradores (página Personalizar)
+  GET  /api/gerador/estado|historico|arquivo, POST /api/gerador {acao: gerar|analisar|parar|salvar}  (geradores_srv.py)
 
 Backup: cada gravação guarda uma cópia em _meus_dados/backup/ (no máximo 1 a cada 10 min,
 mantém as 60 últimas) e, 1 vez por dia, copia _meus_dados e os caches caros (fatiamento,
@@ -58,7 +60,9 @@ from tarefas import Tarefas
 import perfis as PERFIS
 import traduzir as TRADUZIR
 import importacoes as IMP
+import geradores_srv as GSRV
 TAREFAS = Tarefas(KIT)
+GERADORES = GSRV.Geradores(KIT)
 INICIO = time.time()   # para "ligado há …" (o reinício troca o processo e zera)
 
 
@@ -220,6 +224,8 @@ class H(SimpleHTTPRequestHandler):
             return self._json(ATUALIZAR.novidades())
         if u.path == '/api/tarefas':
             return self._json(TAREFAS.estado())
+        if u.path == '/api/geradores' or u.path.startswith('/api/gerador/'):
+            return self._gerador_get(u)
         if u.path == '/api/fatiar_modelo':
             return self._json(TAREFAS.estado_modelo())
         if u.path == '/api/perfis':
@@ -248,6 +254,10 @@ class H(SimpleHTTPRequestHandler):
             b = open(f, 'rb').read()
             self.send_response(200); self.send_header('Content-Type', 'image/jpeg'); self.send_header('Content-Length', str(len(b)))
             self.end_headers(); self.wfile.write(b); return
+        if u.path == '/Navegador/gerador.html':   # página Personalizar (geradores): servida do código, como o /setup
+            b = open(os.path.join(AQUI, 'gerador.html'), 'rb').read()
+            self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
         if u.path.startswith('/_meus_dados'):
             return self.send_error(403)
         return super().do_GET()
@@ -445,11 +455,64 @@ class H(SimpleHTTPRequestHandler):
                 p = dentro_do_kit(corpo.get('p', ''))
                 P.revelar(p)
                 return self._json({'ok': True})
+            if u.path == '/api/gerador':
+                return self._gerador_post(corpo)
         except PermissionError:
             return self.send_error(403)
         except Exception as e:
             return self._json({'erro': str(e)}, 500)
         self.send_error(404)
+
+    # ---- geradores (página Personalizar): geradores_srv.py; erros de parâmetro = 400, não encontrado = 404 ----
+    def _gerador_get(self, u):
+        q = urllib.parse.parse_qs(u.query); g = lambda k: (q.get(k) or [''])[0]
+        try:
+            if u.path == '/api/geradores':
+                return self._json({'geradores': GERADORES.lista()})
+            if u.path == '/api/gerador/estado':
+                return self._json(GERADORES.estado(g('g'), g('run')))
+            if u.path == '/api/gerador/historico':
+                return self._json({'historico': GERADORES.historico(g('g'), g('m'), todos=bool(g('todos')))})
+            if u.path == '/api/gerador/arquivo':
+                f = GERADORES.arquivo(g('g'), g('run'), g('n'))
+                tipo = {'.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json; charset=utf-8'}.get(
+                    os.path.splitext(f)[1].lower(), 'application/octet-stream')
+                b = open(f, 'rb').read()
+                self.send_response(200); self.send_header('Content-Type', tipo); self.send_header('Content-Length', str(len(b)))
+                disp = 'attachment' if g('baixar') else 'inline'
+                self.send_header('Content-Disposition', f"{disp}; filename*=UTF-8''" + urllib.parse.quote(os.path.basename(f)))
+                self.end_headers(); self.wfile.write(b); return
+        except GSRV.ESQ.ErroParametro as e:
+            return self._json({'erro': str(e)}, 400)
+        except FileNotFoundError:
+            return self._json({'erro': 'não encontrado'}, 404)
+        return self.send_error(404)
+
+    def _gerador_post(self, corpo):
+        acao, gid = corpo.get('acao'), str(corpo.get('g') or '')
+        try:
+            if acao in ('gerar', 'analisar'):
+                p = dentro_do_kit(str(corpo.get('p') or ''))   # PermissionError (403) se sair da biblioteca
+                r = GERADORES.rodar(gid, acao, p, str(corpo.get('m') or ''), corpo.get('params') or {}, corpo.get('origem') or {})
+                return self._json(r)
+            if acao == 'parar':
+                r = GERADORES.parar()
+                return self._json(r, 200 if 'erro' not in r else 409)
+            if acao == 'salvar':
+                if TAREFAS.rodando('importar'):   # o Importar regrava o mesmo catálogo (Pessoais/_pessoais.json)
+                    return self._json({'erro': 'o Importar está rodando; salve quando ele terminar'}, 409)
+                with TRAVA:
+                    r = GERADORES.salvar(gid, str(corpo.get('run') or ''), str(corpo.get('titulo') or ''))
+                TAREFAS.registrar({'tarefa': 'gerador', 'titulo': f'Salvar na biblioteca ({gid})', 'ini': time.time(), 'fim': time.time(),
+                                   'status': 'ok', 'resumo': r['arquivo'] + ('' if r['novo'] else ' (já estava na biblioteca)')})
+                if r['novo']:   # para a moeda aparecer na lista: roda o "Atualizar navegador" (se já não estiver rodando)
+                    r['atualizando'] = 'erro' not in TAREFAS.rodar('gerar')
+                return self._json(r)
+        except GSRV.ESQ.ErroParametro as e:
+            return self._json({'erro': str(e)}, 400)
+        except FileNotFoundError as e:
+            return self._json({'erro': str(e) or 'não encontrado'}, 404)
+        return self._json({'erro': 'ação inválida'}, 400)
 
     def _setup_html(self):
         b = open(os.path.join(AQUI, 'setup.html'), 'rb').read()
