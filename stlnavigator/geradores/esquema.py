@@ -9,6 +9,10 @@ Tipos de campo:
   cor      "#RRGGBB"                              cor_auto "auto" ou "#RRGGBB"
   texto    string curta (max 200)                 objeto  id de objeto do 3MF ("" = automático)
   mapa_cores  {"#RRGGBB": "#RRGGBB", ...} (no máx. 16 pares)
+  catalogo id de um item do cadastro do gerador ("catalogo" no gerador.json); a página aplica os valores do item
+
+Chaves do gerador: "entradas" (extensões aceitas) e "entrada_opcional" (true = roda sem arquivo; a capa de celular
+só usa arquivo para o desenho da traseira).
 """
 import json
 import os
@@ -91,6 +95,9 @@ def validar(esq, params):
         elif t == 'objeto':
             if not isinstance(v, str) or not re.match(r'^\d{0,9}$', v):
                 raise ErroParametro(f'{c["rotulo"]}: objeto inválido')
+        elif t == 'catalogo':
+            if not isinstance(v, str) or not re.match(r'^[a-z0-9-]{0,60}$', v):
+                raise ErroParametro(f'{c["rotulo"]}: item inválido')
         elif t == 'mapa_cores':
             if not isinstance(v, dict) or len(v) > 16 or not all(
                     isinstance(a, str) and isinstance(b, str) and RE_COR.match(a) and RE_COR.match(b) for a, b in v.items()):

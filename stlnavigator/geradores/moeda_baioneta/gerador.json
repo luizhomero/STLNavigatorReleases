@@ -1,9 +1,9 @@
 {
   "id": "moeda_baioneta",
-  "versao": 1,
+  "versao": 2,
   "titulo": "Moeda de baioneta",
   "botao": "🪙 Criar moeda",
-  "descricao": "Copia a arte de um STL ou 3MF para uma moeda de Ø50 × 1,4 mm com encaixe de baioneta (capa Moto G82 v3): fundo de 1,0 mm + desenho de 0,4 mm, até 4 cores. Para trocar a moeda, gire no sentido anti-horário e tire; para pôr, alinhe os entalhes com as abas, empurre e gire no sentido horário até o clique.",
+  "descricao": "Copia a arte de um STL ou 3MF para uma moeda de Ø50 × 1,6 mm com encaixe de baioneta (capa Moto G82 v4): fundo de 1,2 mm + desenho de 0,4 mm, até 4 cores. Para trocar a moeda, gire no sentido anti-horário e tire; para pôr, alinhe os entalhes com as abas, empurre e gire no sentido horário até o clique.",
   "entradas": [
     ".stl",
     ".3mf"
@@ -188,13 +188,13 @@
       "id": "encaixe",
       "titulo": "Encaixe (avançado)",
       "avancado": true,
-      "aviso": "Estas medidas têm que bater com a capa impressa. Só mude se mudou a capa.",
+      "aviso": "Estas medidas têm que bater com a capa impressa (padrão: capa Moto G82 v4, moeda de 1,6 mm). Só mude se mudou a capa.",
       "campos": [
         {
           "id": "moeda_prof",
           "rotulo": "Espessura da moeda",
           "tipo": "numero",
-          "padrao": 1.4,
+          "padrao": 1.6,
           "min": 1.0,
           "max": 3.0,
           "passo": 0.1,
@@ -236,7 +236,7 @@
           "id": "bai_aba_esp",
           "rotulo": "Espessura da aba",
           "tipo": "numero",
-          "padrao": 0.9,
+          "padrao": 0.8,
           "min": 0.4,
           "max": 2.0,
           "passo": 0.05,
@@ -256,7 +256,7 @@
           "id": "bai_ressalto",
           "rotulo": "Ressalto da trava",
           "tipo": "numero",
-          "padrao": 0.15,
+          "padrao": 0.3,
           "min": 0.0,
           "max": 0.5,
           "passo": 0.05,

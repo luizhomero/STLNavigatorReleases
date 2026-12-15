@@ -1,0 +1,1593 @@
+{
+  "id": "capa_celular",
+  "versao": 1,
+  "titulo": "Capa de celular",
+  "botao": "📱 Criar capa",
+  "descricao": "Capa paramétrica para PLA ou PETG, sem suporte: bumper (encaixe por pressão, aba sobre a tela, cantos reforçados) ou de deslizar (entra por baixo). Traseira com textura, emblema ou encaixe de moeda de baioneta. As medidas do aparelho vêm do cadastro de telefones.",
+  "entradas": [
+    ".svg",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".stl"
+  ],
+  "entrada_opcional": true,
+  "catalogo": {
+    "arquivo": "telefones.json",
+    "padrao": "moto-g82",
+    "titulo": "Telefone",
+    "campos": [
+      "fone_alt",
+      "fone_larg",
+      "fone_esp",
+      "fone_raio",
+      "cam_larg",
+      "cam_alt",
+      "cam_raio",
+      "cam_margem_topo",
+      "cam_margem_lado",
+      "cam_ressalto",
+      "cam_chanfro",
+      "bot_modo",
+      "vol_ini",
+      "vol_fim",
+      "pwr_ini",
+      "pwr_fim",
+      "pwr_alt",
+      "bot_salto",
+      "bot_alt",
+      "bot_fresta",
+      "bot_ressalto",
+      "bot_ini",
+      "bot_fim",
+      "topo_furo",
+      "base_modo",
+      "usb_larg",
+      "usb_alt",
+      "grade_larg",
+      "grade_alt",
+      "grade_x",
+      "base_furo",
+      "cam_bolsao",
+      "bot2_ini",
+      "bot2_fim",
+      "bot2_alt",
+      "esq_ini",
+      "esq_fim",
+      "esq_alt",
+      "topo_x",
+      "grade_lado",
+      "magsafe_cy",
+      "moeda_cy"
+    ]
+  },
+  "grupos": [
+    {
+      "id": "capa",
+      "titulo": "Capa",
+      "campos": [
+        {
+          "id": "telefone",
+          "rotulo": "Telefone",
+          "tipo": "catalogo",
+          "padrao": "moto-g82",
+          "ajuda": "Escolha o aparelho: as medidas do grupo Aparelho vêm do cadastro."
+        },
+        {
+          "id": "telefone_nome",
+          "rotulo": "Nome na capa e no arquivo",
+          "tipo": "texto",
+          "padrao": "Moto G82 / G52",
+          "ajuda": "Nome que vai no arquivo e na prévia."
+        },
+        {
+          "id": "tipo",
+          "rotulo": "Tipo de capa",
+          "tipo": "escolha",
+          "padrao": "bumper",
+          "escolhas": [
+            [
+              "bumper",
+              "Bumper (encaixe por pressão)"
+            ],
+            [
+              "lateral",
+              "De deslizar (entra por baixo)"
+            ]
+          ]
+        },
+        {
+          "id": "material",
+          "rotulo": "Material",
+          "tipo": "escolha",
+          "padrao": "PETG",
+          "escolhas": [
+            [
+              "PETG",
+              "PETG (mais flexível, recomendado)"
+            ],
+            [
+              "PLA",
+              "PLA (mais rígido)"
+            ]
+          ],
+          "ajuda": "Vai no 3MF como tipo de filamento; confira temperatura e perfil no fatiador. TPU não é suportado."
+        },
+        {
+          "id": "cor",
+          "rotulo": "Cor do filamento",
+          "tipo": "cor",
+          "padrao": "#7E57C2",
+          "ajuda": "Vai para o 3MF e para a prévia."
+        },
+        {
+          "id": "saida",
+          "rotulo": "O que gerar",
+          "tipo": "escolha",
+          "padrao": "capa",
+          "escolhas": [
+            [
+              "capa",
+              "Capa inteira"
+            ],
+            [
+              "teste",
+              "Peça de teste (só o topo: câmera e botões)"
+            ],
+            [
+              "teste_moeda",
+              "Teste do encaixe da moeda"
+            ]
+          ],
+          "ajuda": "Imprima a peça de teste antes da capa inteira para conferir câmera e botões gastando pouco filamento."
+        }
+      ]
+    },
+    {
+      "id": "aparelho",
+      "titulo": "Aparelho (medidas)",
+      "avancado": true,
+      "aviso": "Vêm do telefone escolhido. Confira com paquímetro o que estiver como estimado.",
+      "campos": [
+        {
+          "id": "fone_alt",
+          "rotulo": "Altura do aparelho",
+          "tipo": "numero",
+          "padrao": 160.89,
+          "min": 100,
+          "max": 220,
+          "passo": 0.01,
+          "unidade": "mm"
+        },
+        {
+          "id": "fone_larg",
+          "rotulo": "Largura do aparelho",
+          "tipo": "numero",
+          "padrao": 74.46,
+          "min": 50,
+          "max": 110,
+          "passo": 0.01,
+          "unidade": "mm"
+        },
+        {
+          "id": "fone_esp",
+          "rotulo": "Espessura do aparelho",
+          "tipo": "numero",
+          "padrao": 7.99,
+          "min": 5,
+          "max": 15,
+          "passo": 0.01,
+          "unidade": "mm",
+          "ajuda": "Sem o ressalto da câmera."
+        },
+        {
+          "id": "fone_raio",
+          "rotulo": "Raio dos cantos",
+          "tipo": "numero",
+          "padrao": 8.0,
+          "min": 1,
+          "max": 20,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "Visto de frente."
+        },
+        {
+          "id": "cam_larg",
+          "rotulo": "Câmera: largura do recorte",
+          "tipo": "numero",
+          "padrao": 24.0,
+          "min": 5,
+          "max": 90,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "cam_alt",
+          "rotulo": "Câmera: altura do recorte",
+          "tipo": "numero",
+          "padrao": 47.0,
+          "min": 5,
+          "max": 90,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "cam_raio",
+          "rotulo": "Câmera: raio dos cantos",
+          "tipo": "numero",
+          "padrao": 12.0,
+          "min": 0.5,
+          "max": 45,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "Metade da largura = formato pílula."
+        },
+        {
+          "id": "cam_margem_topo",
+          "rotulo": "Câmera: distância do topo",
+          "tipo": "numero",
+          "padrao": 6.0,
+          "min": 0,
+          "max": 80,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "cam_margem_lado",
+          "rotulo": "Câmera: distância da lateral (lado dos botões)",
+          "tipo": "numero",
+          "padrao": 6.0,
+          "min": 0,
+          "max": 80,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "cam_ressalto",
+          "rotulo": "Câmera: quanto sai da traseira do aparelho",
+          "tipo": "numero",
+          "padrao": 1.4,
+          "min": 0,
+          "max": 6,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "Altura do módulo da câmera acima da traseira do aparelho."
+        },
+        {
+          "id": "cam_chanfro",
+          "rotulo": "Câmera: chanfro da borda",
+          "tipo": "numero",
+          "padrao": 0.8,
+          "min": 0,
+          "max": 2,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "cam_bolsao",
+          "rotulo": "Bolsão da câmera por dentro",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": 0,
+          "max": 5,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "Platô da câmera (iPhone Pro): por dentro o recorte é maior que por fora, e a capa segura a borda do platô. 0 = sem bolsão."
+        },
+        {
+          "id": "bot_modo",
+          "rotulo": "Botões",
+          "tipo": "escolha",
+          "padrao": "flex",
+          "escolhas": [
+            [
+              "flex",
+              "Volume + janela no power"
+            ],
+            [
+              "fenda",
+              "Uma fenda aberta"
+            ],
+            [
+              "janelas",
+              "Janelas abertas (botão lateral do iPhone)"
+            ]
+          ],
+          "ajuda": "Janelas: só abre o power (e a 2ª janela, se houver), sem linguetas."
+        },
+        {
+          "id": "vol_ini",
+          "rotulo": "Volume: início (do topo)",
+          "tipo": "numero",
+          "padrao": 25.0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "vol_fim",
+          "rotulo": "Volume: fim (do topo)",
+          "tipo": "numero",
+          "padrao": 44.0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "vol_estilo",
+          "rotulo": "Volume",
+          "tipo": "escolha",
+          "padrao": "linguetas",
+          "mostrar_se": "bot_modo=flex",
+          "escolhas": [
+            [
+              "linguetas",
+              "Botões (linguetas que apertam o volume)"
+            ],
+            [
+              "janela",
+              "Vazado (janela aberta, como o power)"
+            ]
+          ],
+          "ajuda": "Botões: a capa cobre o volume e você aperta pelas linguetas. Vazado: o botão do aparelho fica exposto."
+        },
+        {
+          "id": "vol_alt",
+          "rotulo": "Volume: altura da janela",
+          "tipo": "numero",
+          "padrao": 5.5,
+          "min": 2,
+          "max": 12,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "bot_modo=flex&vol_estilo=janela"
+        },
+        {
+          "id": "pwr_ini",
+          "rotulo": "Power: início (do topo)",
+          "tipo": "numero",
+          "padrao": 50.0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "pwr_fim",
+          "rotulo": "Power: fim (do topo)",
+          "tipo": "numero",
+          "padrao": 65.0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "pwr_alt",
+          "rotulo": "Power: altura da janela",
+          "tipo": "numero",
+          "padrao": 5.5,
+          "min": 2,
+          "max": 12,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "bot2_ini",
+          "rotulo": "2ª janela do lado dos botões: início",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "Do topo do aparelho. Ex.: Camera Control do iPhone. 0 e 0 = sem."
+        },
+        {
+          "id": "bot2_fim",
+          "rotulo": "2ª janela: fim",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "bot2_alt",
+          "rotulo": "2ª janela: altura",
+          "tipo": "numero",
+          "padrao": 5,
+          "min": 2,
+          "max": 12,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "esq_ini",
+          "rotulo": "Abertura do outro lado: início",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "Lado oposto aos botões (iPhone: Ação e volume). Do topo do aparelho. 0 e 0 = sem."
+        },
+        {
+          "id": "esq_fim",
+          "rotulo": "Abertura do outro lado: fim",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "esq_alt",
+          "rotulo": "Abertura do outro lado: altura",
+          "tipo": "numero",
+          "padrao": 6,
+          "min": 2,
+          "max": 12,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "bot_salto",
+          "rotulo": "Quanto o botão sai da lateral",
+          "tipo": "numero",
+          "padrao": 0.6,
+          "min": 0,
+          "max": 2,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "bot_alt",
+          "rotulo": "Altura da lingueta",
+          "tipo": "numero",
+          "padrao": 4.5,
+          "min": 2,
+          "max": 10,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "bot_modo=flex&vol_estilo=linguetas"
+        },
+        {
+          "id": "bot_fresta",
+          "rotulo": "Fresta em volta da lingueta",
+          "tipo": "numero",
+          "padrao": 0.6,
+          "min": 0.3,
+          "max": 1.5,
+          "passo": 0.05,
+          "unidade": "mm",
+          "mostrar_se": "bot_modo=flex&vol_estilo=linguetas"
+        },
+        {
+          "id": "bot_ressalto",
+          "rotulo": "Ressalto externo do volume",
+          "tipo": "numero",
+          "padrao": 0.8,
+          "min": 0,
+          "max": 2,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "bot_modo=flex&vol_estilo=linguetas"
+        },
+        {
+          "id": "bot_lingueta",
+          "rotulo": "Espessura das linguetas do volume",
+          "tipo": "numero",
+          "padrao": 1.0,
+          "min": 0.6,
+          "max": 2.5,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "bot_modo=flex&vol_estilo=linguetas",
+          "ajuda": "Mais fina = botão mais macio. 1,0 mm em PLA/PETG; a versão antiga tinha 1,4 mm (dura demais em PLA)."
+        },
+        {
+          "id": "bot_flex_ext",
+          "rotulo": "Linguetas além do botão",
+          "tipo": "numero",
+          "padrao": 2.0,
+          "min": 0,
+          "max": 6,
+          "passo": 0.5,
+          "unidade": "mm",
+          "mostrar_se": "bot_modo=flex&vol_estilo=linguetas",
+          "ajuda": "As fendas passam das pontas do botão: linguetas mais longas dobram com menos força."
+        },
+        {
+          "id": "bot_raiz",
+          "rotulo": "Largura da raiz das linguetas",
+          "tipo": "numero",
+          "padrao": 3.0,
+          "min": 1.5,
+          "max": 8,
+          "passo": 0.5,
+          "unidade": "mm",
+          "mostrar_se": "bot_modo=flex&vol_estilo=linguetas"
+        },
+        {
+          "id": "bot_ini",
+          "rotulo": "Fenda: início (do topo)",
+          "tipo": "numero",
+          "padrao": 30.0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "bot_fim",
+          "rotulo": "Fenda: fim (do topo)",
+          "tipo": "numero",
+          "padrao": 86.0,
+          "min": 0,
+          "max": 200,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "topo_furo",
+          "rotulo": "Fenda no topo (microfone/P2)",
+          "tipo": "numero",
+          "padrao": 16.0,
+          "min": 0,
+          "max": 60,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "0 = sem fenda."
+        },
+        {
+          "id": "topo_x",
+          "rotulo": "Posição da fenda do topo",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": -35,
+          "max": 35,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "0 = no meio; positivo = para o lado dos botões (vista de frente)."
+        },
+        {
+          "id": "base_modo",
+          "rotulo": "Base (bumper)",
+          "tipo": "escolha",
+          "padrao": "furos",
+          "escolhas": [
+            [
+              "furos",
+              "Furos separados (USB + grades)"
+            ],
+            [
+              "fenda",
+              "Uma abertura única"
+            ]
+          ]
+        },
+        {
+          "id": "usb_larg",
+          "rotulo": "USB: largura",
+          "tipo": "numero",
+          "padrao": 13.0,
+          "min": 5,
+          "max": 30,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "usb_alt",
+          "rotulo": "USB: altura",
+          "tipo": "numero",
+          "padrao": 7.0,
+          "min": 3,
+          "max": 12,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "grade_larg",
+          "rotulo": "Grades: largura",
+          "tipo": "numero",
+          "padrao": 12.0,
+          "min": 0,
+          "max": 30,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "Alto-falante e microfone, dos dois lados do USB. 0 = sem grades."
+        },
+        {
+          "id": "grade_alt",
+          "rotulo": "Grades: altura",
+          "tipo": "numero",
+          "padrao": 3.0,
+          "min": 1,
+          "max": 8,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "grade_x",
+          "rotulo": "Grades: distância do centro",
+          "tipo": "numero",
+          "padrao": 18.0,
+          "min": 5,
+          "max": 40,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "grade_lado",
+          "rotulo": "Grades da base",
+          "tipo": "escolha",
+          "padrao": "ambos",
+          "escolhas": [
+            [
+              "ambos",
+              "Dos dois lados do USB"
+            ],
+            [
+              "botoes",
+              "Só do lado dos botões"
+            ],
+            [
+              "outro",
+              "Só do outro lado"
+            ]
+          ]
+        },
+        {
+          "id": "base_furo",
+          "rotulo": "Abertura única: largura",
+          "tipo": "numero",
+          "padrao": 56.0,
+          "min": 10,
+          "max": 80,
+          "passo": 0.5,
+          "unidade": "mm"
+        },
+        {
+          "id": "magsafe_cy",
+          "rotulo": "Centro do MagSafe (vertical)",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": -60,
+          "max": 60,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "0 = meio do aparelho; positivo = para cima."
+        }
+      ]
+    },
+    {
+      "id": "ajuste",
+      "titulo": "Ajuste e reforço",
+      "avancado": true,
+      "campos": [
+        {
+          "id": "folga_xy",
+          "rotulo": "Folga em volta do aparelho (por lado)",
+          "tipo": "numero",
+          "padrao": 0.25,
+          "min": 0,
+          "max": 1,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "folga_z",
+          "rotulo": "Folga na espessura",
+          "tipo": "numero",
+          "padrao": 0.1,
+          "min": 0,
+          "max": 1,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "parede",
+          "rotulo": "Parede lateral",
+          "tipo": "numero",
+          "padrao": 1.6,
+          "min": 0.8,
+          "max": 4,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "traseira",
+          "rotulo": "Traseira",
+          "tipo": "numero",
+          "padrao": 2.2,
+          "min": 1.2,
+          "max": 5,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "Com moeda: pelo menos a espessura da moeda + 0,4 mm."
+        },
+        {
+          "id": "proteger_camera",
+          "rotulo": "Proteger a câmera",
+          "tipo": "bool",
+          "padrao": true,
+          "ajuda": "Engrossa a traseira quando a câmera sai mais do que ela, para a lente não encostar na mesa."
+        },
+        {
+          "id": "aba",
+          "rotulo": "Aba sobre a tela",
+          "tipo": "numero",
+          "padrao": 0.8,
+          "min": 0,
+          "max": 2,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "PLA 0,5 / PETG 0,8."
+        },
+        {
+          "id": "aba_alt",
+          "rotulo": "Altura da borda acima da tela",
+          "tipo": "numero",
+          "padrao": 0.6,
+          "min": 0,
+          "max": 3,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "aba_perfil",
+          "rotulo": "Perfil da aba",
+          "tipo": "escolha",
+          "padrao": "degrau",
+          "escolhas": [
+            [
+              "degrau",
+              "Degrau (segura o aparelho, chanfro só em cima)"
+            ],
+            [
+              "chanfro",
+              "Chanfro 45° (versão antiga, solta mais fácil)"
+            ]
+          ],
+          "ajuda": "No chanfro a face de baixo da aba é uma rampa: o aparelho sobe por ela e a capa abre. O degrau tem a face de baixo plana."
+        },
+        {
+          "id": "canto_extra",
+          "rotulo": "Reforço nos cantos",
+          "tipo": "numero",
+          "padrao": 1.8,
+          "min": 0,
+          "max": 4,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "0 = sem reforço."
+        },
+        {
+          "id": "canto_bolsao",
+          "rotulo": "Bolsão de ar nos cantos",
+          "tipo": "numero",
+          "padrao": 1.4,
+          "min": 0,
+          "max": 3,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "Amortece quedas. 0 = maciço."
+        },
+        {
+          "id": "pegada",
+          "rotulo": "Nervuras de pegada nas laterais",
+          "tipo": "bool",
+          "padrao": false,
+          "ajuda": "Nervuras verticais nas paredes dos lados (como as capas \"rugged\"), fora das aberturas dos botões."
+        },
+        {
+          "id": "pegada_alt",
+          "rotulo": "Nervuras: quanto saem",
+          "tipo": "numero",
+          "padrao": 1.2,
+          "min": 0.4,
+          "max": 2.5,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "pegada"
+        },
+        {
+          "id": "pegada_larg",
+          "rotulo": "Nervuras: largura",
+          "tipo": "numero",
+          "padrao": 3.6,
+          "min": 1.5,
+          "max": 8,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "pegada"
+        },
+        {
+          "id": "pegada_passo",
+          "rotulo": "Nervuras: distância entre elas",
+          "tipo": "numero",
+          "padrao": 7.2,
+          "min": 3,
+          "max": 20,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "pegada"
+        },
+        {
+          "id": "alivio_cantos",
+          "rotulo": "Fendas de alívio nos cantos",
+          "tipo": "bool",
+          "padrao": false,
+          "ajuda": "Separa as paredes do topo e da base dos cantos: fica mais fácil pôr e tirar (bom para PLA)."
+        },
+        {
+          "id": "alivio_larg",
+          "rotulo": "Largura das fendas de alívio",
+          "tipo": "numero",
+          "padrao": 1.2,
+          "min": 0.6,
+          "max": 3,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "alivio_cantos"
+        },
+        {
+          "id": "alivio_base",
+          "rotulo": "Fenda começa acima do fundo",
+          "tipo": "numero",
+          "padrao": 0.6,
+          "min": 0,
+          "max": 5,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "alivio_cantos"
+        },
+        {
+          "id": "trava_alt",
+          "rotulo": "Trava da capa de deslizar",
+          "tipo": "numero",
+          "padrao": 0.35,
+          "min": 0,
+          "max": 1,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "teste_alt",
+          "rotulo": "Altura da peça de teste",
+          "tipo": "numero",
+          "padrao": 85.0,
+          "min": 30,
+          "max": 160,
+          "passo": 1,
+          "unidade": "mm"
+        }
+      ]
+    },
+    {
+      "id": "traseira",
+      "titulo": "Traseira",
+      "campos": [
+        {
+          "id": "traseira_modo",
+          "rotulo": "Centro da traseira",
+          "tipo": "escolha",
+          "padrao": "moeda",
+          "escolhas": [
+            [
+              "moeda",
+              "Encaixe de moeda"
+            ],
+            [
+              "emblema",
+              "Emblema (fantasminha) em baixo-relevo"
+            ],
+            [
+              "nenhum",
+              "Nada"
+            ]
+          ]
+        },
+        {
+          "id": "aberta",
+          "rotulo": "Traseira aberta",
+          "tipo": "bool",
+          "padrao": false,
+          "ajuda": "Abre quase toda a traseira (ventila o aparelho): fica uma borda, um aro na câmera e, com moeda ou emblema, uma ilha presa por uma barra."
+        },
+        {
+          "id": "aberta_borda",
+          "rotulo": "Borda da traseira aberta",
+          "tipo": "numero",
+          "padrao": 5,
+          "min": 2.5,
+          "max": 20,
+          "passo": 0.5,
+          "unidade": "mm",
+          "mostrar_se": "aberta",
+          "ajuda": "Largura da borda, medida da parede para dentro."
+        },
+        {
+          "id": "aberta_aro",
+          "rotulo": "Aro da câmera e da moeda",
+          "tipo": "numero",
+          "padrao": 5,
+          "min": 2,
+          "max": 15,
+          "passo": 0.5,
+          "unidade": "mm",
+          "mostrar_se": "aberta"
+        },
+        {
+          "id": "aberta_ponte",
+          "rotulo": "Barra que segura a moeda",
+          "tipo": "numero",
+          "padrao": 10,
+          "min": 4,
+          "max": 40,
+          "passo": 0.5,
+          "unidade": "mm",
+          "mostrar_se": "aberta"
+        },
+        {
+          "id": "moeda_fixacao",
+          "rotulo": "Fixação da moeda",
+          "tipo": "escolha",
+          "padrao": "baioneta",
+          "escolhas": [
+            [
+              "baioneta",
+              "Baioneta (gira e trava, trocável)"
+            ],
+            [
+              "cola",
+              "Rebaixo para colar"
+            ]
+          ]
+        },
+        {
+          "id": "moeda_cy",
+          "rotulo": "Posição da moeda (vertical)",
+          "tipo": "numero",
+          "padrao": -18.0,
+          "min": -60,
+          "max": 60,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "0 = meio da capa; negativo = para baixo."
+        },
+        {
+          "id": "textura",
+          "rotulo": "Padrão",
+          "tipo": "escolha",
+          "padrao": "hex",
+          "escolhas": [
+            [
+              "hex",
+              "Hexágonos"
+            ],
+            [
+              "circulos",
+              "Círculos"
+            ],
+            [
+              "diamantes",
+              "Diamantes"
+            ],
+            [
+              "quadrados",
+              "Quadrados"
+            ],
+            [
+              "cruzes",
+              "Cruzes"
+            ],
+            [
+              "blocos",
+              "Blocos (tijolos)"
+            ],
+            [
+              "linhas",
+              "Linhas"
+            ],
+            [
+              "ranhuras",
+              "Ranhuras finas (acabamento da mesa)"
+            ],
+            [
+              "fendas",
+              "Fendas"
+            ],
+            [
+              "ondas",
+              "Ondas (listras)"
+            ],
+            [
+              "celulas",
+              "Células irregulares (girafa)"
+            ],
+            [
+              "paineis",
+              "Painéis grandes"
+            ],
+            [
+              "kumiko",
+              "Kumiko (asanoha japonês)"
+            ],
+            [
+              "aneis",
+              "Anéis entrelaçados (shippo)"
+            ],
+            [
+              "polar",
+              "Polar (anéis)"
+            ],
+            [
+              "nenhuma",
+              "Lisa"
+            ]
+          ],
+          "ajuda": "Ranhuras finas: tamanho fixo (1,1 mm a cada 2,2 mm); use profundidade 0,3 mm e borda 2 mm."
+        },
+        {
+          "id": "textura_modo",
+          "rotulo": "Como o padrão sai",
+          "tipo": "escolha",
+          "padrao": "baixo",
+          "escolhas": [
+            [
+              "baixo",
+              "Baixo-relevo"
+            ],
+            [
+              "vazado",
+              "Vazado (atravessa a traseira)"
+            ],
+            [
+              "inlay",
+              "Colorido (2ª cor, liso)"
+            ],
+            [
+              "trama",
+              "Trama do fatiador (vazado pelo preenchimento)"
+            ]
+          ],
+          "ajuda": "Colorido: as células saem com a 2ª cor, no mesmo nível (precisa de 2 filamentos). Trama: o fatiador deixa o preenchimento à mostra na traseira (modificador no 3MF; o padrão escolhido acima não entra)."
+        },
+        {
+          "id": "cor2",
+          "rotulo": "2ª cor (padrão colorido)",
+          "tipo": "cor",
+          "padrao": "#F4C032"
+        },
+        {
+          "id": "tex_prof",
+          "rotulo": "Profundidade do padrão",
+          "tipo": "numero",
+          "padrao": 0.5,
+          "min": 0,
+          "max": 1.5,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "Baixo-relevo e colorido. O vazado atravessa a traseira."
+        },
+        {
+          "id": "hex_r",
+          "rotulo": "Tamanho da célula",
+          "tipo": "numero",
+          "padrao": 3.2,
+          "min": 1.5,
+          "max": 8,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "hex_parede",
+          "rotulo": "Parede entre células",
+          "tipo": "numero",
+          "padrao": 1.1,
+          "min": 0.6,
+          "max": 3,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "No vazado, use pelo menos 1,2 mm."
+        },
+        {
+          "id": "textura_margem",
+          "rotulo": "Borda cheia em volta do padrão",
+          "tipo": "numero",
+          "padrao": 4.0,
+          "min": 2,
+          "max": 12,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "Faixa lisa junto às paredes; no vazado, 4–6 mm deixa a capa firme."
+        },
+        {
+          "id": "textura_angulo",
+          "rotulo": "Girar o padrão",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": -90,
+          "max": 90,
+          "passo": 5,
+          "unidade": "°",
+          "atalhos": [
+            [
+              -45,
+              "↺ 45°"
+            ],
+            [
+              45,
+              "↻ 45°"
+            ]
+          ],
+          "ajuda": "Linhas a 45° viram listras diagonais."
+        },
+        {
+          "id": "textura_raio",
+          "rotulo": "Arredondar as células",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": 0,
+          "max": 8,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "0 = cantos vivos. Nos painéis e quadrados grandes, 3–5 mm."
+        },
+        {
+          "id": "trama_padrao",
+          "rotulo": "Trama (só no modo trama)",
+          "tipo": "escolha",
+          "padrao": "3dhoneycomb",
+          "escolhas": [
+            [
+              "3dhoneycomb",
+              "Colmeia 3D"
+            ],
+            [
+              "honeycomb",
+              "Colmeia"
+            ],
+            [
+              "gyroid",
+              "Giroide"
+            ],
+            [
+              "grid",
+              "Grade"
+            ],
+            [
+              "triangles",
+              "Triângulos"
+            ]
+          ]
+        },
+        {
+          "id": "trama_densidade",
+          "rotulo": "Densidade da trama",
+          "tipo": "numero",
+          "padrao": 25,
+          "min": 10,
+          "max": 60,
+          "passo": 5,
+          "unidade": "%",
+          "ajuda": "Só no modo trama. 20–30% fica vazado e firme."
+        },
+        {
+          "id": "emb_alt",
+          "rotulo": "Altura do emblema",
+          "tipo": "numero",
+          "padrao": 46.0,
+          "min": 15,
+          "max": 90,
+          "passo": 1,
+          "unidade": "mm"
+        },
+        {
+          "id": "emb_prof",
+          "rotulo": "Profundidade do emblema",
+          "tipo": "numero",
+          "padrao": 0.6,
+          "min": 0.2,
+          "max": 1.5,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "magsafe",
+          "rotulo": "Rebaixo para anel MagSafe (por dentro)",
+          "tipo": "bool",
+          "padrao": false,
+          "ajuda": "Rebaixo para colar um anel magnético adesivo do lado de dentro: o carregador e os acessórios MagSafe grudam através da capa."
+        },
+        {
+          "id": "magsafe_ext",
+          "rotulo": "Anel MagSafe: diâmetro externo",
+          "tipo": "numero",
+          "padrao": 56,
+          "min": 40,
+          "max": 70,
+          "passo": 0.5,
+          "unidade": "mm",
+          "mostrar_se": "magsafe"
+        },
+        {
+          "id": "magsafe_int",
+          "rotulo": "Anel MagSafe: diâmetro interno",
+          "tipo": "numero",
+          "padrao": 46,
+          "min": 30,
+          "max": 65,
+          "passo": 0.5,
+          "unidade": "mm",
+          "mostrar_se": "magsafe"
+        },
+        {
+          "id": "magsafe_prof",
+          "rotulo": "Anel MagSafe: profundidade",
+          "tipo": "numero",
+          "padrao": 0.8,
+          "min": 0.3,
+          "max": 2,
+          "passo": 0.1,
+          "unidade": "mm",
+          "mostrar_se": "magsafe",
+          "ajuda": "A espessura do anel adesivo (costuma ser 0,5–0,8 mm)."
+        }
+      ]
+    },
+    {
+      "id": "desenho",
+      "titulo": "Desenho ou texto na traseira",
+      "campos": [
+        {
+          "id": "arte_fonte",
+          "rotulo": "Desenho",
+          "tipo": "escolha",
+          "padrao": "nenhuma",
+          "escolhas": [
+            [
+              "nenhuma",
+              "Nenhum"
+            ],
+            [
+              "texto",
+              "Texto"
+            ],
+            [
+              "arquivo",
+              "Arquivo (SVG, PNG, JPG ou STL)"
+            ]
+          ],
+          "ajuda": "Arquivo: envie aqui ou abra a capa pelo detalhe de um modelo da biblioteca. SVG dá o contorno mais limpo; PNG com fundo transparente também vai bem."
+        },
+        {
+          "id": "texto",
+          "rotulo": "Texto",
+          "tipo": "texto",
+          "padrao": "",
+          "ajuda": "Use | para quebrar a linha."
+        },
+        {
+          "id": "texto_fonte",
+          "rotulo": "Fonte",
+          "tipo": "escolha",
+          "padrao": "sans",
+          "escolhas": [
+            [
+              "sans",
+              "Sem serifa (negrito)"
+            ],
+            [
+              "arredondada",
+              "Arredondada"
+            ],
+            [
+              "serifa",
+              "Com serifa"
+            ],
+            [
+              "mono",
+              "Máquina de escrever"
+            ]
+          ]
+        },
+        {
+          "id": "arte_modo",
+          "rotulo": "Como o desenho sai",
+          "tipo": "escolha",
+          "padrao": "negativo",
+          "escolhas": [
+            [
+              "negativo",
+              "Negativo (baixo-relevo)"
+            ],
+            [
+              "positivo",
+              "Positivo (o fundo em volta afunda)"
+            ],
+            [
+              "vazado",
+              "Vazado (atravessa a traseira)"
+            ],
+            [
+              "colorido",
+              "Colorido (desenho na 2ª cor)"
+            ],
+            [
+              "colorido_fundo",
+              "Colorido invertido (fundo na 2ª cor)"
+            ]
+          ],
+          "ajuda": "No vazado, letras e partes soltas ganham pontes para não caírem. Os coloridos usam a 2ª cor do grupo Traseira."
+        },
+        {
+          "id": "arte_tam",
+          "rotulo": "Largura do desenho",
+          "tipo": "numero",
+          "padrao": 40,
+          "min": 8,
+          "max": 150,
+          "passo": 1,
+          "unidade": "mm"
+        },
+        {
+          "id": "arte_x",
+          "rotulo": "Posição horizontal",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": -40,
+          "max": 40,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "Vista de trás: positivo = para a direita."
+        },
+        {
+          "id": "arte_y",
+          "rotulo": "Posição vertical",
+          "tipo": "numero",
+          "padrao": -62,
+          "min": -80,
+          "max": 80,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "0 = meio da capa; positivo = para cima."
+        },
+        {
+          "id": "arte_rot",
+          "rotulo": "Girar o desenho",
+          "tipo": "numero",
+          "padrao": 0,
+          "min": -180,
+          "max": 180,
+          "passo": 1,
+          "unidade": "°",
+          "atalhos": [
+            [
+              -90,
+              "↺ 90°"
+            ],
+            [
+              90,
+              "↻ 90°"
+            ]
+          ]
+        },
+        {
+          "id": "arte_prof",
+          "rotulo": "Profundidade do desenho",
+          "tipo": "numero",
+          "padrao": 0.8,
+          "min": 0.2,
+          "max": 2.5,
+          "passo": 0.1,
+          "unidade": "mm",
+          "ajuda": "Negativo, positivo e colorido."
+        },
+        {
+          "id": "arte_margem",
+          "rotulo": "Moldura do positivo",
+          "tipo": "numero",
+          "padrao": 3,
+          "min": 1,
+          "max": 15,
+          "passo": 0.5,
+          "unidade": "mm",
+          "ajuda": "Positivo e colorido invertido: quanto o fundo passa do desenho."
+        },
+        {
+          "id": "arte_ponte",
+          "rotulo": "Largura das pontes (vazado)",
+          "tipo": "numero",
+          "padrao": 1.2,
+          "min": 0.6,
+          "max": 4,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "arte_limiar",
+          "rotulo": "Limiar da imagem",
+          "tipo": "numero",
+          "padrao": 50,
+          "min": 5,
+          "max": 95,
+          "passo": 1,
+          "unidade": "%",
+          "ajuda": "PNG/JPG: o que é mais escuro que isso vira desenho (PNG transparente usa a transparência)."
+        },
+        {
+          "id": "arte_inverter",
+          "rotulo": "Inverter claro/escuro da imagem",
+          "tipo": "bool",
+          "padrao": false
+        },
+        {
+          "id": "arte_stl",
+          "rotulo": "Do STL, usar",
+          "tipo": "escolha",
+          "padrao": "auto",
+          "escolhas": [
+            [
+              "auto",
+              "Automático"
+            ],
+            [
+              "topo",
+              "Só as partes mais altas (o relevo)"
+            ],
+            [
+              "silhueta",
+              "A silhueta inteira"
+            ]
+          ]
+        }
+      ],
+      "arquivo": "arte_fonte"
+    },
+    {
+      "id": "moeda",
+      "titulo": "Encaixe da moeda (avançado)",
+      "avancado": true,
+      "aviso": "Têm que bater com as moedas do gerador de moedas (padrão: baioneta v4, moeda de 1,6 mm).",
+      "campos": [
+        {
+          "id": "moeda_diam",
+          "rotulo": "Diâmetro da moeda",
+          "tipo": "numero",
+          "padrao": 50.0,
+          "min": 30,
+          "max": 70,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "moeda_folga",
+          "rotulo": "Folga no raio",
+          "tipo": "numero",
+          "padrao": 0.3,
+          "min": 0,
+          "max": 1,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "moeda_prof",
+          "rotulo": "Espessura da moeda (profundidade)",
+          "tipo": "numero",
+          "padrao": 1.6,
+          "min": 1.0,
+          "max": 3.0,
+          "passo": 0.1,
+          "unidade": "mm"
+        },
+        {
+          "id": "bai_r_topo",
+          "rotulo": "Raio do topo da moeda",
+          "tipo": "numero",
+          "padrao": 23.6,
+          "min": 13,
+          "max": 34,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "bai_aba_esp",
+          "rotulo": "Espessura da aba da moeda",
+          "tipo": "numero",
+          "padrao": 0.8,
+          "min": 0.4,
+          "max": 2,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "bai_lug_ang",
+          "rotulo": "Largura das abas",
+          "tipo": "numero",
+          "padrao": 45.0,
+          "min": 20,
+          "max": 60,
+          "passo": 1,
+          "unidade": "°"
+        },
+        {
+          "id": "bai_folga_r",
+          "rotulo": "Folga radial",
+          "tipo": "numero",
+          "padrao": 0.35,
+          "min": 0,
+          "max": 1,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "bai_folga_z",
+          "rotulo": "Folga no canal",
+          "tipo": "numero",
+          "padrao": 0.2,
+          "min": 0,
+          "max": 0.6,
+          "passo": 0.05,
+          "unidade": "mm"
+        },
+        {
+          "id": "bai_ressalto",
+          "rotulo": "Ressalto da trava",
+          "tipo": "numero",
+          "padrao": 0.3,
+          "min": 0,
+          "max": 0.6,
+          "passo": 0.05,
+          "unidade": "mm"
+        }
+      ]
+    }
+  ],
+  "dicas": [
+    {
+      "problema": "Ainda não conferiu as medidas no aparelho",
+      "rotulo": "Gerar peça de teste",
+      "params": {
+        "saida": "teste"
+      }
+    },
+    {
+      "problema": "A capa ficou justa demais",
+      "rotulo": "Folga +0,1 mm",
+      "somar": {
+        "folga_xy": 0.1
+      }
+    },
+    {
+      "problema": "A capa ficou frouxa",
+      "rotulo": "Folga −0,05 mm",
+      "somar": {
+        "folga_xy": -0.05
+      }
+    },
+    {
+      "problema": "A câmera ficou fora do recorte",
+      "rotulo": "Ajustar a câmera",
+      "foco": "cam_margem_topo"
+    },
+    {
+      "problema": "Os botões não batem",
+      "rotulo": "Ajustar os botões",
+      "foco": "vol_ini"
+    }
+  ],
+  "instrucoes": [
+    "Imprima com a traseira na mesa, sem suporte. PETG é mais fácil de pôr e tirar; PLA fica mais justo (use aba de 0,5 mm).",
+    "Comece pela peça de teste: confira câmera, botões e o aperto antes da capa inteira.",
+    "Medidas marcadas como estimadas no telefone precisam de conferência com paquímetro.",
+    "Para pôr: encaixe primeiro o lado dos botões e depois pressione o outro lado. A de deslizar entra por baixo."
+  ]
+}

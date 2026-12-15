@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.19-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.20-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.19-macOS.zip`
-   - `STLNavigator-0.1.19-Windows.zip`
+   - `STLNavigator-0.1.20-macOS.zip`
+   - `STLNavigator-0.1.20-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,14 +131,14 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.19
+## Novidades da 0.1.20
 
-Gerador de moedas: botão 🪙 Criar moeda e página Personalizar, no estilo do MakerWorld.
+Calculadora de custos e preços, topo com faixa de ferramentas, moeda de baioneta v4 e gerador de capas de celular (em teste).
 
-- **🪙 Criar moeda** no detalhe dos modelos com STL/3MF. Abre a página **Personalizar**, que copia a arte para uma moeda de baioneta (Ø50 × 1,4 mm, até 4 cores), com prévia PNG e 3D, campos por grupo, regerar sozinho, histórico e dicas "Não ficou bom?".
-- **Baixar, abrir no fatiador ou salvar na biblioteca.** As moedas salvas vão para Pessoais › Moedas com o selo **GERADA**, o link para o modelo original e o botão **🪙 Refazer**.
-- **Novas dependências:** manifold3d e shapely, instaladas pelo Atualizar.
-- **Para desenvolvedores:** formato genérico `stlnavigator/geradores/<id>/gerador.json`, rotas `/api/gerador*` e `ferramentas/testar_gerador.py`.
+- **Topo em duas linhas:** busca e informações em cima; embaixo, uma faixa de ferramentas (ribbon) com grupos — **Criar** (geradores, como 📱 Criar capa), **Vender e produzir** (🧮 Calculadora, ⚙ Custos, 📊 Painel) e **Sistema** (🛠 Tarefas, ✨ Novidades, aviso de versão nova). Botões com ícone em cima e texto embaixo; no celular a faixa rola na horizontal e os rótulos dos grupos somem.
+- **Calculadora de custos e preços:** botão **🧮 Calculadora** no topo (gramas, horas, quantidade, preço e embalagem), com as mesmas contas da aba Custo e venda, e **🧮 Simular na calculadora** no modelo. Taxas das lojas de 12/2026 editáveis faixa por faixa em ⚙ Custos: Mercado Livre com o fixo por faixa ou valor manual, Shopee com a opção vendedor CPF (+R$ 3), novo canal **TikTok Shop** com o Programa de Taxas de Envio. Preço de anúncio exato por faixa. Preço de **lojista** e **desconto por quantidade**. Seção **📦 Embalagem** em cada modelo, com sugestão de caixa conforme a quantidade do pedido, extras e etiqueta. **📋 Copiar orçamento** (para o cliente) e **📋 Copiar resumo** de custos. Taxas: conferir na central do vendedor.
+- **Moeda de baioneta para a capa Moto G82 v4:** as moedas agora têm 1,6 mm (fundo de 1,2 + desenho de 0,4), a aba 0,8 mm e o ressalto da trava 0,30 mm, porque a v3 impressa não girava. As moedas antigas, de 1,4 mm, não servem na capa v4: o **🪙 Refazer** de uma delas volta as medidas do Encaixe ao padrão novo e avisa.
+- **Gerador de capas de celular (em construção):** motor `capa_celular` com a geometria da capa Moto G82 v4 (bumper ou de deslizar, peça de teste, encaixe da moeda), agora com as medidas do aparelho como parâmetros. Os geradores podem rodar sem arquivo de entrada. Cadastro de telefones (Moto G82/G52 e Galaxy A37 5G, cada medida com a origem: oficial, medido ou estimado), com os seus aparelhos salvos à parte e **🔎 Buscar medidas** pelo Gemini, que só sugere. Botão **📱 Criar capa** no topo do navegador: a página mostra de onde vem cada medida (oficial, medida, estimada, alterada), prévia de frente, verso e lado, 3D e Salvar em Pessoais › Capas. Traseira com 14 padrões (hexágonos, ondas, células irregulares, painéis, kumiko, anéis…), girar e arredondar, em baixo-relevo, vazado, colorido (2ª cor) ou trama do fatiador (modificador no 3MF); proteção da câmera e fendas de alívio nos cantos. Desenho na traseira: texto, SVG, PNG/JPG ou STL (enviado pela página ou do modelo), em negativo, positivo, vazado com pontes ou colorido. Botões dos dois lados, 2ª janela (Camera Control), bolsão do platô da câmera e rebaixo para anel MagSafe; cadastro com iPhone 18/17 Pro Max, 18/17 Pro, iPhone 13 e Galaxy S25+ (estimados, a testar). Estilos das capas xt2205: traseira aberta (com ilha para a moeda), nervuras de pegada nas laterais e ranhuras finas na traseira. Depois da impressão de 13/12: aba em degrau (segura o aparelho), linguetas do volume mais macias e ajustáveis, botões do Moto G82 reposicionados. Buscar medidas: escolher os campos e aplicar ao aparelho atual ou criar um cadastro já preenchido; botão 💾 Salvar / editar nos aparelhos do usuário. Volume em botões (linguetas) ou vazado (janela como a do power).
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

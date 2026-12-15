@@ -665,13 +665,13 @@ def autoteste(pasta):
     assert res["tracos_engrossados"] >= 1, "o traço fino de 0,3 mm devia ter sido engrossado"
     z = zipfile.ZipFile(pasta / res["arquivo_3mf"])
     assert {"3D/3dmodel.model", "3D/Objects/moeda.model", "Metadata/model_settings.config"} <= set(z.namelist())
-    # relê o 3MF com o próprio leitor (ida e volta): 1 objeto, fundo + desenho, Ø50 × 1,4
+    # relê o 3MF com o próprio leitor (ida e volta): 1 objeto, fundo + desenho, Ø50 × moeda_prof (1,6 na v4)
     partes, _, objs = ler_3mf(pasta / res["arquivo_3mf"])
     v = np.vstack([p["v"] for p in partes])
     ext = np.ptp(v, axis=0)
     assert len(objs) == 1 and len(partes) == len(res["filamentos"]), (objs, len(partes))
     raio = np.hypot(v[:, 0], v[:, 1]).max()   # os entalhes cortam o círculo: mede o raio, não a largura
-    assert abs(raio - 25.0) < 0.05 and abs(ext[2] - 1.4) < 1e-3, (raio, ext)
+    assert abs(raio - 25.0) < 0.05 and abs(ext[2] - bai.PADRAO["moeda_prof"]) < 1e-3, (raio, ext)
     try:
         esquema.validar(esquema.carregar(GID), {"diametro": 999})
         raise AssertionError("validação deixou passar diâmetro 999")

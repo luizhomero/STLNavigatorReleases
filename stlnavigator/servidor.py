@@ -16,7 +16,8 @@ Rotas:
   GET  /api/arquivo?p=..&m=..    -> arquivo p (ou o membro m dentro do compactado p)
   POST /api/revelar              -> {"p": "..."} mostra o arquivo no Finder
   GET  /api/geradores            -> esquemas dos geradores (página Personalizar)
-  GET  /api/gerador/estado|historico|arquivo, POST /api/gerador {acao: gerar|analisar|parar|salvar}  (geradores_srv.py)
+  GET  /api/gerador/estado|historico|arquivo, POST /api/gerador {acao: gerar|analisar|parar|salvar|enviar_arte}  (geradores_srv.py)
+  GET  /api/gerador/catalogo, POST /api/gerador {acao: catalogo_salvar|catalogo_apagar|buscar_medidas}  (catalogo.py)
 
 Backup: cada gravação guarda uma cópia em _meus_dados/backup/ (no máximo 1 a cada 10 min,
 mantém as 60 últimas) e, 1 vez por dia, copia _meus_dados e os caches caros (fatiamento,
@@ -61,6 +62,7 @@ import perfis as PERFIS
 import traduzir as TRADUZIR
 import importacoes as IMP
 import geradores_srv as GSRV
+import catalogo as CATALOGO
 TAREFAS = Tarefas(KIT)
 GERADORES = GSRV.Geradores(KIT)
 INICIO = time.time()   # para "ligado há …" (o reinício troca o processo e zera)
@@ -471,6 +473,8 @@ class H(SimpleHTTPRequestHandler):
                 return self._json({'geradores': GERADORES.lista()})
             if u.path == '/api/gerador/estado':
                 return self._json(GERADORES.estado(g('g'), g('run')))
+            if u.path == '/api/gerador/catalogo':
+                return self._json(CATALOGO.listar(KIT, g('g')))
             if u.path == '/api/gerador/historico':
                 return self._json({'historico': GERADORES.historico(g('g'), g('m'), todos=bool(g('todos')))})
             if u.path == '/api/gerador/arquivo':
@@ -492,9 +496,19 @@ class H(SimpleHTTPRequestHandler):
         acao, gid = corpo.get('acao'), str(corpo.get('g') or '')
         try:
             if acao in ('gerar', 'analisar'):
-                p = dentro_do_kit(str(corpo.get('p') or ''))   # PermissionError (403) se sair da biblioteca
+                p = str(corpo.get('p') or '')
+                p = dentro_do_kit(p) if p else None   # PermissionError (403) se sair da biblioteca; None = sem entrada
                 r = GERADORES.rodar(gid, acao, p, str(corpo.get('m') or ''), corpo.get('params') or {}, corpo.get('origem') or {})
                 return self._json(r)
+            if acao == 'enviar_arte':
+                return self._json(GERADORES.enviar_arte(gid, corpo.get('nome'), corpo.get('dados')))
+            if acao == 'catalogo_salvar':
+                return self._json(CATALOGO.salvar(KIT, gid, corpo.get('item')))
+            if acao == 'catalogo_apagar':
+                return self._json(CATALOGO.apagar(KIT, gid, str(corpo.get('id') or '')))
+            if acao == 'buscar_medidas':
+                r = CATALOGO.buscar(KIT, gid, corpo.get('nome'))
+                return self._json(r, 200 if r.get('ok') else 502)
             if acao == 'parar':
                 r = GERADORES.parar()
                 return self._json(r, 200 if 'erro' not in r else 409)

@@ -9,7 +9,7 @@
 - Salvar copia o 3MF para <biblioteca>/Pessoais/<pasta do gerador>/ e põe no catálogo Pessoais/_pessoais.json
   (mesmo formato do Importar, com "gerado" = gerador, execução, parâmetros e modelo de origem) e a miniatura em Navegador/thumbs.
 """
-import hashlib, json, os, re, secrets, shutil, subprocess, threading, time
+import base64, hashlib, json, os, re, secrets, shutil, subprocess, threading, time
 import plataforma as P
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -21,8 +21,11 @@ import esquema as ESQ   # noqa: E402
 RE_RUN = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
 MODOS = ('gerar', 'analisar')
 GUARDAR = 150            # rascunhos por gerador (os salvos na biblioteca não saem)
-PASTA_BIB = {'moeda_baioneta': 'Moedas'}   # subpasta em Pessoais para o que for salvo
+PASTA_BIB = {'moeda_baioneta': 'Moedas', 'capa_celular': 'Capas'}   # subpasta em Pessoais para o que for salvo
 
+
+ARTE_MAX = 20 * 1024 * 1024   # arquivo de desenho enviado pela página
+ARTES_GUARDAR = 40
 
 class Ocupado(Exception):
     pass
@@ -55,7 +58,7 @@ class Geradores:
         out = []
         for gid in ESQ.ids():
             try:
-                out.append(ESQ.carregar(gid))
+                out.append(dict(ESQ.carregar(gid), pasta_bib=PASTA_BIB.get(gid, gid)))
             except (OSError, ValueError) as e:
                 print(f'gerador {gid} com gerador.json inválido: {e}', flush=True)
         return out
@@ -67,17 +70,23 @@ class Geradores:
 
     # ---------------------------------------------------------------- rodar
     def rodar(self, gid, modo, entrada, membro, params, origem):
-        """entrada: caminho absoluto já conferido (dentro da biblioteca); membro: arquivo dentro do ZIP/RAR/7Z ou ''."""
+        """entrada: caminho absoluto já conferido (dentro da biblioteca) ou None (só em gerador com "entrada_opcional");
+        membro: arquivo dentro do ZIP/RAR/7Z ou ''."""
         if modo not in MODOS:
             raise ESQ.ErroParametro('modo inválido')
         esq = ESQ.carregar(gid)
         params = ESQ.validar(esq, params)
-        nome_ent = membro or entrada
-        ext = os.path.splitext(nome_ent)[1].lower()
-        if ext not in esq['entradas']:
-            raise ESQ.ErroParametro(f'este gerador aceita {", ".join(esq["entradas"])}')
-        if not os.path.isfile(entrada):
-            raise FileNotFoundError('arquivo não encontrado')
+        if entrada is None:
+            if not esq.get('entrada_opcional'):
+                raise ESQ.ErroParametro('escolha o arquivo de entrada')
+            membro, ext = '', ''
+        else:
+            nome_ent = membro or entrada
+            ext = os.path.splitext(nome_ent)[1].lower()
+            if ext not in esq['entradas']:
+                raise ESQ.ErroParametro(f'este gerador aceita {", ".join(esq["entradas"])}')
+            if not os.path.isfile(entrada):
+                raise FileNotFoundError('arquivo não encontrado')
         with self.trava:
             self._cancelar()
             run = time.strftime('%Y%m%d-%H%M%S-') + secrets.token_hex(2)
@@ -89,14 +98,14 @@ class Geradores:
                     fh.write(P.extrair_membro(entrada, membro))
             else:
                 arq = entrada
-            rel = os.path.relpath(entrada, self.kit)
+            rel = os.path.relpath(entrada, self.kit) if entrada else ''
             _gravar_json(os.path.join(pasta, 'params.json'), params)
             _gravar_json(os.path.join(pasta, 'pedido.json'), {
                 'gerador': gid, 'versao': esq.get('versao'), 'modo': modo, 'ini': time.time(), 'params': params,
                 'origem': {'id': str(origem.get('id') or '')[:200], 'titulo': str(origem.get('titulo') or '')[:300],
                            'arquivo': rel, 'membro': membro}})
-            cmd = [P.venv_python(), '-I', '-X', 'utf8', os.path.join(GER, gid, 'gerar.py'), modo, '--entrada', arq,
-                   '--params', os.path.join(pasta, 'params.json'), '--pasta', pasta]
+            cmd = [P.venv_python(), '-I', '-X', 'utf8', os.path.join(GER, gid, 'gerar.py'), modo,
+                   '--params', os.path.join(pasta, 'params.json'), '--pasta', pasta] + (['--entrada', arq] if arq else [])
             cmd, kw = P.baixa_prioridade(cmd, False)
             log = open(os.path.join(pasta, 'log.txt'), 'w', encoding='utf-8')
             p = subprocess.Popen(cmd, cwd=os.path.join(GER, gid), stdout=log, stderr=subprocess.STDOUT,
@@ -149,6 +158,7 @@ class Geradores:
         r = {'rodando': rodando, 'gerador': gid, 'run': run}
         ped = _ler_json(os.path.join(pasta, 'pedido.json'), {})
         r['modo'] = ped.get('modo'); r['origem'] = ped.get('origem'); r['params'] = ped.get('params'); r['ini'] = ped.get('ini')
+        r['versao'] = ped.get('versao') or 1   # versão do gerador.json usada nessa geração
         if rodando:
             r['segundos'] = round(time.time() - j['ini'], 1)
             return r
@@ -208,6 +218,44 @@ class Geradores:
             if j and j['run'] == run:
                 continue
             shutil.rmtree(os.path.join(pasta, run), ignore_errors=True)
+
+    # ---------------------------------------------------------------- arquivo enviado pela página
+    def enviar_arte(self, gid, nome, dados_b64):
+        """Arquivo do desenho enviado pela página (geradores com "entrada_opcional"): grava em
+        _stlnavigator/geradores/<id>/artes/<sha1>.<ext> e devolve o caminho relativo à biblioteca."""
+        esq = ESQ.carregar(gid)
+        if not esq.get('entrada_opcional'):
+            raise ESQ.ErroParametro('este gerador não recebe arquivo enviado')
+        nome = os.path.basename(str(nome or ''))[:120]
+        ext = os.path.splitext(nome)[1].lower()
+        if ext not in esq['entradas']:
+            raise ESQ.ErroParametro(f'este gerador aceita {", ".join(esq["entradas"])}')
+        try:
+            dados = base64.b64decode(str(dados_b64 or '').split(',', 1)[-1], validate=True)
+        except (ValueError, TypeError):
+            raise ESQ.ErroParametro('arquivo inválido')
+        if not dados:
+            raise ESQ.ErroParametro('arquivo vazio')
+        if len(dados) > ARTE_MAX:
+            raise ESQ.ErroParametro(f'arquivo grande demais (até {ARTE_MAX // (1024 * 1024)} MB)')
+        pasta = os.path.join(self.base, gid, 'artes')
+        os.makedirs(pasta, exist_ok=True)
+        arq = os.path.join(pasta, hashlib.sha1(dados).hexdigest()[:16] + ext)
+        if not os.path.exists(arq):
+            with open(arq + '.tmp', 'wb') as fh:
+                fh.write(dados)
+            os.replace(arq + '.tmp', arq)
+        _gravar_json(arq + '.json', {'nome': nome, 'quando': time.time()})
+        # guarda só os mais recentes
+        velhos = sorted((f for f in os.listdir(pasta) if not f.endswith('.json')),
+                        key=lambda f: os.path.getmtime(os.path.join(pasta, f)))[:-ARTES_GUARDAR]
+        for f in velhos:
+            for x in (f, f + '.json'):
+                try:
+                    os.remove(os.path.join(pasta, x))
+                except OSError:
+                    pass
+        return {'ok': True, 'p': os.path.relpath(arq, self.kit), 'n': nome, 's': len(dados)}
 
     # ---------------------------------------------------------------- salvar na biblioteca
     def salvar(self, gid, run, titulo=''):
