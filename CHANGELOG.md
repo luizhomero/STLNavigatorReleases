@@ -5,6 +5,13 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 ## Em desenvolvimento (próximo pacote: 0.2.0 — sai só com os bugs corrigidos e os instaladores .exe/.dmg testados)
 
+## 0.1.21 — 16/12/2026 · [nota completa](docs/versoes/0.1.21.md)
+
+Janela do modelo nova: resumo ao lado da foto, abas, ampliar, nova aba e tela cheia na foto/3D.
+
+- **Janela do modelo nova (layout de página):** barra fixa com categoria, ‹ N de M ›, **⤢ Ampliar** e **↗ Abrir em nova aba**; foto grande com um **resumo** ao lado (nome, avaliação, descrição, tempo, filamento, custo e preço sugerido); 3 botões principais e o resto em **⋯ Mais**; abas Resumo · Arquivos · Custo e venda · **Detalhes** (dados do 3MF e o caminho da cópia, que saiu da descrição). No celular vira uma coluna.
+- **Foto e 3D do modelo:** botões **⤢ Ampliar a imagem** (ocupa a largura da janela, resumo desce; lembra a escolha) e **⛶ Tela cheia** (duplo clique na foto também; setas passam as fotos; Esc sai). Caixa de progresso do "Fatiar este modelo" com espaçamento melhor.
+
 ## 0.1.20 — 15/12/2026 · [nota completa](docs/versoes/0.1.20.md)
 
 Calculadora de custos e preços, topo com faixa de ferramentas, moeda de baioneta v4 e gerador de capas de celular (em teste).

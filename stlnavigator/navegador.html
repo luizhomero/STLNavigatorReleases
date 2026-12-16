@@ -202,6 +202,69 @@ dialog.caixa{width:min(480px,92vw)}
   .gal .main{min-height:240px}
 }
 .gal .main{position:relative}
+/* detalhe (layout B): barra fixa, foto larga com resumo ao lado, abas embaixo */
+#dlg{width:min(1280px,96vw);height:92vh}
+#dlg[open]{display:flex;flex-direction:column}
+#dlg.amplo{width:98vw;height:96vh;max-width:98vw;max-height:96vh}
+.pagina #dlg{width:100vw;height:100vh;max-width:100vw;max-height:100vh;border-radius:0;box-shadow:none}
+.pagina #dlg::backdrop{background:var(--bg)}
+.dhead{display:flex;align-items:center;gap:6px;padding:8px 12px 8px 18px;border-bottom:1px solid var(--line);flex:none}
+.dhead .catln{margin:0;min-width:0;font-size:13px}
+.dhead .sp{flex:1}
+.dhead .navpos{float:none;margin:0 4px;white-space:nowrap}
+.dnav{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer;display:inline-grid;place-items:center;text-decoration:none;font-size:17px;line-height:1;flex:none;padding:0}
+.dnav:hover:not(:disabled){border-color:var(--acc)}.dnav:disabled{opacity:.35;cursor:default}
+.dcorpo{flex:1;min-height:0;overflow:auto}
+#dlg .dl{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);max-height:none}
+#dlg .gal .main{height:min(58vh,640px);min-height:300px;max-height:none}
+#dlg.amplo .gal .main,.pagina #dlg .gal .main{height:68vh;max-height:none}
+#dlg .gal .main img{max-height:100%}
+/* foto/3D: ampliar dentro da janela (resumo vai para baixo) e tela cheia */
+#dlg .gal{position:relative}
+.galctl{position:absolute;top:12px;right:12px;z-index:4;display:flex;gap:6px}
+.gctl{width:34px;height:34px;border-radius:9px;background:rgba(15,17,21,.72);color:#fff;border:1px solid rgba(255,255,255,.3);cursor:pointer;font-size:17px;line-height:1;display:grid;place-items:center;padding:0;backdrop-filter:blur(4px)}
+.gctl:hover{background:var(--acc);border-color:var(--acc)}
+#dlg.galg .dl{grid-template-columns:1fr}
+#dlg.galg .gal .main{flex:none;height:calc(92vh - 150px)}
+#dlg.galg.amplo .gal .main{height:calc(96vh - 150px)}
+.pagina #dlg.galg .gal .main{height:calc(100vh - 150px)}
+#dlg .gal.cheia{position:fixed;inset:0;z-index:50;background:#0b0c0f}
+#dlg .gal.cheia .main{flex:1;height:auto!important;min-height:0;max-height:none}
+#dlg .gal.cheia #galAmp{display:none}
+#dlg .info{overflow:visible;padding:18px 22px}
+.resav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;margin-top:8px}
+.resav .est{letter-spacing:1px;font-size:15px}.resav .est i{font-style:normal;color:var(--line)}.resav .est i.on{color:#f5a524}
+.rchip{background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--ink2)}
+.dres{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;margin:8px 0 0}
+.dres.toda{display:block}
+.dmet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.dmet div{background:var(--chip);border-radius:10px;padding:8px 12px;border:1px solid transparent}
+.dmet b{display:block;font-size:11px;color:var(--ink3);font-weight:500}
+.dmet span{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.dmet small{display:block;color:var(--ink3);font-size:11.5px}
+.dmet [data-ir]{cursor:pointer}.dmet [data-ir]:hover{border-color:var(--acc)}
+.mais{position:relative;display:inline-block}
+.mais>summary{list-style:none}.mais>summary::-webkit-details-marker{display:none}
+.maism{position:absolute;z-index:6;left:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:240px}
+.maism .btn{border:0;justify-content:flex-start;width:100%;background:none;font-weight:500}
+.maism .btn:hover{background:var(--chip)}
+/* caixa de progresso de "Fatiar este modelo" */
+#fatModSt{margin:14px 0 0;padding:14px 16px}
+#fatModSt h5{margin:0 0 12px}
+#fatModSt .meter{margin:0 0 10px!important;background:var(--line)}
+#fatModSt small{display:block;line-height:1.5;color:var(--ink2);opacity:1!important;overflow-wrap:anywhere}
+#fatModSt .fmpe{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#fatModSt .fmpe .hint{margin:0;flex:1;min-width:160px}
+#fatModSt details{margin-top:4px}
+.dabas{padding:6px 22px 24px;border-top:1px solid var(--line)}
+.dabas>.dtabs{position:sticky;top:0;z-index:4;background:var(--panel);margin:0 -22px;padding:10px 22px 8px}
+@media (max-width:860px){
+  #dlg,#dlg.amplo{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0}
+  #dlg .dl{grid-template-columns:1fr}
+  #dlg .gal .main,#dlg.amplo .gal .main{height:40vh;min-height:220px}
+  .dhead{padding:6px 8px 6px 12px;flex-wrap:wrap}.dhead .catln{order:9;flex-basis:100%}#detAmp,#galAmp{display:none}
+  #dlg .info{padding:14px 14px}.dabas{padding:6px 14px 20px}
+}
 .v3d{position:absolute;inset:0;background:#15171c}
 .v3d canvas{display:block;width:100%;height:100%;cursor:grab}
 .v3bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:#fff;font-size:12px;text-shadow:0 1px 2px #000;pointer-events:none}
@@ -324,7 +387,7 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <header id="topo">
  <div class="hrow">
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.20"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.21"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -1101,6 +1164,14 @@ function more(){
 new IntersectionObserver(e => { if (e[0].isIntersecting && shown < list.length) more(); }, {rootMargin:'600px'}).observe($('#more'));
 
 // caixa "Minha avaliação" (salva a cada clique)
+// resumo da avaliação (no topo do detalhe; a edição fica na aba Resumo)
+function linhaAv(it){
+  const a = av(it.id), s = STATUS.find(x => x[0] === a.s);
+  return `<span class="est" title="${a.e ? a.e + ' de 5 estrelas' : 'Sem nota'}">${[1,2,3,4,5].map(n => `<i class="${(a.e || 0) >= n ? 'on' : ''}">★</i>`).join('')}</span>`
+    + (a.f ? '<span class="rchip">❤ Favorito</span>' : '') + (s ? `<span class="rchip">${esc(s[1])}</span>` : '')
+    + ((a.t || []).length ? `<span class="rchip">${esc(a.t.join(', '))}</span>` : '')
+    + (a.e || a.s || a.f ? '' : '<a href="#" data-ir="geral">avaliar</a>');
+}
 function myBox(it){
   const a = av(it.id), box = $('#myBox');
   box.innerHTML = `<h5>Minha avaliação</h5>
@@ -1110,7 +1181,7 @@ function myBox(it){
     <div class="row"><input type="text" id="tagIn" placeholder="Etiquetas separadas por vírgula (ex.: presente, venda, multicolor)" value="${esc((a.t||[]).join(', '))}"></div>
     <textarea id="noteIn" placeholder="Anotações: configurações que funcionaram, cor, para quem…">${esc(a.n||'')}</textarea>
     <div class="hint" style="margin-top:4px" id="savedAt">${a.u ? 'Salvo ' + new Date(a.u).toLocaleString('pt-BR') : 'Ainda não avaliado'}</div>`;
-  const save = patch => { setAv(it.id, patch); myBox(it); refreshCard(it); };
+  const save = patch => { setAv(it.id, patch); myBox(it); refreshCard(it); if ($('#resAv')) $('#resAv').innerHTML = linhaAv(it); };
   box.querySelectorAll('[data-e]').forEach(b => b.onclick = () => save({e: +b.dataset.e === a.e ? 0 : +b.dataset.e}));
   box.querySelector('[data-f]').onclick = () => save({f: !a.f});
   box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => save({s: a.s === b.dataset.s ? '' : b.dataset.s}));
@@ -1567,8 +1638,8 @@ function embBox(it){
 }
 function salvarEmb(it, emb){
   setAv(it.id, {emb}); it.c = custo(it); refreshCard(it);
-  const sc = $('#dlg').querySelector('.info')?.scrollTop; open(it.id);
-  const dp = $('#dlg').querySelector('.info'); if (dp && sc != null) dp.scrollTop = sc;
+  const sc = $('#dlg').querySelector('.dcorpo')?.scrollTop; open(it.id);
+  const dp = $('#dlg').querySelector('.dcorpo'); if (dp && sc != null) dp.scrollTop = sc;
 }
 
 // ---------- vendas e produção do modelo ----------
@@ -2239,6 +2310,14 @@ $('#pn').addEventListener('click', e => {
 });
 
 // detalhe
+// "Abrir em nova aba": #m=<id>&pag=1 mostra o detalhe ocupando a aba inteira
+let PAGINA = new URLSearchParams(location.hash.slice(1)).get('pag') === '1';
+if (PAGINA) document.documentElement.classList.add('pagina');
+function navDet(d){
+  const i = list.findIndex(x => x.id === $('#dlg').dataset.id), j = i + d;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  if (j >= shown) more(); open(list[j].id);
+}
 const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 let abaDet = 'geral';
 function open(id){
@@ -2259,45 +2338,65 @@ function open(id){
   const sites = [['MakerWorld', `https://makerworld.com/en/search/models?keyword=${qx}`], ['Printables', `https://www.printables.com/search/models?q=${qx}`],
     ['Thingiverse', `https://www.thingiverse.com/search?q=${qx}`], ['Yeggi', `https://www.yeggi.com/q/${qx}/`]];
   const v3btn = v3 ? `<button class="v3open" data-v3p="${esc(v3.p)}" data-v3m="${esc(v3.m)}" data-v3n="${esc(v3.n)}" title="${esc(v3.n)}">🧊 Ver em 3D</button>` : '';
-  $('#dlg').innerHTML = `<div class="dl">
+  const tecn = /^Cópia na biblioteca:/.test(it.d || ''), descr = tecn ? '' : it.d;   // texto técnico do importador vai para Detalhes
+  const c = it.c, ampla = localStorage.getItem('kitstl-detAmplo') === '1';
+  $('#dlg').classList.toggle('amplo', ampla);
+  $('#dlg').classList.toggle('galg', localStorage.getItem('kitstl-galAmpla') === '1');
+  const met = [['Tempo de impressão', it.h ? String(+(+it.h).toFixed(2)).replace('.', ',') + ' h' : '—', '', ''],
+    ['Filamento', it.g ? Math.round(it.g) + ' g' : '—', '', ''],
+    ['Custo estimado', c ? brl(c.tot) : '—', c ? 'ver a conta' : 'sem tempo e peso', 'custo'],
+    ['Preço sugerido', c?.varejo ? brl(c.varejo) : '—', c?.varejo ? (it.pr ? 'preço do kit' : 'venda direta') + ' · lucro ' + brl(c.varejo - c.tot) : '', 'custo']];
+  $('#dlg').innerHTML = `<div class="dhead">
+      <div class="catln" title="Categoria" id="catLn"><span>${esc(it.sec)}${it.sub && it.sub !== it.sec ? ' › ' + esc(it.sub.split(' / ').join(' › ')) : ''}</span><button class="ren" id="catBtn" title="Mudar categoria e subcategoria (só no navegador; a pasta não muda)">✎</button>${av(it.id).cat ? `<small>· sua categoria (pasta: ${esc(it.sec0)}) · <a href="#" id="catVolta">voltar à da pasta</a></small>` : ''}</div>
+      <span class="sp"></span>
+      ${idx >= 0 ? `<button class="dnav" id="detAnt" title="Anterior (←)" ${idx ? '' : 'disabled'}>‹</button><span class="navpos" title="Use as setas ← → do teclado">${idx + 1} de ${list.length}</span><button class="dnav" id="detProx" title="Próximo (→)" ${idx < list.length - 1 ? '' : 'disabled'}>›</button>` : ''}
+      <button class="dnav" id="detAmp" title="${ampla ? 'Voltar ao tamanho normal' : 'Ampliar a janela'}">${ampla ? '⤡' : '⤢'}</button>
+      <a class="dnav" id="detAba" href="#m=${encodeURIComponent(it.id)}&pag=1" target="_blank" rel="noopener" title="Abrir em nova aba">↗</a>
+      <button class="dnav" id="close" aria-label="Fechar" title="Fechar (Esc)">×</button>
+    </div>
+    <div class="dcorpo">
+    <div class="dl">
     <div class="gal">
+      <div class="galctl"><button class="gctl" id="galAmp"></button><button class="gctl" id="galCheia" title="Tela cheia (Esc sai)">⛶</button></div>
       <div class="main">${v3btn}${pics.length ? `<img id="big" src="${esc(pics[0])}" alt="">` : '<div class="noimg" style="color:#666;font-size:60px">▲</div>'}</div>
       ${pics.length > 1 ? `<div class="strip">${pics.map((p,i) => `<img src="${esc(p)}" data-i="${i}" class="${i ? '' : 'on'}" loading="lazy" alt="">`).join('')}</div>` : ''}
     </div>
-    <div class="info" style="position:relative">
-      <button class="x" id="close" aria-label="Fechar">×</button>
-      ${idx >= 0 ? `<span class="navpos" title="Use as setas ← → do teclado">← ${idx + 1} de ${list.length} →</span>` : ''}
+    <div class="info">
       <div class="crumbs">${esc(it.id)}${it.b ? ' · ' + esc(it.b) : ''}</div>
       <h3 id="titBox"><span id="tit">${esc(T(it))}</span><button class="ren" id="renBtn" title="Renomear (só no navegador; o arquivo não muda)">✎</button>${nomePendente(it) || sugestao(it) ? `<button class="btn revn" id="revBtn" title="Ver a sugestão de nome para este modelo">✨ Revisar nome${nomePendente(it) ? '<span class="nv-ponto"></span>' : ''}</button>` : ''}</h3>
       ${T(it) !== it.t ? `<div class="hint" style="margin-top:0">Original: ${esc(it.t)}${av(it.id).ns && !av(it.id).nm ? ` · sugestão aceita (${esc(FONTE_NOME[av(it.id).nso] || 'automática')})` : ''} · <a href="#" id="nomeOrig">voltar ao original</a></div>` : ''}
-      <div class="catln" id="catLn"><span>${esc(it.sec)}${it.sub && it.sub !== it.sec ? ' › ' + esc(it.sub.split(' / ').join(' › ')) : ''}</span><button class="ren" id="catBtn" title="Mudar categoria e subcategoria (só no navegador; a pasta não muda)">✎</button>${av(it.id).cat ? `<small>· sua categoria (pasta: ${esc(it.sec0)}) · <a href="#" id="catVolta">voltar à da pasta</a></small>` : ''}</div>
       ${it.gr ? `<div class="hint" style="margin-top:2px">${esc(icGer(it.gr.g))} Gerada pelo STL Navigator${it.gr.ot ? ` a partir de ${byId[it.gr.o] ? `<a href="#" id="grOrig">${esc(it.gr.ot)}</a>` : `“${esc(it.gr.ot)}”`}` : ''}
         ${SRV && it.gr.g && it.gr.run ? ` · <a class="btn revn" href="${esc(`gerador.html?g=${encodeURIComponent(it.gr.g)}&m=${encodeURIComponent(it.gr.o || '')}&run=${encodeURIComponent(it.gr.run)}${it.gr.ot ? '&t=' + encodeURIComponent(it.gr.ot) : ''}`)}" title="Abre a página Personalizar com os parâmetros desta geração">${esc(icGer(it.gr.g))} Refazer</a>` : ''}</div>` : ''}
       <div id="revBox"></div>
       ${it.ok ? '' : '<div class="tag pend" style="display:inline-block;margin-top:4px">Download pendente</div>'}
+      <div class="resav" id="resAv">${linhaAv(it)}</div>
+      ${descr ? `<p class="desc dres" id="dres" title="Clique para ver o texto inteiro">${esc(descr)}</p>` : ''}
+      <div class="dmet">${met.map(([k, v, n, ir]) => `<div ${ir ? `data-ir="${ir}" title="Abrir a aba Custo e venda"` : ''}><b>${k}</b><span>${v}</span>${n ? `<small>${esc(n)}</small>` : ''}</div>`).join('')}</div>
       <div class="topacts">
         ${v3 && SRV ? `<button class="btn pri" data-orp="${esc(v3.p)}" data-orm="${esc(v3.m)}" title="${esc(v3.n)}">🖨 Abrir no ${esc(FAT)}</button>` : ''}
-        ${v3 && SRV ? WEB.map(([n, u, ic, d], i) => `<button class="btn" data-web="${i}" data-wp="${esc(v3.p)}" data-wm="${esc(v3.m)}" title="${esc(n)}: ${esc(d)} — abre o site e mostra o arquivo para arrastar">${ic} ${esc(n)}</button>`).join('') : ''}
         ${SRV && fatiaveis(it).length ? `<button class="btn" id="fatMod" title="Fatia de novo só os arquivos deste modelo (${fatiaveis(it).length}) com o perfil de Painel › Tarefas › Perfil e recalcula o preço">⚙ Fatiar este modelo</button>` : ''}
-        ${geradoresDe(it).map(g => `<a class="btn" href="${esc(linkGerador(g.id, it))}" title="${esc(g.titulo)}: ${esc(g.descricao || '')}">${esc(g.botao || g.titulo)}</a>`).join('')}
         ${SRV ? '<button class="btn" id="abrirPasta">📂 Abrir pasta</button>' : `<a class="btn" href="${esc(href(it.dir))}/" target="_blank">📂 Abrir pasta</a>`}
+        <details class="mais"><summary class="btn" title="Mais ações">⋯ Mais</summary><div class="maism">
+        ${v3 && SRV ? WEB.map(([n, u, ic, d], i) => `<button class="btn" data-web="${i}" data-wp="${esc(v3.p)}" data-wm="${esc(v3.m)}" title="${esc(n)}: ${esc(d)} — abre o site e mostra o arquivo para arrastar">${ic} ${esc(n)}</button>`).join('') : ''}
+        ${geradoresDe(it).map(g => `<a class="btn" href="${esc(linkGerador(g.id, it))}" title="${esc(g.titulo)}: ${esc(g.descricao || '')}">${esc(g.botao || g.titulo)}</a>`).join('')}
         ${SRV ? `<button class="btn" id="finder">${icone('search')}Mostrar no Finder</button>` : ''}
         <button class="btn" id="copy">${icone('copy')}Copiar caminho</button>
         ${it.drive ? `<a class="btn" href="${esc(it.drive)}" target="_blank" rel="noopener">Google Drive ↗</a>` : ''}
         ${site ? `<a class="btn" id="siteBtn" href="${esc(site.u)}" target="_blank" rel="noopener noreferrer" title="${esc(site.exato ? 'Página do modelo: ' + site.u
-          : 'Este 3MF veio do MakerWorld (modelo ' + site.mid + '). Abre a busca pelo título original, que traz o modelo em 1º lugar. Use ✎ para colar o link exato.')}">🌐 ${esc(site.n)} ↗</a><button class="btn" id="siteEd" title="${site.exato ? 'Trocar ou apagar o link da página do modelo' : 'Colar o link exato da página do modelo'}">✎</button>` : ''}
+          : 'Este 3MF veio do MakerWorld (modelo ' + site.mid + '). Abre a busca pelo título original, que traz o modelo em 1º lugar. Use ✎ para colar o link exato.')}">🌐 ${esc(site.n)} ↗</a><button class="btn" id="siteEd" title="${site.exato ? 'Trocar ou apagar o link da página do modelo' : 'Colar o link exato da página do modelo'}">✎ ${site.exato ? 'Trocar o link da página' : 'Colar o link da página'}</button>` : ''}
+        </div></details>
       </div>
-      <div class="box" id="fatModSt" hidden style="margin-top:8px"></div>
-      <div class="dtabs">${[['geral','Visão geral'],['arq',`Arquivos (${nArq})`],['custo','Custo e venda']].map(([k,l]) => `<button class="pill ${k === abaDet ? 'on' : ''}" data-dt="${k}">${l}</button>`).join('')}</div>
+      <div class="box" id="fatModSt" hidden></div>
+    </div></div>
+    <div class="dabas">
+      <div class="dtabs">${[['geral','Resumo'],['arq',`Arquivos (${nArq})`],['custo','Custo e venda'],['det','Detalhes']].map(([k,l]) => `<button class="pill ${k === abaDet ? 'on' : ''}" data-dt="${k}">${l}</button>`).join('')}</div>
       <div class="dt ${abaDet === 'geral' ? 'on' : ''}" data-dt="geral">
       <div class="box" id="myBox"></div>
-      <div class="kv">${kv.map(([k,v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>
       ${qualBox(it)}
       ${it.dup ? `<div class="box"><h5>♊ Arquivos repetidos em outros modelos</h5><div class="files">${it.dup.map(([o, n, s]) => `<a href="#" data-goto="${esc(o)}"><span class="ext">↗</span><span class="nm">${esc(n)} · em <b>${esc(byId[o]?.t || o)}</b></span><span class="sz">${fmtB(s)}</span></a>`).join('')}</div>
         <div class="hint">Mesmo conteúdo (tamanho + CRC32). Pode apagar uma das cópias para liberar espaço.</div></div>` : ''}
       <div class="box"><h5>Procurar este modelo em outros sites</h5><div class="ext-links">${sites.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n} ↗</a>`).join('')}</div>
         <div class="hint">Busca pelo nome “${esc(decodeURIComponent(qx))}”: acha versões, fotos de quem imprimiu e remixes.</div></div>
-      ${it.d ? `<p class="desc">${esc(it.d)}</p>` : ''}
       </div>
       <div class="dt ${abaDet === 'arq' ? 'on' : ''}" data-dt="arq">
       <div class="files">${files.map(f => { const ext = f.e.slice(1).toUpperCase() || '?'; const m = MODEL.includes(f.e) || ARCH.includes(f.e);
@@ -2317,6 +2416,10 @@ function open(id){
       ${it.c ? '<div class="box" id="embBox"></div>' : ''}
       <div class="box" id="vpBox"></div>
       </div>
+      <div class="dt ${abaDet === 'det' ? 'on' : ''}" data-dt="det">
+      ${tecn ? `<div class="box"><h5>Origem do arquivo</h5><p class="desc" style="margin:0;word-break:break-word">${esc(it.d)}</p></div>` : ''}
+      <div class="kv">${kv.map(([k,v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>
+      </div>
     </div></div>`;
   myBox(it); vpBox(it); embBox(it);
   if ($('#orcDet')) { const q = av(it.id).emb?.q || 1;
@@ -2328,6 +2431,11 @@ function open(id){
   $('#dlg').dataset.id = it.id;
   if (!$('#dlg').open) $('#dlg').showModal();
   $('#close').onclick = () => $('#dlg').close();
+  if ($('#detAnt')) { $('#detAnt').onclick = () => navDet(-1); $('#detProx').onclick = () => navDet(1); }
+  $('#detAmp').onclick = () => { const on = $('#dlg').classList.toggle('amplo'); localStorage.setItem('kitstl-detAmplo', on ? '1' : '0');
+    $('#detAmp').textContent = on ? '⤡' : '⤢'; $('#detAmp').title = on ? 'Voltar ao tamanho normal' : 'Ampliar a janela'; };
+  if ($('#dres')) $('#dres').onclick = () => $('#dres').classList.toggle('toda');
+  if (PAGINA) history.replaceState(null, '', '#m=' + encodeURIComponent(it.id) + '&pag=1');
   $('#dlg').querySelectorAll('[data-dt]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { abaDet = b.dataset.dt;
     $('#dlg').querySelectorAll('button[data-dt]').forEach(x => x.classList.toggle('on', x === b));
     $('#dlg').querySelectorAll('div.dt').forEach(x => x.classList.toggle('on', x.dataset.dt === abaDet)); }; });
@@ -2366,9 +2474,32 @@ function open(id){
   fmPintar();
   $('#dlg').querySelectorAll('.strip img').forEach(im => im.onclick = () => {
     $('#big').src = im.src; $('#dlg').querySelectorAll('.strip img').forEach(x => x.classList.toggle('on', x === im)); });
+  galIcones();
+  $('#galAmp').onclick = () => { const on = $('#dlg').classList.toggle('galg'); localStorage.setItem('kitstl-galAmpla', on ? '1' : '0'); galIcones(); };
+  $('#galCheia').onclick = galTelaCheia;
+  if ($('#big')) $('#big').ondblclick = galTelaCheia;
+}
+// foto/3D do detalhe: ampliar (ocupa a largura da janela) e tela cheia
+function galIcones(){
+  const a = $('#galAmp'), on = $('#dlg').classList.contains('galg'), cheia = !!$('#dlg .gal.cheia');
+  if (a) { a.textContent = on ? '⤡' : '⤢'; a.title = on ? 'Reduzir a imagem (resumo volta para o lado)' : 'Ampliar a imagem (resumo vai para baixo)'; }
+  const f = $('#galCheia'); if (f) { f.textContent = cheia ? '✕' : '⛶'; f.title = cheia ? 'Sair da tela cheia (Esc)' : 'Tela cheia (duplo clique na foto também)'; }
+}
+function galTelaCheia(){   // cobre a janela do navegador (a tela cheia nativa não funciona em todo lugar)
+  $('#dlg .gal')?.classList.toggle('cheia'); galIcones();
+}
+$('#dlg').addEventListener('cancel', e => { if ($('#dlg .gal.cheia')) { e.preventDefault(); galTelaCheia(); } });   // Esc sai da tela cheia antes de fechar
+function trocaFoto(d){   // setas na tela cheia: anda pelas fotos do modelo
+  const ims = [...$('#dlg').querySelectorAll('.strip img')]; if (ims.length < 2 || !$('#big')) return;
+  const i = ims.findIndex(x => x.classList.contains('on'));
+  ims[(i + d + ims.length) % ims.length].click();
 }
 $('#dlg').addEventListener('click', e => {
-  if (e.target === $('#dlg')) return $('#dlg').close();
+  if (e.target === $('#dlg')) return PAGINA || $('#dlg').close();
+  const m = $('#dlg').querySelector('details.mais[open]');
+  if (m && (!m.contains(e.target) || (e.target.closest('.maism .btn') && !e.target.closest('#copy')))) setTimeout(() => m.open = false);
+  const ir = e.target.closest('[data-ir]'); if (ir) { e.preventDefault(); $(`#dlg button[data-dt="${ir.dataset.ir}"]`)?.click();
+    $('#dlg .dabas')?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
   const b = e.target.closest('[data-v3p]'); if (b) { e.preventDefault(); e.stopPropagation(); ver3d(b.dataset.v3p, b.dataset.v3m || '', b.dataset.v3n || b.closest('a')?.querySelector('.nm')?.textContent || ''); return; }
   const g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); open(g.dataset.goto); return; }
   const w = e.target.closest('[data-web]'); if (w) { e.preventDefault(); e.stopPropagation(); abrirWeb(+w.dataset.web, w.dataset.wp, w.dataset.wm || '', w); return; }
@@ -2395,6 +2526,8 @@ async function abrirOrca(p, m, bt){
   setTimeout(() => { bt.textContent = t; bt.disabled = false; }, 2500);
 }
 $('#dlg').addEventListener('close', () => parar3d());
+$('#dlg').addEventListener('close', () => { if (document.documentElement.classList.contains('pagina')) {   // modo página: ao fechar, vira o navegador normal
+  PAGINA = false; document.documentElement.classList.remove('pagina'); history.replaceState(null, '', location.pathname); apply(); } });
 $('#dlg').addEventListener('close', () => { if ([...st.show].some(k => ['fav','rated','quero','feito','falhou','nota','vendido','prod'].includes(k)) || st.tags.size || st.sort === 'stars') apply(); });
 
 // eventos
@@ -2434,9 +2567,8 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement !== $('#q') && !$('#dlg').open) { e.preventDefault(); $('#q').focus(); }
   const digitando = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
   if ($('#dlg').open && !digitando && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-    const i = list.findIndex(x => x.id === $('#dlg').dataset.id); if (i < 0) return;
-    const j = i + (e.key === 'ArrowRight' ? 1 : -1); if (j < 0 || j >= list.length) return;
-    e.preventDefault(); if (j >= shown) more(); open(list[j].id);
+    e.preventDefault();
+    if ($('#dlg .gal.cheia')) trocaFoto(e.key === 'ArrowRight' ? 1 : -1); else navDet(e.key === 'ArrowRight' ? 1 : -1);
   }
 });
 
@@ -2551,7 +2683,7 @@ function fmPintar(){
   el.hidden = false;
   if (FM.rodando && !meu) { el.innerHTML = `<div class="hint">⚙ Fatiando outro modelo (${esc(FM.modelo)}). Espere terminar para fatiar este.</div>`; return; }
   if (FM.rodando) {
-    el.innerHTML = `<h5>⚙ Fatiando este modelo…</h5>${barra(FM.progresso, true)}<div class="frm" style="margin-top:6px"><button class="btn" id="fmParar">Parar</button><span class="hint">Pode fechar esta janela; o fatiamento continua.</span></div>`;
+    el.innerHTML = `<h5>⚙ Fatiando este modelo…</h5>${barra(FM.progresso, true)}<div class="fmpe"><span class="hint">Pode fechar esta janela; o fatiamento continua.</span><button class="btn" id="fmParar">Parar</button></div>`;
     $('#fmParar').onclick = async () => { await post('/api/fatiar_modelo', {acao: 'parar'}).catch(() => {}); fmVigiar(); };
     return;
   }
