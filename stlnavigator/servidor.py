@@ -226,6 +226,11 @@ class H(SimpleHTTPRequestHandler):
             return self._json(ATUALIZAR.novidades())
         if u.path == '/api/tarefas':
             return self._json(TAREFAS.estado())
+        if u.path == '/api/maquina':   # 💻 Esta máquina: hardware, uso ao vivo, limites e (com ?diag=1) o texto para copiar
+            r = TAREFAS.maquina()
+            if urllib.parse.parse_qs(u.query).get('diag'):
+                r['diagnostico'] = TAREFAS.diagnostico()
+            return self._json(r)
         if u.path == '/api/fatiar_resumo':   # novos / com perfil antigo / com erro, antes de rodar o fatiador
             return self._json(TAREFAS.resumo_fatiar())
         if u.path == '/api/geradores' or u.path.startswith('/api/gerador/'):
@@ -382,6 +387,7 @@ class H(SimpleHTTPRequestHandler):
                 i, ac = corpo.get('id', ''), corpo.get('acao', '')
                 r = (TAREFAS.rodar(i) if ac == 'rodar' else TAREFAS.parar(i) if ac == 'parar' else TAREFAS.terminal(i) if ac == 'terminal'
                      else TAREFAS.parar_fatiador_externo() if ac == 'parar_fatiador' else TAREFAS.registrar(corpo.get('registro')) if ac == 'registrar'
+                     else TAREFAS.fatiar_controle(corpo) if ac == 'fatiar_ctl'
                      else {'erro': 'ação inválida'})
                 return self._json(r, 200 if 'erro' not in r else 409)
             if u.path == '/api/ia':   # chave do Gemini: salvar | apagar | testar (a chave vai para o cofre do sistema)

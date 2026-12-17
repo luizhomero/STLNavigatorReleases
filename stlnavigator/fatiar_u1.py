@@ -7,7 +7,8 @@ Opções:
   --piloto N         só N arquivos espalhados pela fila, do menor ao maior (teste)
   --vigiar SEG       ao terminar a fila, dorme SEG segundos e procura arquivos novos (loop constante)
   --filamento NOME   perfil de filamento em perfis_u1/ (padrão: o do perfil configurado; sem perfil, "Generic PLA")
-  --ram-gb G         RAM máxima do fatiador; acima disso ele é encerrado (padrão 4)
+  --ram-gb G         RAM máxima do fatiador; acima disso ele é encerrado (padrão: automático pela RAM da máquina, até 4)
+  --ram-livre-gb G   pausa enquanto a RAM livre do computador estiver abaixo disto (padrão: automático, até 3)
   --tempo-max S      tempo máximo por arquivo (padrão 900 s)
   --refazer-erros    tenta de novo os arquivos que deram erro
   --refazer-perfil   refaz também os arquivos fatiados com OUTRO perfil (assinatura antiga); sem isto, "o que falta"
@@ -25,7 +26,12 @@ O que faz:
 - Salva cache_fatiamento.json depois de CADA arquivo (escrita atômica). Se o Mac cair, o arquivo
   que estava aberto fica marcado como "suspeito" e não é repetido sem --refazer-erros.
 - Proteções: um processo só, prioridade baixa (taskpolicy/nice), vigia de RAM do fatiador,
-  pausa enquanto a RAM livre do Mac estiver abaixo de 3 GB, tempo máximo por arquivo.
+  pausa enquanto a RAM livre do computador estiver abaixo do mínimo, tempo máximo por arquivo.
+  Os limites são automáticos (calculados pela RAM total, ver maquina.py); dá para fixá-los em
+  Painel › Tarefas › Limites (arquivo fatiar_limites.json) ou pela linha de comando (vence os dois).
+- Controle ao vivo, pelo painel (arquivos fatiar_sinais.json e fatiar_status.json em _stlnavigator): pausar/retomar
+  (suspende o Orca na hora), continuar mesmo com RAM livre baixa, pular o arquivo atual (fica como erro
+  "pulado pelo usuário"; entra de novo em "Refazer os erros"). Os limites mudam sem reiniciar o fatiador.
 - A chave do cache inclui tamanho, data e uma assinatura dos perfis. Mudou o perfil: os resultados antigos
   continuam sendo usados, mas ficam "desatualizados" e só são refeitos com --refazer-perfil
   (tarefa "Refazer com o perfil atual"). Arquivo novo ou modificado (tamanho/data) conta como novo.
@@ -34,6 +40,7 @@ import hashlib, json, os, re, shutil, signal, subprocess, sys, tempfile, time, z
 import psutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plataforma as P   # Mac / Windows / Linux (config.json)
+import maquina as M      # hardware, uso ao vivo e limites automáticos
 
 
 ORCA = P.CFG['apps']['orca_cli']
@@ -61,8 +68,9 @@ def _filamento_padrao():
             fs = None
     return (fs or ['Generic PLA'])[0]
 FIL = arg('--filamento', _filamento_padrao())
-RAM_MAX = arg('--ram-gb', 4.0, float) * 2**30
-TEMPO_MAX = arg('--tempo-max', 900, int)
+RAM_ARG = arg('--ram-gb', None, float)           # None = painel (fatiar_limites.json) ou automático
+RAM_LIVRE_ARG = arg('--ram-livre-gb', None, float)
+TEMPO_ARG = arg('--tempo-max', None, int)
 REFAZER = arg('--refazer-erros', False, bool)
 REFAZER_PERFIL = arg('--refazer-perfil', False, bool)
 RESUMO = arg('--resumo', False, bool)
@@ -70,7 +78,6 @@ SO = arg('--so', '')  # só caminhos que contenham este texto (teste de um model
 LISTA = None          # --lista: arquivos de um modelo (botão "Fatiar este modelo" no navegador)
 if arg('--lista'):
     LISTA = [os.path.normpath(x) for x in json.load(open(arg('--lista'), encoding='utf-8'))]
-RAM_LIVRE_MIN = 3 * 2**30
 
 # --so / --lista (avulso): arquivos próprios, para rodar junto com o loop sem um sobrescrever o outro
 SUF = '_avulso' if (SO or LISTA) else ''
@@ -80,6 +87,9 @@ CACHE = P.dados(KIT, f'cache_fatiamento{SUF}.json')
 ANDAMENTO = P.dados(KIT, f'fatiamento_em_andamento{SUF}.json')
 LOG = P.dados(KIT, f'fatiar_u1{SUF}.log')
 TMP = P.dados(KIT, f'.tmp_fatiar{SUF}')  # no mesmo disco da biblioteca
+LIMITES = P.dados(KIT, 'fatiar_limites.json')          # escolhidos no painel (vale para todos os fatiadores)
+SINAIS = P.dados(KIT, f'fatiar_sinais{SUF}.json')      # painel -> fatiador: pausar, continuar mesmo assim, pular
+STATUS = P.dados(KIT, f'fatiar_status{SUF}.json')      # fatiador -> painel: o que está fazendo agora
 
 MAQ = os.path.join(PERFIS, 'maquina.json')
 PROC = os.path.join(PERFIS, 'processo.json')
@@ -117,6 +127,128 @@ def salvar(p, d):
     with open(tmp, 'w', encoding='utf-8') as fh:
         json.dump(d, fh, ensure_ascii=False, separators=(',', ':'))
     os.replace(tmp, p)
+
+
+# ---- limites, sinais do painel e status ao vivo ----
+GB = 2 ** 30
+vg = lambda v: f'{v:g}'.replace('.', ',')   # 3.9 -> "3,9"
+_ult_lim = None
+PULAR_VISTO = 0          # contador de "pular" já atendido (o painel só soma 1 a cada clique)
+ORCA_PID = None          # Orca em execução (para encerrar junto se o fatiador for parado)
+GERADOR = None           # gerar_navegador em execução (idem)
+PARADO = [0.0]           # segundos que o Orca ficou suspenso pelo painel (não entram no ritmo/tempo restante)
+ST = {'pid': os.getpid(), 'inicio': time.time(), 'estado': 'iniciando', 'perfil': None, 'ok': 0, 'erros': 0, 'pulados': 0,
+      'pico_ram_gb': 0.0, 'tempos': []}
+
+
+def _num(v, lo, hi):
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if lo <= v <= hi else None
+
+
+def limites(logar=False):
+    """Limites em vigor: linha de comando › painel (fatiar_limites.json) › automático (RAM total).
+    Relido a cada chamada, então mudar no painel vale para o arquivo que está rodando.
+    Devolve {ram_gb|ram_livre_gb|tempo_max: (valor, origem)} e, em bytes, ram_max / ram_livre_min."""
+    global _ult_lim
+    auto = M.limites_auto(psutil.virtual_memory().total)
+    salvo = carregar(LIMITES, {})
+    r = {}
+    for k, cli, lo, hi in (('ram_gb', RAM_ARG, 0.5, 64), ('ram_livre_gb', RAM_LIVRE_ARG, 0.2, 64), ('tempo_max', TEMPO_ARG, 30, 86400)):
+        if cli is not None:
+            r[k] = (cli, 'linha de comando')
+        elif _num(salvo.get(k), lo, hi) is not None:
+            r[k] = (_num(salvo.get(k), lo, hi), 'painel')
+        else:
+            r[k] = (auto[k], 'automático')
+    r['ram_max'] = r['ram_gb'][0] * GB
+    r['ram_livre_min'] = r['ram_livre_gb'][0] * GB
+    if logar and (r['ram_gb'], r['ram_livre_gb'], r['tempo_max']) != _ult_lim:
+        if _ult_lim is not None:
+            log(f'Limites mudaram: Orca ≤ {vg(r["ram_gb"][0])} GB ({r["ram_gb"][1]}), RAM livre ≥ {vg(r["ram_livre_gb"][0])} GB '
+                f'({r["ram_livre_gb"][1]}), {vg(r["tempo_max"][0])} s por arquivo ({r["tempo_max"][1]})')
+        _ult_lim = (r['ram_gb'], r['ram_livre_gb'], r['tempo_max'])
+    return r
+
+
+def sinais():
+    """(pausar, forcar, pular) pedidos pelo painel. pular é um contador: cada clique soma 1."""
+    d = carregar(SINAIS, {})
+    return bool(d.get('pausar')), bool(d.get('forcar')), int(d.get('pular') or 0)
+
+
+def estado(**kw):
+    """Atualiza o status que o painel lê. Nunca derruba o fatiamento (no Windows o painel pode estar lendo o arquivo)."""
+    ST.update(kw)
+    ST['atualizado'] = time.time()
+    ST['ram_livre'] = psutil.virtual_memory().available
+    ST['ram_total'] = psutil.virtual_memory().total
+    ST['cpu'] = round(psutil.cpu_percent(interval=None))
+    lim = limites()
+    ST['limites'] = {k: lim[k] for k in ('ram_gb', 'ram_livre_gb', 'tempo_max')}
+    t = ST['tempos'][-20:]
+    ST['media_s'] = round(sum(t) / len(t), 1) if t else None
+    if ST['media_s'] and ST.get('total'):
+        ST['resta_s'] = int(ST['media_s'] * max(0, ST['total'] - ST.get('n', 0)))
+    try:
+        salvar(STATUS, {k: v for k, v in ST.items() if k != 'tempos'})
+    except OSError:
+        pass
+
+
+def aguardar(nome):
+    """Segura o próximo arquivo enquanto estiver pausado pelo painel ou a RAM livre estiver abaixo do mínimo.
+    True = o painel pediu para pular este arquivo."""
+    global PULAR_VISTO
+    motivo = None; desde = time.time(); lembrou = desde
+    while True:
+        pausar, forcar, pular = sinais()
+        if pular != PULAR_VISTO:
+            PULAR_VISTO = pular
+            return True
+        lim = limites(logar=True)
+        livre = psutil.virtual_memory().available
+        if pausar:
+            novo = 'pausa'
+        elif not forcar and livre < lim['ram_livre_min']:
+            novo = 'ram'
+        else:
+            if motivo:
+                log(f'Retomado após {time.time() - desde:.0f} s parado')
+                estado(estado='fatiando', motivo=None)
+            return False
+        if novo != motivo:
+            if novo == 'pausa':
+                log(f'Pausado pelo painel (próximo: {nome})')
+                estado(estado='pausado', motivo='painel', arquivo=nome)
+            else:
+                log(f'RAM livre {livre / GB:.1f} GB abaixo do mínimo de {vg(lim["ram_livre_gb"][0])} GB: pausado até liberar '
+                    f'(no painel dá para “Continuar mesmo assim” ou baixar o mínimo)')
+                estado(estado='pausado', motivo='ram', arquivo=nome)
+            motivo = novo; desde = lembrou = time.time()
+        elif time.time() - lembrou >= 300:
+            lembrou = time.time()
+            log(f'Ainda parado ({"pausa do painel" if motivo == "pausa" else f"RAM livre {livre / GB:.1f} GB"}) há {(lembrou - desde) / 60:.0f} min')
+        estado()
+        time.sleep(2)
+
+
+def _sair(sig, frame):
+    """Parado pelo painel (SIGTERM): não deixa o Orca órfão e não marca o arquivo aberto como "suspeito"."""
+    if ORCA_PID:
+        P.encerrar_grupo(ORCA_PID)
+    if GERADOR and GERADOR.poll() is None:
+        GERADOR.kill()
+    try:
+        os.remove(ANDAMENTO)
+    except OSError:
+        pass
+    log('Fatiador parado')
+    estado(estado='parado')
+    sys.exit(1)
 
 
 def _itens_de(p, itens):
@@ -261,24 +393,64 @@ def ler_gcodes(pasta):
 
 
 def rodar(cmd, cwd):
-    """Roda o fatiador vigiando RAM e tempo. Retorna (código, motivo)."""
+    """Roda o fatiador vigiando RAM e tempo e atendendo o painel (pausar / pular). Retorna (código, motivo, pico).
+    Código -9 = encerrado pelo vigia; -8 = pulado pelo painel."""
+    global ORCA_PID, PULAR_VISTO
     cmd, kw = P.baixa_prioridade(cmd, pesado=True)
     pr = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **P.popen_kw(kw))
+    ORCA_PID = pr.pid
     inicio = time.time(); pico = 0
-    while pr.poll() is None:
-        time.sleep(1)
-        try:
-            ps = psutil.Process(pr.pid)
-            rss = sum(c.memory_info().rss for c in [ps] + ps.children(recursive=True))
-        except psutil.Error:
-            continue
-        pico = max(pico, rss)
-        motivo = 'RAM' if rss > RAM_MAX else ('tempo' if time.time() - inicio > TEMPO_MAX else None)
-        if motivo:
-            P.encerrar_grupo(pr.pid); pr.wait()
-            return -9, f'encerrado pelo vigia ({motivo}: {rss / 2**30:.1f} GB, {time.time() - inicio:.0f} s)', pico
-    err = pr.stderr.read().decode('utf-8', 'ignore')[-400:]
-    return pr.returncode, err, pico
+    parado_s = 0.0; parou_em = None; suspensos = {}   # tempo parado não conta para o limite de tempo
+    try:
+        while pr.poll() is None:
+            time.sleep(1)
+            try:
+                ps = psutil.Process(pr.pid)
+                procs = [ps] + ps.children(recursive=True)
+                rss = sum(c.memory_info().rss for c in procs)
+            except psutil.Error:
+                continue
+            pico = max(pico, rss)
+            pausar, _, pular = sinais()
+            if pular != PULAR_VISTO:
+                PULAR_VISTO = pular
+                P.encerrar_grupo(pr.pid); pr.wait()
+                return -8, 'pulado pelo usuário', pico
+            if pausar:   # suspende o Orca (e os filhos) na hora: libera a CPU; a RAM dele continua ocupada
+                for c in procs:
+                    if c.pid not in suspensos:
+                        try:
+                            c.suspend(); suspensos[c.pid] = c
+                        except psutil.Error:
+                            pass
+                if parou_em is None:
+                    parou_em = time.time(); log('Pausado pelo painel (Orca suspenso)')
+            elif suspensos:
+                for c in suspensos.values():
+                    try:
+                        c.resume()
+                    except psutil.Error:
+                        pass
+                suspensos.clear()
+                parado_s += time.time() - parou_em; PARADO[0] += time.time() - parou_em; parou_em = None; log('Retomado')
+            lim = limites(logar=True)
+            ativo = time.time() - inicio - parado_s - (time.time() - parou_em if parou_em else 0)
+            ST['pico_ram_gb'] = max(ST['pico_ram_gb'], round(pico / GB, 2))
+            estado(estado='pausado' if parou_em else 'fatiando', motivo='painel' if parou_em else None,
+                   orca_rss=rss, arquivo_s=int(ativo))
+            if parou_em:
+                continue
+            motivo = ('RAM' if rss > lim['ram_max'] else 'tempo' if ativo > lim['tempo_max'][0] else None)
+            if motivo:
+                P.encerrar_grupo(pr.pid); pr.wait()
+                alvo = f'limite {vg(lim["ram_gb"][0])} GB' if motivo == 'RAM' else f'limite {vg(lim["tempo_max"][0])} s'
+                return -9, f'encerrado pelo vigia ({motivo}: {rss / GB:.1f} GB, {ativo:.0f} s; {alvo})', pico
+        err = pr.stderr.read().decode('utf-8', 'ignore')[-400:]
+        return pr.returncode, err, pico
+    finally:
+        if pr.poll() is None:   # erro no vigia ou fatiador interrompido: nunca deixa o Orca (talvez suspenso) para trás
+            P.encerrar_grupo(pr.pid)
+        ORCA_PID = None
 
 
 def fatiar(caminho, membro):
@@ -336,25 +508,26 @@ def fatiar(caminho, membro):
                 if '--no-check' not in cmd:
                     ultimo = r['aviso']; continue   # tenta o próximo modo antes de aceitar
             return r
-        ultimo = f'rc={rc} {err.strip()[-200:]}'
-        if rc == -9:
-            break  # vigia já encerrou; não insistir
+        ultimo = err if rc == -8 else f'rc={rc} {err.strip()[-200:]}'
+        if rc in (-8, -9):
+            break  # vigia ou painel já encerraram; não insistir
     return {'erro': ultimo or 'sem G-code', 'ram': round(pico / 2**30, 2)}
 
 
-def esperar_ram():
-    avisou = False
-    while psutil.virtual_memory().available < RAM_LIVRE_MIN:
-        if not avisou:
-            log('RAM livre abaixo de 3 GB: pausado até liberar'); avisou = True
-        time.sleep(30)
-
-
 def atualizar_navegador():
-    """Regera o Navegador para os números da U1 aparecerem enquanto o lote roda."""
+    """Regera o Navegador para os números da U1 aparecerem enquanto o lote roda (mantém o status do painel vivo)."""
     try:
-        subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(AQUI, 'gerar_navegador.py'), KIT],
-                       capture_output=True, timeout=900)
+        global GERADOR
+        GERADOR = pr = subprocess.Popen([sys.executable, '-I', '-X', 'utf8', os.path.join(AQUI, 'gerar_navegador.py'), KIT],
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                        **({'creationflags': 0x08000000} if P.WIN else {}))   # sem janela preta no Windows
+        fim = time.time() + 900
+        while pr.poll() is None:
+            if time.time() > fim:
+                pr.kill(); pr.wait(); raise TimeoutError('passou de 900 s')
+            estado(estado='atualizando', arquivo=None, motivo=None)
+            time.sleep(3)
+        GERADOR = None
         log('Navegador atualizado')
     except Exception as e:
         log(f'Falha ao atualizar o navegador: {e}')
@@ -389,6 +562,7 @@ def resumo(itens, cache):
 
 
 def passada(cache):
+    estado(estado='lendo', arquivo=None, motivo=None)   # varrer a biblioteca (e os .zip) pode demorar
     itens = fila()
     novos, antigos, erros = classificar(itens, cache)
     if LISTA is not None:
@@ -407,25 +581,41 @@ def passada(cache):
     log(f'Fila: {len(itens)} arquivos, {len(pend)} a fatiar ({len(novos)} novos, {len(antigos)} com perfil antigo'
         f'{" — incluídos" if REFAZER_PERFIL else " — mantidos"}, {len(erros)} com erro{" — incluídos" if REFAZER else ""}; perfil {FIL}, assinatura {ASSIN})')
     ok = er = 0; t0 = time.time()
+    ST.update(ok=0, erros=0, pulados=0, tempos=[], n=0, total=len(pend), arquivo=None)
+    estado(estado='fatiando', motivo=None)
     for n, (chave, caminho, membro, tam) in enumerate(pend, 1):
-        esperar_ram()
         k = f'{chave}|{ASSIN}'
-        salvar(ANDAMENTO, {'chave': k, 'inicio': time.time()})
-        ini = time.time()
-        r = fatiar(caminho, membro)
-        r['s'] = round(time.time() - ini, 1); r['em'] = time.strftime('%Y-%m-%d %H:%M')
-        cache[k] = r; salvar(CACHE, cache); os.remove(ANDAMENTO)
         nome = os.path.relpath(caminho, KIT) + (f' ! {membro}' if membro else '')
-        if 'erro' in r:
-            er += 1; log(f'[{n}/{len(pend)}] ✗ {nome} — {r["erro"][:120]}')
+        ST.update(n=n - 1, arquivo=nome, arquivo_s=0, orca_rss=None, tam_mb=round(tam / 2**20, 1))
+        estado(estado='fatiando', motivo=None)
+        if aguardar(nome):   # o painel pediu para pular este arquivo enquanto ele esperava a vez
+            ini = time.time(); p0 = PARADO[0]; r = {'erro': 'pulado pelo usuário'}
         else:
-            ok += 1; log(f'[{n}/{len(pend)}] ✓ {nome} — {r["h"]} h, {r["g"]} g, {len(r["p"])} placa(s), {r["s"]} s, {r["ram"]} GB')
+            salvar(ANDAMENTO, {'chave': k, 'inicio': time.time()})
+            ini = time.time(); p0 = PARADO[0]
+            r = fatiar(caminho, membro)
+        r['s'] = round(time.time() - ini, 1); r['em'] = time.strftime('%Y-%m-%d %H:%M')
+        pulou = r.get('erro', '').startswith('pulado pelo usuário')
+        cache[k] = r; salvar(CACHE, cache)
+        if os.path.exists(ANDAMENTO):
+            os.remove(ANDAMENTO)
+        if 'erro' in r:
+            er += 1; ST['erros'] += 1; ST['pulados'] += pulou
+            log(f'[{n}/{len(pend)}] ✗ {nome} — {r["erro"][:120]}')
+        else:
+            ok += 1; ST['ok'] += 1
+            log(f'[{n}/{len(pend)}] ✓ {nome} — {r["h"]} h, {r["g"]} g, {len(r["p"])} placa(s), {r["s"]} s, {r["ram"]} GB')
+        if not pulou:   # o arquivo pulado não conta no ritmo
+            ST['tempos'].append(max(0.0, r['s'] - (PARADO[0] - p0)))
+        ST.update(n=n, arquivo=None, orca_rss=None)
+        estado(estado='fatiando')
         if n % 200 == 0:
             atualizar_navegador()
     shutil.rmtree(TMP, ignore_errors=True)
     if pend:
         atualizar_navegador()
     log(f'Passada concluída: {ok} ok, {er} erro(s), {(time.time() - t0) / 60:.0f} min')
+    estado(estado='concluido', arquivo=None, orca_rss=None)
     return len(pend)
 
 
@@ -439,12 +629,25 @@ def main():
         cache[em['chave']] = {'erro': 'suspeito: fatiamento interrompido', 'em': time.strftime('%Y-%m-%d %H:%M')}
         salvar(CACHE, cache); os.remove(ANDAMENTO)
         log('Arquivo interrompido na última execução marcado como suspeito: ' + em['chave'])
+    signal.signal(signal.SIGTERM, _sair)
+    d = carregar(SINAIS, {})   # começa sem pausa nem "continuar mesmo assim"; o contador de "pular" segue de onde estava
+    global PULAR_VISTO
+    PULAR_VISTO = int(d.get('pular') or 0)
+    salvar(SINAIS, {'pausar': False, 'forcar': False, 'pular': PULAR_VISTO})
+    ST.update(perfil=FIL, assinatura=ASSIN, modo='avulso' if SUF else 'principal')
+    h = M.hardware(KIT)
+    log('Máquina: ' + M.resumo(h, limites(logar=True)))
+    estado(estado='iniciando')
     while True:
         passada(cache)
         if not VIGIAR or PILOTO:
             break
         log(f'Aguardando {VIGIAR} s por arquivos novos…')
-        time.sleep(VIGIAR)
+        estado(estado='vigiando', motivo=None)
+        fim = time.time() + VIGIAR
+        while time.time() < fim:   # a cada 5 s, para o painel ver que está vivo
+            time.sleep(min(5, max(0, fim - time.time())))
+            estado()
 
 
 if __name__ == '__main__':

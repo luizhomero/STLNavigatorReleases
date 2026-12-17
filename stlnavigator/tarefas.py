@@ -6,6 +6,9 @@
 - Progresso ao vivo: lê "[n/N]" do log (fatiador, malhas…), calcula % e tempo restante.
 - Tarefas "pesadas" rodam uma de cada vez. "Terminal" abre numa janela própria (sessão à parte).
 - Mac / Windows / Linux: prioridade baixa, manter acordado e terminal vêm de plataforma.py.
+- Controle do fatiamento ao vivo: o painel e o fatiador conversam por arquivos em <biblioteca>/_stlnavigator
+  (fatiar_sinais.json: pausar / continuar mesmo assim / pular; fatiar_limites.json: limites de RAM e tempo;
+  fatiar_status.json: o que o fatiador está fazendo). Dados da máquina: maquina.py.
 """
 import json, os, re, shlex, signal, subprocess, sys, threading, time
 import plataforma as P
@@ -158,6 +161,143 @@ class Tarefas:
         self._resumo = (agora, r)
         return r
 
+    # ---- fatiamento: status ao vivo, controles, limites e dados da máquina ----
+    VIVO_S = 60   # status sem atualização há mais que isto = fatiador não está mais rodando (ou travado)
+
+    def _arq(self, nome, suf=''):
+        base, ext = os.path.splitext(nome)
+        return P.dados(self.kit, base + suf + ext)
+
+    @staticmethod
+    def _ler(f):
+        try:
+            return json.load(open(f, encoding='utf-8'))
+        except Exception:
+            return None
+
+    def fat_status(self, suf=''):
+        """O que o fatiador escreveu em fatiar_status.json, com 'idade' (s desde a última atualização) e 'vivo'."""
+        d = self._ler(self._arq('fatiar_status.json', suf))
+        if not d:
+            return None
+        d['idade'] = int(time.time() - d.get('atualizado', 0))
+        d['vivo'] = d['idade'] < self.VIVO_S and d.get('estado') not in ('concluido', 'parado')
+        sn = self.fat_sinais(suf)   # o que foi pedido (vale já, antes de o fatiador atualizar o status)
+        d['pausar'], d['forcar'] = bool(sn.get('pausar')), bool(sn.get('forcar'))
+        return d
+
+    def fat_sinais(self, suf=''):
+        return self._ler(self._arq('fatiar_sinais.json', suf)) or {}
+
+    def fat_limites(self):
+        """Limites escolhidos no painel (só os que foram definidos)."""
+        return self._ler(self._arq('fatiar_limites.json')) or {}
+
+    LIMITES = {'ram_gb': (0.5, 64), 'ram_livre_gb': (0.2, 64), 'tempo_max': (30, 86400)}
+
+    def fatiar_controle(self, c):
+        """Ações do painel sobre o fatiador em execução. c: {alvo?: 'avulso', pausar?: bool, forcar?: bool, pular?: true,
+        limites?: {ram_gb, ram_livre_gb, tempo_max}  (vazio/null = automático)}."""
+        suf = '_avulso' if c.get('alvo') == 'avulso' else ''
+        if 'limites' in c:
+            lim = {}
+            for k, (lo, hi) in self.LIMITES.items():
+                v = (c['limites'] or {}).get(k)
+                if v in (None, ''):
+                    continue
+                try:
+                    v = float(str(v).replace(',', '.'))
+                except ValueError:
+                    return {'erro': f'valor inválido em {k}'}
+                if not lo <= v <= hi:
+                    return {'erro': f'{k} precisa ficar entre {lo:g} e {hi:g}'}
+                lim[k] = v
+            self._gravar(self._arq('fatiar_limites.json'), lim)
+        if any(k in c for k in ('pausar', 'forcar', 'pular')):
+            st = self.fat_status(suf)
+            if not st or not st['vivo']:
+                return {'erro': 'o fatiador não está rodando agora'}
+            d = self.fat_sinais(suf)
+            if 'pausar' in c:
+                d['pausar'] = bool(c['pausar'])
+            if 'forcar' in c:
+                d['forcar'] = bool(c['forcar'])
+            if c.get('pular'):
+                d['pular'] = int(d.get('pular') or 0) + 1   # contador: o fatiador atende cada clique uma vez
+            self._gravar(self._arq('fatiar_sinais.json', suf), d)
+        return {'ok': True, 'limites': self.fat_limites()}
+
+    @staticmethod
+    def _gravar(f, d):
+        tmp = f + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(d, fh, ensure_ascii=False)
+        os.replace(tmp, f)
+
+    def _maq_cli(self, *args):
+        try:
+            kw = {'creationflags': 0x08000000} if P.WIN else {}   # sem janela preta no Windows
+            out = subprocess.run([P.venv_python(), '-I', '-X', 'utf8', 'maquina.py', self.kit, *args], cwd=AQUI, capture_output=True,
+                                 text=True, timeout=30, **kw).stdout.strip().splitlines()
+            return json.loads(out[-1])
+        except Exception:
+            return None
+
+    def maquina(self):
+        """{hw, auto, uso, limites, fatiamento}: hardware (lido de novo a cada 10 min), uso ao vivo (do status do fatiador se
+        ele estiver rodando; senão medido agora, com cache de 8 s) e limites salvos e automáticos."""
+        agora = time.time()
+        c = getattr(self, '_maq', None)
+        if not c or agora - c['t'] > 600:
+            r = self._maq_cli()
+            c = self._maq = {'t': agora, 'r': r, 'uso': (r or {}).get('uso'), 'tu': agora}
+        st = self.fat_status('')
+        if st and st['vivo'] and st.get('ram_total'):
+            uso = {'em': st['atualizado'], 'ram_livre': st['ram_livre'], 'ram_total': st['ram_total'], 'cpu': st.get('cpu')}
+        else:
+            if agora - c['tu'] > 8:
+                c['uso'] = self._maq_cli('--uso') or c['uso']; c['tu'] = agora
+            uso = c['uso']
+        r = c['r']
+        if not r:
+            return {'erro': 'não deu para ler os dados da máquina (falta o psutil? rode Atualizar)', 'fatiamento': st}
+        return {'hw': r['hw'], 'auto': r['auto'], 'uso': uso, 'limites': self.fat_limites(), 'fatiamento': st}
+
+    def diagnostico(self):
+        """Texto para colar num pedido de ajuda: versão, máquina, limites, estado do fatiamento e fim do log."""
+        m = self.maquina()
+        try:
+            ver = open(os.path.join(AQUI, '..', 'VERSION'), encoding='utf-8').read().strip()
+        except OSError:
+            ver = '?'
+        gb = lambda b, n=1: '?' if b is None else f'{b / 2**30:.{n}f}'.replace('.', ',') + ' GB'
+        L = [f'STL Navigator {ver} · {time.strftime("%d/%m/%Y %H:%M")}']
+        if m.get('hw'):
+            h, u, a, sv = m['hw'], m.get('uso') or {}, m['auto'], m['limites']
+            L += [f'Sistema: {h["so"]} · {h["arq"]} · Python {h["python"]}',
+                  f'CPU: {h["cpu"]} · {h["nucleos_fisicos"] or "?"} núcleos físicos / {h["nucleos"]} threads' + (f' · até {h["mhz"] / 1000:.1f} GHz'.replace('.', ',') if h['mhz'] else ''),
+                  f'RAM: {gb(h["ram_total"])} no total · {gb(u.get("ram_livre"))} livres agora · CPU em uso {u.get("cpu", "?")}%',
+                  f'Disco da biblioteca: {gb(h["disco_livre"], 0)} livres de {gb(h["disco_total"], 0)}']
+            if h.get('bateria'):
+                L.append(f'Bateria: {h["bateria"]["pct"]}% ({"na tomada" if h["bateria"]["tomada"] else "sem tomada"})')
+            nome = {'ram_gb': 'Orca até (GB)', 'ram_livre_gb': 'RAM livre mínima (GB)', 'tempo_max': 'Tempo máx. por arquivo (s)'}
+            num = lambda v: f'{v:g}'.replace('.', ',')
+            L.append('Limites: ' + ' · '.join(f'{nome[k]} {num(sv[k])} (painel)' if k in sv else f'{nome[k]} {num(a[k])} (automático)' for k in nome))
+        else:
+            L.append('Máquina: ' + m.get('erro', 'sem dados'))
+        L.append(f'Fatiador (Orca): {P.CFG["apps"].get("orca_cli", "?")}')
+        st = m.get('fatiamento')
+        if st:
+            L.append(f'Fatiamento: {st.get("estado")}{" (" + st["motivo"] + ")" if st.get("motivo") else ""} · {st.get("n", 0)} de {st.get("total", "?")} · '
+                     f'ok {st.get("ok", 0)}, erros {st.get("erros", 0)} (pulados {st.get("pulados", 0)}) · pico de RAM do Orca {st.get("pico_ram_gb", 0)} GB'
+                     + (f' · {st["media_s"]} s por arquivo' if st.get('media_s') else '') + f' · perfil {st.get("perfil")} · último sinal há {st["idade"]} s')
+        else:
+            L.append('Fatiamento: nunca rodou neste computador')
+        f = self._arq('fatiar_u1.log')
+        if os.path.exists(f):
+            L += ['', 'Fim do log do fatiador:'] + _cauda(f, 12000).splitlines()[-25:]
+        return '\n'.join(L)
+
     def rodando(self, i):
         j = self.jobs.get(i)
         return j is not None and j['p'].poll() is None
@@ -204,7 +344,8 @@ class Tarefas:
                 item['progresso'] = progresso(_cauda(os.path.join(PASTA, j['log']), 60000), j['ini'])
                 item['inicio'] = j['ini']; item['run'] = j['run']
             res.append(item)
-        return {'tarefas': res, 'externo': self.externo_status(), 'historico': h[:60], 'so': P.SO}
+        return {'tarefas': res, 'externo': self.externo_status(), 'historico': h[:60], 'so': P.SO,
+                'fatiamento': self.fat_status(''), 'limites': self.fat_limites()}
 
     def rodar(self, i):
         if i not in self.defs:

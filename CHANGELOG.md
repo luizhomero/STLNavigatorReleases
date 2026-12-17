@@ -7,6 +7,15 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 (nada ainda)
 
+## 0.1.23 — 17/12/2026 · [nota completa](docs/versoes/0.1.23.md)
+
+Controles do fatiamento no painel e dados da máquina, a partir do feedback de um computador simples no Windows.
+
+- **Controles do fatiamento no painel (Tarefas):** durante o fatiamento aparece uma caixa com **⏸ Pausar / ▶ Retomar** (suspende o Orca na hora e libera a CPU), **⏩ Continuar mesmo assim** (ignora a pausa por pouca RAM livre) e **⏭ Pular arquivo atual** (fica como erro “pulado pelo usuário”). **⚙ Limites** de RAM do Orca, RAM livre mínima e tempo por arquivo mudam sem reiniciar. Funciona também com o fatiador aberto pelo Terminal.
+- **Limites automáticos pela RAM da máquina:** antes eram fixos (Orca até 4 GB; pausa com menos de 3 GB livres), e num computador de 8 GB o fatiador ficava parado em “RAM livre abaixo de 3 GB: pausado até liberar” sem nenhum controle. Agora vêm da RAM total (8 GB: Orca até 2 GB, mínimo 1,2 GB livres); 16 GB ou mais fica quase como antes.
+- **💻 Esta máquina (Tarefas › Executar):** sistema, CPU, núcleos, RAM livre e total, CPU em uso, disco livre da biblioteca e bateria, mais **📋 Copiar diagnóstico** (versão, máquina, limites, estado do fatiamento e fim do log) para anexar a um pedido de ajuda. O log do fatiador passa a começar com uma linha “Máquina: …”, e a pausa por RAM mostra os números e avisa de novo a cada 5 minutos.
+- **Parar de verdade:** parar o fatiador pelo painel encerra também o Orca (mesmo suspenso) e não marca mais o arquivo aberto como “suspeito”.
+
 ## 0.1.22 — 17/12/2026 · [nota completa](docs/versoes/0.1.22.md)
 
 O fatiador só fatia o que falta de verdade, e o tempo de cada mesa aparece no modelo.
