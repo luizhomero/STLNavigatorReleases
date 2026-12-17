@@ -109,9 +109,9 @@ def fatiado(files):
     res = []  # (ext, resultado)
     for f in files:
         if f['e'] in ('.stl', '.3mf') and f['p'] in FAT:
-            res.append((f['e'], FAT[f['p']]))
+            res.append((f['e'], FAT[f['p']], os.path.basename(f['p'])))
         elif f['e'] == '.zip':
-            res += [(os.path.splitext(m)[1].lower(), v) for m, v in FAT_ZIP.get(f['p'], [])]
+            res += [(os.path.splitext(m)[1].lower(), v, m.rsplit('/', 1)[-1]) for m, v in FAT_ZIP.get(f['p'], [])]
     if not res:
         return None
     def esperados(ext):  # arquivos desse tipo no modelo (soltos + dentro de .zip; < 1 KB fica de fora, como no fatiador)
@@ -119,19 +119,25 @@ def fatiado(files):
         return n + sum(1 for f in files if f['e'] == '.zip' for nm, sz in CMP.get(f['p'], {}).get('i', [])
                        if nm.lower().endswith(ext) and sz >= 1024 and '__MACOSX' not in nm and not nm.rsplit('/', 1)[-1].startswith('._'))
     # tem 3MF (projeto pronto)? então vale o 3MF, mesmo que ainda não tenha sido fatiado
-    ext = '.3mf' if esperados('.3mf') or any(e == '.3mf' and 'h' in v for e, v in res) else '.stl'
-    if ext == '.3mf' and not any(e == '.3mf' for e, v in res) and esperados('.3mf'):
+    ext = '.3mf' if esperados('.3mf') or any(e == '.3mf' and 'h' in v for e, v, _ in res) else '.stl'
+    if ext == '.3mf' and not any(e == '.3mf' for e, v, _ in res) and esperados('.3mf'):
         return None
-    grp = [v for e, v in res if e == ext]
+    grp = [v for e, v, _ in res if e == ext]
     ok = [v for v in grp if 'h' in v]
     if not ok:
         return None
     esperado = esperados(ext)
-    return {'h': round(sum(v['h'] for v in ok), 2), 'g': round(sum(v['g'] for v in ok), 1),
+    # mesas: [arquivo, nº da mesa, segundos, gramas, camadas] — só quando há mais de uma (tabela no detalhe)
+    mesas = [[nome, (pl[4] if len(pl) > 4 and pl[4] else i + 1), round(pl[0]), round(pl[1], 1), pl[2] if len(pl) > 2 else None]
+             for e, v, nome in res if e == ext and 'h' in v for i, pl in enumerate(v.get('p') or [])]
+    r = {'h': round(sum(v['h'] for v in ok), 2), 'g': round(sum(v['g'] for v in ok), 1),
             'n': len(ok), 'nt': len(grp), 'esp': max(esperado, len(grp)), 'ref': ext[1:].upper(), 'fil': 'PLA',
             # parcial: falta fatiar algum arquivo OU algum deu erro (ex.: caneca com erro e só o emblema fatiado)
             'parcial': 1 if len(ok) < max(esperado, len(grp)) and not any(v.get('aviso', '').startswith(('kit', 'peças reorg')) for v in ok) else 0,
             'obs': '; '.join(v['aviso'] for v in ok if v.get('aviso'))[:400] or None}
+    if len(mesas) > 1:
+        r['pl'] = mesas[:60]
+    return r
 
 
 def nota(r, files, imgs, m, pessoal=False):

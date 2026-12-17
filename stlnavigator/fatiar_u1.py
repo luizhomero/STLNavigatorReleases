@@ -10,6 +10,9 @@ Opções:
   --ram-gb G         RAM máxima do fatiador; acima disso ele é encerrado (padrão 4)
   --tempo-max S      tempo máximo por arquivo (padrão 900 s)
   --refazer-erros    tenta de novo os arquivos que deram erro
+  --refazer-perfil   refaz também os arquivos fatiados com OUTRO perfil (assinatura antiga); sem isto, "o que falta"
+                     é só o que nunca foi fatiado (os resultados antigos continuam valendo até serem refeitos)
+  --resumo           só conta (novos / com perfil antigo / com erro) e imprime em JSON; não fatia nada
   --so TEXTO         só arquivos cujo caminho contém TEXTO (ex.: --so minifig-098)
   --lista ARQ.json   só os arquivos da lista (caminhos relativos à biblioteca; .zip = todos os STL/3MF de dentro),
                      SEMPRE de novo (ignora o que já foi fatiado). Usado pelo botão "Fatiar este modelo".
@@ -23,8 +26,9 @@ O que faz:
   que estava aberto fica marcado como "suspeito" e não é repetido sem --refazer-erros.
 - Proteções: um processo só, prioridade baixa (taskpolicy/nice), vigia de RAM do fatiador,
   pausa enquanto a RAM livre do Mac estiver abaixo de 3 GB, tempo máximo por arquivo.
-- A chave do cache inclui tamanho, data e uma assinatura dos perfis: mudou o perfil
-  (rode perfis_u1.py de novo), tudo é refeito automaticamente.
+- A chave do cache inclui tamanho, data e uma assinatura dos perfis. Mudou o perfil: os resultados antigos
+  continuam sendo usados, mas ficam "desatualizados" e só são refeitos com --refazer-perfil
+  (tarefa "Refazer com o perfil atual"). Arquivo novo ou modificado (tamanho/data) conta como novo.
 """
 import hashlib, json, os, re, shutil, signal, subprocess, sys, tempfile, time, zipfile
 import psutil
@@ -60,6 +64,8 @@ FIL = arg('--filamento', _filamento_padrao())
 RAM_MAX = arg('--ram-gb', 4.0, float) * 2**30
 TEMPO_MAX = arg('--tempo-max', 900, int)
 REFAZER = arg('--refazer-erros', False, bool)
+REFAZER_PERFIL = arg('--refazer-perfil', False, bool)
+RESUMO = arg('--resumo', False, bool)
 SO = arg('--so', '')  # só caminhos que contenham este texto (teste de um modelo)
 LISTA = None          # --lista: arquivos de um modelo (botão "Fatiar este modelo" no navegador)
 if arg('--lista'):
@@ -228,11 +234,18 @@ def tempo_s(txt):
     return t
 
 
+def n_placa(nome):
+    """Número da mesa pelo nome do G-code ("plate_10.gcode" -> 10); None se não houver."""
+    m = re.search(r'plate_(\d+)', nome, re.I) or re.search(r'(\d+)(?!.*\d)', nome)
+    return int(m.group(1)) if m else None
+
+
 def ler_gcodes(pasta):
+    """Uma linha por mesa, na ordem das mesas (plate_2 antes de plate_10):
+    [segundos, gramas, camadas, trocas de filamento, nº da mesa]."""
     placas = []
-    for g in sorted(os.listdir(pasta)):
-        if not g.endswith('.gcode'):
-            continue
+    gs = [g for g in os.listdir(pasta) if g.endswith('.gcode')]
+    for g in sorted(gs, key=lambda g: (n_placa(g) is None, n_placa(g) or 0, g)):
         with open(os.path.join(pasta, g), 'rb') as fh:  # o resumo pode vir no começo ou no fim do G-code
             cab = fh.read(200_000)
             fh.seek(max(0, os.path.getsize(os.path.join(pasta, g)) - 300_000))
@@ -243,7 +256,7 @@ def ler_gcodes(pasta):
         tr = re.search(r'^; total filament change = (\d+)', cab, re.M)
         if tm and gr:
             placas.append([tempo_s(tm.group(1)), float(gr.group(1)), int(ca.group(1)) if ca else None,
-                           int(tr.group(1)) if tr else None])
+                           int(tr.group(1)) if tr else None, n_placa(g)])
     return placas
 
 
@@ -347,14 +360,52 @@ def atualizar_navegador():
         log(f'Falha ao atualizar o navegador: {e}')
 
 
+def classificar(itens, cache):
+    """Separa a fila em (novos, antigos, erros).
+    novo    = nenhuma entrada no cache, de nenhuma assinatura (arquivo nunca fatiado ou modificado);
+    antigo  = só há resultado de OUTRO perfil (assinatura diferente da atual);
+    erro    = o resultado mais recente (da assinatura atual, ou do perfil antigo se não houver) é um erro."""
+    por_base = {}
+    for k, v in cache.items():
+        b, _, a = k.rpartition('|')
+        por_base.setdefault(b, []).append((a, v))
+    novos, antigos, erros = [], [], []
+    for x in itens:
+        es = por_base.get(x[0])
+        if not es:
+            novos.append(x); continue
+        atual = [v for a, v in es if a == ASSIN]
+        if not atual:
+            antigos.append(x)
+        ref = atual[0] if atual else max((v for a, v in es), key=lambda v: v.get('em', ''))
+        if 'erro' in ref:
+            erros.append(x)
+    return novos, antigos, erros
+
+
+def resumo(itens, cache):
+    novos, antigos, erros = classificar(itens, cache)
+    return {'arquivos': len(itens), 'novos': len(novos), 'antigos': len(antigos), 'erros': len(erros), 'assinatura': ASSIN}
+
+
 def passada(cache):
     itens = fila()
-    pend = [x for x in itens if LISTA is not None or f'{x[0]}|{ASSIN}' not in cache or (REFAZER and 'erro' in cache[f'{x[0]}|{ASSIN}'])]
+    novos, antigos, erros = classificar(itens, cache)
+    if LISTA is not None:
+        pend = list(itens)
+    else:
+        sel = {x[0] for x in novos}
+        if REFAZER_PERFIL:
+            sel |= {x[0] for x in antigos}
+        if REFAZER:
+            sel |= {x[0] for x in erros}
+        pend = [x for x in itens if x[0] in sel]
     if SO:
         pend = [x for x in pend if SO.lower() in x[0].lower()]
     if PILOTO:  # amostra espalhada por tamanho (pequenos, médios e grandes)
         pend = pend[::max(1, len(pend) // PILOTO)][:PILOTO]
-    log(f'Fila: {len(itens)} arquivos, {len(pend)} a fatiar (perfil {FIL}, assinatura {ASSIN})')
+    log(f'Fila: {len(itens)} arquivos, {len(pend)} a fatiar ({len(novos)} novos, {len(antigos)} com perfil antigo'
+        f'{" — incluídos" if REFAZER_PERFIL else " — mantidos"}, {len(erros)} com erro{" — incluídos" if REFAZER else ""}; perfil {FIL}, assinatura {ASSIN})')
     ok = er = 0; t0 = time.time()
     for n, (chave, caminho, membro, tam) in enumerate(pend, 1):
         esperar_ram()
@@ -380,6 +431,9 @@ def passada(cache):
 
 def main():
     cache = carregar(CACHE, {})
+    if RESUMO:
+        print(json.dumps(resumo(fila(), cache)))
+        return
     em = carregar(ANDAMENTO, None)
     if em:  # o Mac caiu (ou o processo foi morto) no meio deste arquivo
         cache[em['chave']] = {'erro': 'suspeito: fatiamento interrompido', 'em': time.strftime('%Y-%m-%d %H:%M')}

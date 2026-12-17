@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.21-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.22-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.21-macOS.zip`
-   - `STLNavigator-0.1.21-Windows.zip`
+   - `STLNavigator-0.1.22-macOS.zip`
+   - `STLNavigator-0.1.22-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,12 +131,12 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.21
+## Novidades da 0.1.22
 
-Janela do modelo nova: resumo ao lado da foto, abas, ampliar, nova aba e tela cheia na foto/3D.
+O fatiador só fatia o que falta de verdade, e o tempo de cada mesa aparece no modelo.
 
-- **Janela do modelo nova (layout de página):** barra fixa com categoria, ‹ N de M ›, **⤢ Ampliar** e **↗ Abrir em nova aba**; foto grande com um **resumo** ao lado (nome, avaliação, descrição, tempo, filamento, custo e preço sugerido); 3 botões principais e o resto em **⋯ Mais**; abas Resumo · Arquivos · Custo e venda · **Detalhes** (dados do 3MF e o caminho da cópia, que saiu da descrição). No celular vira uma coluna.
-- **Foto e 3D do modelo:** botões **⤢ Ampliar a imagem** (ocupa a largura da janela, resumo desce; lembra a escolha) e **⛶ Tela cheia** (duplo clique na foto também; setas passam as fotos; Esc sai). Caixa de progresso do "Fatiar este modelo" com espaçamento melhor.
+- **“Fatiar o que falta” não refaz mais tudo ao trocar o perfil:** a tarefa agora fatia só o que **nunca** foi fatiado (arquivos novos ou modificados). O que foi fatiado com um perfil antigo continua valendo e fica “desatualizado”; para recalcular existe a tarefa nova **Refazer com o perfil atual** (`--refazer-perfil`). Em Tarefas, cada botão mostra antes quantos arquivos vai fatiar (novos · com perfil antigo · com erro). O fatiador em loop segue a mesma regra. Antes, uma troca de perfil colocava toda a biblioteca (≈4,4 mil arquivos, horas de trabalho) na fila de “o que falta”.
+- **Tempo por mesa no fatiamento:** a caixa "✓ Fatiado" e a aba Custo e venda mostram tempo, filamento, camadas e custo de cada mesa (3MF com várias placas, ou vários arquivos). O fatiador passa a ler as mesas em ordem numérica (a mesa 10 vinha antes da 2) e guarda o número de cada uma.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

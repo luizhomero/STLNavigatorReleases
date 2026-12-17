@@ -226,6 +226,8 @@ class H(SimpleHTTPRequestHandler):
             return self._json(ATUALIZAR.novidades())
         if u.path == '/api/tarefas':
             return self._json(TAREFAS.estado())
+        if u.path == '/api/fatiar_resumo':   # novos / com perfil antigo / com erro, antes de rodar o fatiador
+            return self._json(TAREFAS.resumo_fatiar())
         if u.path == '/api/geradores' or u.path.startswith('/api/gerador/'):
             return self._gerador_get(u)
         if u.path == '/api/fatiar_modelo':
@@ -347,7 +349,7 @@ class H(SimpleHTTPRequestHandler):
                 if not all(pf.values()) or not isinstance(pf['filamentos'], list):
                     return self._json({'erro': 'escolha fatiador, fabricante, impressora, processo e ao menos um filamento'}, 400)
                 ext = TAREFAS.fatiador_externo()
-                if ext or any(TAREFAS.rodando(i) for i in ('fatiar', 'fatiar_erros', 'fatiar_loop')):
+                if ext or any(TAREFAS.rodando(i) for i in ('fatiar', 'fatiar_perfil', 'fatiar_erros', 'fatiar_loop')):
                     return self._json({'erro': 'o fatiador está rodando; pare-o antes de trocar o perfil (senão a fila mistura perfis)'}, 409)
                 try:
                     PERFIS.gerar(pf)

@@ -5,6 +5,15 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 ## Em desenvolvimento (próximo pacote: 0.2.0 — sai só com os bugs corrigidos e os instaladores .exe/.dmg testados)
 
+(nada ainda)
+
+## 0.1.22 — 17/12/2026 · [nota completa](docs/versoes/0.1.22.md)
+
+O fatiador só fatia o que falta de verdade, e o tempo de cada mesa aparece no modelo.
+
+- **“Fatiar o que falta” não refaz mais tudo ao trocar o perfil:** a tarefa agora fatia só o que **nunca** foi fatiado (arquivos novos ou modificados). O que foi fatiado com um perfil antigo continua valendo e fica “desatualizado”; para recalcular existe a tarefa nova **Refazer com o perfil atual** (`--refazer-perfil`). Em Tarefas, cada botão mostra antes quantos arquivos vai fatiar (novos · com perfil antigo · com erro). O fatiador em loop segue a mesma regra. Antes, uma troca de perfil colocava toda a biblioteca (≈4,4 mil arquivos, horas de trabalho) na fila de “o que falta”.
+- **Tempo por mesa no fatiamento:** a caixa "✓ Fatiado" e a aba Custo e venda mostram tempo, filamento, camadas e custo de cada mesa (3MF com várias placas, ou vários arquivos). O fatiador passa a ler as mesas em ordem numérica (a mesa 10 vinha antes da 2) e guarda o número de cada uma.
+
 ## 0.1.21 — 16/12/2026 · [nota completa](docs/versoes/0.1.21.md)
 
 Janela do modelo nova: resumo ao lado da foto, abas, ampliar, nova aba e tela cheia na foto/3D.

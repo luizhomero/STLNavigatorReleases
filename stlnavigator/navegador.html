@@ -256,6 +256,9 @@ dialog.caixa{width:min(480px,92vw)}
 #fatModSt .fmpe{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 #fatModSt .fmpe .hint{margin:0;flex:1;min-width:160px}
 #fatModSt details{margin-top:4px}
+#fatModSt .fmmesas{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px;color:var(--ink2);margin:-4px 0 8px}
+#fatModSt .fmmesas b{color:var(--ink)}
+.cost.mesas td small{color:var(--ink3)}
 .dabas{padding:6px 22px 24px;border-top:1px solid var(--line)}
 .dabas>.dtabs{position:sticky;top:0;z-index:4;background:var(--panel);margin:0 -22px;padding:10px 22px 8px}
 @media (max-width:860px){
@@ -387,7 +390,7 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <header id="topo">
  <div class="hrow">
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.21"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.22"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -1273,6 +1276,25 @@ function qualBox(it){
     <div style="display:flex;align-items:center;gap:10px"><div class="meter" style="flex:1"><i style="width:${it.pq}%"></i></div><b>${it.pq}/100</b></div>
     <ul class="why">${(it.pw||[]).map(w => `<li class="${w[0] === '+' ? '' : 'neg'}">${esc(w)}</li>`).join('')}</ul>${mal}</div>`;
 }
+// mesas do fatiamento (it.u1.pl = [arquivo, nº da mesa, segundos, gramas, camadas]; só quando há 2 ou mais)
+const fmtHM = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
+function custoImp(g, h){   // custo de impressão (sem embalagem), como em custo()
+  const maqH = CF.vida ? CF.maq / CF.vida : 0;
+  return (g / 1000 * CF.fil + h * CF.w / 1000 * CF.kwh + h * maqH + h * CF.hr) * (1 + CF.falha / 100);
+}
+function mesasBox(it){
+  const pl = it.u1?.pl; if (!pl?.length) return '';
+  const varios = new Set(pl.map(x => x[0])).size > 1, ts = pl.reduce((a, x) => a + x[2], 0), tg = pl.reduce((a, x) => a + x[3], 0);
+  const reorg = /reorganizadas/.test(it.u1.obs || '');
+  // reparte o custo de impressão do modelo (it.c.prod) na proporção de cada mesa, para o total bater com o de cima
+  const cs = pl.map(x => custoImp(x[3], x[2] / 3600)), soma = cs.reduce((a, b) => a + b, 0), tot = it.c?.prod ?? soma;
+  const parte = i => soma ? tot * cs[i] / soma : 0;
+  return `<h5 style="margin-top:14px" id="mesasTit">Por mesa · ${pl.length} mesas</h5><table class="cost mesas">
+    <tr><td><b>Mesa</b></td><td><b>Tempo</b></td><td><b>Filamento</b></td><td><b>Camadas</b></td><td><b>Custo</b></td></tr>
+    ${pl.map(([arq, n, s, g, cam], i) => `<tr><td>${varios ? `<small>${esc(arq)}</small><br>` : ''}Mesa ${n}</td><td>${fmtHM(s)}</td><td>${num2(g)} g</td><td>${cam ?? '–'}</td><td>${brl(parte(i))}</td></tr>`).join('')}
+    <tr class="tot"><td>Total</td><td>${fmtHM(ts)}</td><td>${num2(tg)} g</td><td></td><td>${brl(tot)}</td></tr></table>
+    <div class="hint">Custo de impressão de cada mesa (filamento, energia, impressora, mão de obra e falhas; sem embalagem), útil para repor só uma parte.${reorg ? ' <b>As mesas são as da reorganização na mesa ' + (IMPC ? 'da ' + esc(IMPC) : 'da impressora') + ', não as do projeto original.</b>' : ''}</div>`;
+}
 function costBox(it){
   const c = it.c; if (!c) return '';
   const num = v => String(v).replace('.', ',');
@@ -1314,7 +1336,7 @@ function costBox(it){
     ${it.pr ? `<tr><td>Preço sugerido pelo kit</td><td>${brl(it.pr)}</td></tr>
     ${c.taxa ? `<tr><td>Taxa ${canal(CF.canal)[1]}</td><td>${brl(-c.taxa)}</td></tr>` : ''}
     <tr class="tot"><td>Lucro por peça (${canal(CF.canal)[1]})${c.lh != null ? ` · ${brl(c.lh)}/h de impressora` : ''}</td><td style="color:${c.lucro < 0 ? '#dc2626' : 'var(--acc)'}">${brl(c.lucro)}</td></tr>` : ''}
-  </table>${fonte}${sug}${atac}${canais}</div>`;
+  </table>${fonte}${mesasBox(it)}${sug}${atac}${canais}</div>`;
 }
 function cfgOpen(){
   const campo = ([k,l,stp]) => `<label>${l}<input type="number" step="${stp}" min="0" data-k="${k}" value="${CF[k]}"></label>`;
@@ -1878,6 +1900,13 @@ function barra(pr, rodando = true){
 }
 async function pnTarefas(){
   let d; try { d = await (await fetch('/api/tarefas', {cache:'no-store'})).json(); } catch { $('#pnC').innerHTML = '<p class="warn">Servidor sem resposta.</p>'; return; }
+  let fr = null;   // o que o fatiador faria agora: novos / com perfil antigo / com erro
+  if (tarefaSub === 'acoes' && !d.tarefas.some(t => t.rodando && t.id.startsWith('fatiar')) && !d.externo) { try { fr = await (await fetch('/api/fatiar_resumo', {cache:'no-store'})).json(); } catch {} if (fr?.erro) fr = null; }
+  const frTxt = id => { if (!fr) return ''; const n = x => x.toLocaleString('pt-BR');
+    if (id === 'fatiar' || id === 'fatiar_loop') return `Vai fatiar: <b>${n(fr.novos)}</b> novo(s) · mantém ${n(fr.antigos)} com perfil antigo`;
+    if (id === 'fatiar_perfil') return `Vai fatiar: <b>${n(fr.novos + fr.antigos)}</b> (${n(fr.novos)} novos + ${n(fr.antigos)} com perfil antigo)`;
+    if (id === 'fatiar_erros') return `Vai tentar de novo: <b>${n(fr.erros)}</b> com erro`;
+    return ''; };
   if (pnAba !== 'tarefas' || !$('#pn').open) return;
   if (!d?.tarefas) { $('#pnC').innerHTML = '<p class="hint">Servidor reiniciando… tentando de novo.</p>'; return setTimeout(pnTarefas, 1500); }
   const rod = d.tarefas.filter(t => t.rodando);
@@ -1897,6 +1926,7 @@ async function pnTarefas(){
       return `<div class="prob" style="align-items:flex-start">
       <div style="flex:1"><b>${esc(t.titulo)}</b>${t.pesado ? ' <small>· pesada</small>' : ''}<br><small>${esc(t.desc)}</small>
         <br><small style="opacity:.85">${t.rodando ? '⏳ Rodando agora' + (t.inicio ? ' · há ' + durTxt(Math.round(Date.now() / 1000 - t.inicio)) : '') : u ? `<span style="color:${ss[2]}">${ss[0]} ${ss[1]}</span> em ${dataTxt(u.ini)}${u.dur != null ? ' · ' + durTxt(u.dur) : ''}${u.itens ? ' · ' + u.itens : ''}` : 'Nunca rodou pelo painel'}</small>
+        ${!t.rodando && frTxt(t.id) ? `<br><small>${frTxt(t.id)}</small>` : ''}
         ${t.rodando ? barra(t.progresso) : ''}
         ${t.bloqueio && !t.rodando ? `<br><small class="warn">${esc(t.bloqueio)}</small>` : ''}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:260px">
@@ -2022,7 +2052,7 @@ async function pnTarefas(){
   $('#pnC').querySelectorAll('[data-ta]').forEach(b => b.onclick = async () => {
     const id = b.dataset.ti, ac = b.dataset.ta;
     if (ac === 'parar' && !await confirmar('Parar esta tarefa?')) return;
-    if (ac === 'rodar' && id === 'perfis' && !await confirmar('Reler os perfis muda a assinatura e o fatiador vai refazer TODOS os arquivos. Continuar?')) return;
+    if (ac === 'rodar' && id === 'perfis' && !await confirmar('Reler os perfis pode mudar a assinatura: os resultados antigos continuam valendo, mas ficam “desatualizados” até você rodar “Refazer com o perfil atual”. Continuar?')) return;
     b.disabled = true;
     const r = await post('/api/tarefas', {id, acao: ac});
     if (r.erro) avisar(r.erro);
@@ -2247,10 +2277,10 @@ async function perfilEditor(sub){
   PF.filamentos = [casa('#pfFil1', PF.filamentos[0]), casa('#pfFil2', PF.filamentos[1], true)].filter(Boolean);
   if (JSON.stringify(PF) !== antes) return perfilEditor(sub);
   $('#pfAplicar').onclick = async () => {
-    if (!await confirmar('Aplicar este perfil? O fatiador vai refazer TODOS os arquivos com ele (pode levar horas). Os resultados antigos ficam guardados.')) return;
+    if (!await confirmar('Aplicar este perfil? Os resultados antigos continuam valendo (ficam “desatualizados”); para refazê-los com o perfil novo rode “Refazer com o perfil atual” (pode levar horas).')) return;
     const body = {...PF, filamentos: PF.filamentos.filter(Boolean)};
     const res = await post('/api/perfis', body);
-    $('#pfMsg').textContent = res.ok ? `✓ Perfil aplicado (assinatura ${res.assinatura}). Rode “Fatiar o que falta” em Executar para recalcular.` : '⚠ ' + res.erro;
+    $('#pfMsg').textContent = res.ok ? `✓ Perfil aplicado (assinatura ${res.assinatura}). Rode “Refazer com o perfil atual” em Executar para recalcular o que já foi fatiado.` : '⚠ ' + res.erro;
     if (res.ok) setTimeout(() => perfilEditor(sub), 1200);
   };
 }
@@ -2499,7 +2529,7 @@ $('#dlg').addEventListener('click', e => {
   const m = $('#dlg').querySelector('details.mais[open]');
   if (m && (!m.contains(e.target) || (e.target.closest('.maism .btn') && !e.target.closest('#copy')))) setTimeout(() => m.open = false);
   const ir = e.target.closest('[data-ir]'); if (ir) { e.preventDefault(); $(`#dlg button[data-dt="${ir.dataset.ir}"]`)?.click();
-    $('#dlg .dabas')?.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    ($(ir.dataset.alvo ? '#' + ir.dataset.alvo : '#dlg .dabas') || $('#dlg .dabas'))?.scrollIntoView({behavior: 'smooth', block: ir.dataset.alvo ? 'center' : 'start'}); return; }
   const b = e.target.closest('[data-v3p]'); if (b) { e.preventDefault(); e.stopPropagation(); ver3d(b.dataset.v3p, b.dataset.v3m || '', b.dataset.v3n || b.closest('a')?.querySelector('.nm')?.textContent || ''); return; }
   const g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); open(g.dataset.goto); return; }
   const w = e.target.closest('[data-web]'); if (w) { e.preventDefault(); e.stopPropagation(); abrirWeb(+w.dataset.web, w.dataset.wp, w.dataset.wm || '', w); return; }
@@ -2689,7 +2719,9 @@ function fmPintar(){
   }
   const ok = FM.rc === 0 && FM.ok_n > 0;
   const it = byId[id], res = ok && it?.u1 ? ` — ${String(it.h).replace('.', ',')} h, ${Math.round(it.g)} g${it.c?.preco ? ', preço ' + brl(it.c.preco) : ''}` : '';
-  el.innerHTML = `<h5>${ok ? '✓ Fatiado' + res : '⚠ O fatiamento não deu certo'}</h5><details ${ok ? '' : 'open'}><summary class="hint">Log</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;margin:4px 0 0">${esc(FM.log || '')}</pre></details>`;
+  const pl = ok ? it?.u1?.pl : null;
+  const porMesa = pl ? `<div class="fmmesas">${pl.length <= 4 ? pl.map(([, n, s, g]) => `<span>Mesa ${n}: <b>${fmtHM(s)}</b> · ${num2(g)} g</span>`).join('') : `<span>${pl.length} mesas</span>`}<a href="#" data-ir="custo" data-alvo="mesasTit">ver por mesa</a></div>` : '';
+  el.innerHTML = `<h5>${ok ? '✓ Fatiado' + res : '⚠ O fatiamento não deu certo'}</h5>${porMesa}<details ${ok ? '' : 'open'}><summary class="hint">Log</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;margin:4px 0 0">${esc(FM.log || '')}</pre></details>`;
 }
 async function fmVigiar(){
   clearTimeout(fmT);

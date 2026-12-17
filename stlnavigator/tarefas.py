@@ -34,10 +34,11 @@ def lista(kit):
         'gerar': ('Biblioteca', 'Atualizar navegador', 'Regera a lista de modelos, miniaturas do kit, duplicatas e conteúdo dos compactados.', [PY, '-I', '-X', 'utf8', 'gerar_navegador.py', kit], False, False),
         'duplicatas': ('Biblioteca', 'Procurar duplicatas e STL ASCII', 'Compara tamanho + CRC32 (rápido, usa cache).', [PY, '-I', '-X', 'utf8', 'duplicatas.py', kit], False, False),
         'compactados': ('Biblioteca', 'Listar conteúdo dos ZIP/RAR/7Z', 'Lê só os compactados novos para a busca achar arquivos de dentro.', [PY, '-I', '-X', 'utf8', 'listar_compactados.py', kit], False, False),
-        'fatiar': ('Fatiamento', 'Fatiar o que falta (uma passada)', 'Fatia com o seu fatiador e perfil (Painel › Tarefas › Perfil), um arquivo por vez, só o que ainda não foi fatiado.', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit], True, True),
+        'fatiar': ('Fatiamento', 'Fatiar o que falta (uma passada)', 'Fatia só o que NUNCA foi fatiado (arquivos novos ou modificados), com o seu fatiador e perfil (Painel › Tarefas › Perfil), um por vez. Resultados feitos com um perfil antigo continuam valendo; para atualizá-los use “Refazer com o perfil atual”.', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit], True, True),
+        'fatiar_perfil': ('Fatiamento', 'Refazer com o perfil atual', 'Refaz o que foi fatiado com OUTRO perfil (depois de trocar ou reler o perfil), além do que falta. Pode levar horas; dá para parar e continuar depois, o progresso fica guardado a cada arquivo.', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit, '--refazer-perfil'], True, True),
         'fatiar_erros': ('Fatiamento', 'Refazer os erros do fatiamento', 'Tenta de novo o que deu erro, com as correções novas (reorganizar na mesa, tirar relevo SVG).', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit, '--refazer-erros'], True, True),
-        'fatiar_loop': ('Fatiamento', 'Fatiador em loop (background)', 'Termina a fila, espera 30 min e procura arquivos novos, sem parar.', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit, '--vigiar', '1800'], True, True),
-        'perfis': ('Fatiamento', 'Reler o perfil de fatiamento', 'Gera de novo máquina/processo/filamento escolhidos em Sistema › Perfil (útil depois de atualizar o fatiador). ATENÇÃO: se algo mudou, o fatiador refaz TODOS os arquivos.', [PY, '-I', '-X', 'utf8', 'perfis.py', 'gerar'], False, False),
+        'fatiar_loop': ('Fatiamento', 'Fatiador em loop (background)', 'Termina o que falta (só arquivos nunca fatiados), espera 30 min e procura arquivos novos, sem parar.', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit, '--vigiar', '1800'], True, True),
+        'perfis': ('Fatiamento', 'Reler o perfil de fatiamento', 'Gera de novo máquina/processo/filamento escolhidos em Sistema › Perfil (útil depois de atualizar o fatiador). Se algo mudou, os resultados antigos ficam “desatualizados”: continuam valendo e só são refeitos em “Refazer com o perfil atual”.', [PY, '-I', '-X', 'utf8', 'perfis.py', 'gerar'], False, False),
         'malhas': ('Análise', 'Analisar malhas (furos, medidas)', 'Abre cada STL/3MF para contar triângulos, medir e ver se a malha é fechada.', [VPY, '-I', '-X', 'utf8', 'analisar_malhas.py', kit], True, True),
         'retomar': ('Kit Central3D (opcional)', 'Tentar de novo os downloads que falharam', 'Baixa do Google Drive o que está pendente no FALHAS.md (ignora os excluídos).', [PY, '-I', '-X', 'utf8', os.path.join('kits', 'central3d', 'retomar.py'), kit], False, False),
         'falhas': ('Kit Central3D (opcional)', 'Atualizar FALHAS.md', 'Só regera a lista de pendências.', [PY, '-I', '-X', 'utf8', os.path.join('kits', 'central3d', 'falhas_md.py'), kit], False, False),
@@ -141,6 +142,21 @@ class Tarefas:
             if roda and '--so' not in partes and pgid not in meus:
                 pids.append(int(pid))
         return pids
+
+    def resumo_fatiar(self):
+        """{arquivos, novos, antigos, erros, assinatura}: o que a próxima passada do fatiador faria (cache de 30 s)."""
+        agora = time.time()
+        c = getattr(self, '_resumo', None)
+        if c and agora - c[0] < 30:
+            return c[1]
+        try:
+            out = subprocess.run([P.venv_python(), '-I', '-X', 'utf8', 'fatiar_u1.py', self.kit, '--resumo'], cwd=AQUI,
+                                 capture_output=True, text=True, timeout=120).stdout.strip().splitlines()
+            r = json.loads(out[-1])
+        except Exception:
+            r = {'erro': 'não deu para contar'}
+        self._resumo = (agora, r)
+        return r
 
     def rodando(self, i):
         j = self.jobs.get(i)
