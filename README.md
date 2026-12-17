@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.23-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.24-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.23-macOS.zip`
-   - `STLNavigator-0.1.23-Windows.zip`
+   - `STLNavigator-0.1.24-macOS.zip`
+   - `STLNavigator-0.1.24-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,14 +131,13 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.23
+## Novidades da 0.1.24
 
-Controles do fatiamento no painel e dados da máquina, a partir do feedback de um computador simples no Windows.
+Correção do fatiador no Windows (fatiador não encontrado) e limites editáveis a qualquer hora.
 
-- **Controles do fatiamento no painel (Tarefas):** durante o fatiamento aparece uma caixa com **⏸ Pausar / ▶ Retomar** (suspende o Orca na hora e libera a CPU), **⏩ Continuar mesmo assim** (ignora a pausa por pouca RAM livre) e **⏭ Pular arquivo atual** (fica como erro “pulado pelo usuário”). **⚙ Limites** de RAM do Orca, RAM livre mínima e tempo por arquivo mudam sem reiniciar. Funciona também com o fatiador aberto pelo Terminal.
-- **Limites automáticos pela RAM da máquina:** antes eram fixos (Orca até 4 GB; pausa com menos de 3 GB livres), e num computador de 8 GB o fatiador ficava parado em “RAM livre abaixo de 3 GB: pausado até liberar” sem nenhum controle. Agora vêm da RAM total (8 GB: Orca até 2 GB, mínimo 1,2 GB livres); 16 GB ou mais fica quase como antes.
-- **💻 Esta máquina (Tarefas › Executar):** sistema, CPU, núcleos, RAM livre e total, CPU em uso, disco livre da biblioteca e bateria, mais **📋 Copiar diagnóstico** (versão, máquina, limites, estado do fatiamento e fim do log) para anexar a um pedido de ajuda. O log do fatiador passa a começar com uma linha “Máquina: …”, e a pausa por RAM mostra os números e avisa de novo a cada 5 minutos.
-- **Parar de verdade:** parar o fatiador pelo painel encerra também o Orca (mesmo suspenso) e não marca mais o arquivo aberto como “suspeito”.
+- **Fatiador não encontrado (Windows):** o fatiamento sempre rodava o caminho padrão do Snapmaker Orca e ignorava o fatiador escolhido em Sistema; quem usa OrcaSlicer ou Bambu Studio via um erro `[WinError 2]` com traceback. Agora usa o caminho do `config.json` se existir, depois o fatiador escolhido em Sistema e, por fim, qualquer fatiador instalado com linha de comando. O log mostra `Fatiador: <caminho> (<origem>)`.
+- **Parada limpa:** sem nenhum fatiador (ou se ele falhar ao iniciar), o fatiamento para com uma mensagem clara dizendo o que fazer, em vez de traceback, e o arquivo **não** fica mais marcado como erro/“suspeito”.
+- **Limites do fatiamento no quadro “Esta máquina”:** o editor de limites (RAM do Orca, RAM livre mínima, tempo por arquivo) saiu da caixa “Em andamento”, que só existe com o fatiador rodando, e passou para **💻 Esta máquina** (Tarefas › Executar). Dá para deixar os limites prontos antes de começar a fatiar. Na caixa de controle ficou o resumo dos limites e o botão “Ajustar em Esta máquina”.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 

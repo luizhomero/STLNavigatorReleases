@@ -7,6 +7,14 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 (nada ainda)
 
+## 0.1.24 — 17/12/2026 · [nota completa](docs/versoes/0.1.24.md)
+
+Correção do fatiador no Windows (fatiador não encontrado) e limites editáveis a qualquer hora.
+
+- **Fatiador não encontrado (Windows):** o fatiamento sempre rodava o caminho padrão do Snapmaker Orca e ignorava o fatiador escolhido em Sistema; quem usa OrcaSlicer ou Bambu Studio via um erro `[WinError 2]` com traceback. Agora usa o caminho do `config.json` se existir, depois o fatiador escolhido em Sistema e, por fim, qualquer fatiador instalado com linha de comando. O log mostra `Fatiador: <caminho> (<origem>)`.
+- **Parada limpa:** sem nenhum fatiador (ou se ele falhar ao iniciar), o fatiamento para com uma mensagem clara dizendo o que fazer, em vez de traceback, e o arquivo **não** fica mais marcado como erro/“suspeito”.
+- **Limites do fatiamento no quadro “Esta máquina”:** o editor de limites (RAM do Orca, RAM livre mínima, tempo por arquivo) saiu da caixa “Em andamento”, que só existe com o fatiador rodando, e passou para **💻 Esta máquina** (Tarefas › Executar). Dá para deixar os limites prontos antes de começar a fatiar. Na caixa de controle ficou o resumo dos limites e o botão “Ajustar em Esta máquina”.
+
 ## 0.1.23 — 17/12/2026 · [nota completa](docs/versoes/0.1.23.md)
 
 Controles do fatiamento no painel e dados da máquina, a partir do feedback de um computador simples no Windows.

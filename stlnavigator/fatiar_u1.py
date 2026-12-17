@@ -43,7 +43,11 @@ import plataforma as P   # Mac / Windows / Linux (config.json)
 import maquina as M      # hardware, uso ao vivo e limites automáticos
 
 
-ORCA = P.CFG['apps']['orca_cli']
+ORCA, ORCA_ORIGEM = P.achar_cli_fatiador()   # '' se não houver fatiador com linha de comando
+
+
+class FatiadorAusente(RuntimeError):
+    pass
 AQUI = os.path.dirname(os.path.abspath(__file__))
 EXT = ('.stl', '.3mf')
 
@@ -397,7 +401,10 @@ def rodar(cmd, cwd):
     Código -9 = encerrado pelo vigia; -8 = pulado pelo painel."""
     global ORCA_PID, PULAR_VISTO
     cmd, kw = P.baixa_prioridade(cmd, pesado=True)
-    pr = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **P.popen_kw(kw))
+    try:
+        pr = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **P.popen_kw(kw))
+    except FileNotFoundError as e:   # o executável sumiu (ou nunca existiu): não é erro do arquivo
+        raise FatiadorAusente(f'não consegui executar o fatiador ({ORCA})') from e
     ORCA_PID = pr.pid
     inicio = time.time(); pico = 0
     parado_s = 0.0; parou_em = None; suspensos = {}   # tempo parado não conta para o limite de tempo
@@ -593,7 +600,12 @@ def passada(cache):
         else:
             salvar(ANDAMENTO, {'chave': k, 'inicio': time.time()})
             ini = time.time(); p0 = PARADO[0]
-            r = fatiar(caminho, membro)
+            try:
+                r = fatiar(caminho, membro)
+            except FatiadorAusente as e:
+                if os.path.exists(ANDAMENTO):
+                    os.remove(ANDAMENTO)   # a falha foi do fatiador, não do arquivo: não deixa "suspeito"
+                _sem_fatiador(str(e))
         r['s'] = round(time.time() - ini, 1); r['em'] = time.strftime('%Y-%m-%d %H:%M')
         pulou = r.get('erro', '').startswith('pulado pelo usuário')
         cache[k] = r; salvar(CACHE, cache)
@@ -619,11 +631,21 @@ def passada(cache):
     return len(pend)
 
 
+def _sem_fatiador(motivo):
+    msg = (f'{motivo}. Instale o Snapmaker Orca, OrcaSlicer ou Bambu Studio, ou informe o caminho do fatiador em '
+           'Painel › Tarefas › Sistema (Fatiador › caminho). Nada foi marcado como erro nos seus arquivos.')
+    log('✗ ' + msg)
+    estado(estado='parado', motivo='sem_fatiador', arquivo=None, orca_rss=None)
+    sys.exit(3)
+
+
 def main():
     cache = carregar(CACHE, {})
     if RESUMO:
         print(json.dumps(resumo(fila(), cache)))
         return
+    if not ORCA:
+        _sem_fatiador(f'Nenhum fatiador com linha de comando foi encontrado ({ORCA_ORIGEM})')
     em = carregar(ANDAMENTO, None)
     if em:  # o Mac caiu (ou o processo foi morto) no meio deste arquivo
         cache[em['chave']] = {'erro': 'suspeito: fatiamento interrompido', 'em': time.strftime('%Y-%m-%d %H:%M')}
@@ -637,6 +659,7 @@ def main():
     ST.update(perfil=FIL, assinatura=ASSIN, modo='avulso' if SUF else 'principal')
     h = M.hardware(KIT)
     log('Máquina: ' + M.resumo(h, limites(logar=True)))
+    log(f'Fatiador: {ORCA} ({ORCA_ORIGEM})')
     estado(estado='iniciando')
     while True:
         passada(cache)

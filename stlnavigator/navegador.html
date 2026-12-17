@@ -390,7 +390,7 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <header id="topo">
  <div class="hrow">
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.23"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.24"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -1904,7 +1904,7 @@ const gbTxt = (b, n = 1) => b == null ? '?' : (b / 2 ** 30).toFixed(n).replace('
 const numTxt = v => String(v).replace('.', ',');
 function fatCtlHtml(f, m, temJob){
   if (!f?.vivo) return `<div id="fatCtl" class="hint" style="margin:6px 0 10px">${temJob ? 'Fatiador iniciando… os controles aparecem em instantes.' : ''}</div>`;
-  const lim = f.limites || {}, sv = m?.limites || {}, auto = m?.auto || {}, uso = m?.uso;
+  const lim = f.limites || {};
   let st;
   if (f.estado === 'pausado' && f.motivo === 'ram') st = `<b style="color:#d97706">🧠 Esperando memória</b> — RAM livre <b>${gbTxt(f.ram_livre)}</b>, abaixo do mínimo de <b>${numTxt(lim.ram_livre_gb?.[0])} GB</b> (${esc(lim.ram_livre_gb?.[1] || '')}).<br><small>Feche programas para liberar memória, baixe o mínimo em ⚙ Limites ou use “Continuar mesmo assim”.</small>`;
   else if (f.estado === 'pausado') st = `<b style="color:#d97706">⏸ Pausado por você</b>${f.arquivo ? ` — o Orca está suspenso em <code>${esc(f.arquivo)}</code> (a CPU fica livre; a memória dele continua ocupada)` : ''}.`;
@@ -1913,8 +1913,6 @@ function fatCtlHtml(f, m, temJob){
   const sem = f.idade > 20 ? `<br><small class="warn">Sem sinal do fatiador há ${durTxt(f.idade)} (pode estar lendo um arquivo grande).</small>` : '';
   const pausado = f.pausar, forca = f.forcar;
   const stats = f.total ? `<small>${f.n || 0} de ${f.total} · ✓ ${f.ok || 0} · ✗ ${f.erros || 0}${f.pulados ? ` (${f.pulados} pulado${f.pulados > 1 ? 's' : ''})` : ''}${f.media_s ? ` · ~${numTxt(f.media_s)} s por arquivo` : ''}${f.resta_s ? ` · faltam ~${durTxt(f.resta_s)}` : ''}${f.pico_ram_gb ? ` · pico do Orca ${numTxt(f.pico_ram_gb)} GB` : ''}</small>` : '';
-  const d = FAT_DRAFT || {ram_gb: sv.ram_gb ?? '', ram_livre_gb: sv.ram_livre_gb ?? '', tempo_max: sv.tempo_max ?? ''};
-  const camp = (k, rot, ap, un) => `<label>${rot}<input data-fl="${k}" inputmode="decimal" value="${esc(String(d[k] ?? '').replace('.', ','))}" placeholder="automático: ${numTxt(ap ?? '?')}${un}"></label>`;
   return `<div id="fatCtl" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:2px 0 10px">
     <div style="font-size:13px">${st}${sem}</div><div style="margin-top:4px">${stats}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
@@ -1922,22 +1920,25 @@ function fatCtlHtml(f, m, temJob){
       <button class="btn ${forca ? 'pri' : ''}" data-fc="${forca ? 'desforcar' : 'forcar'}" title="Ignora a pausa por pouca memória livre (o limite de memória do Orca continua valendo)">${forca ? '✓ Ignorando RAM livre baixa (desfazer)' : '⏩ Continuar mesmo assim'}</button>
       <button class="btn" data-fc="pular" title="Cancela só o arquivo atual e passa para o próximo">⏭ Pular arquivo atual</button>
     </div>
-    <details id="limDet" style="margin-top:8px" ${FAT_LIM_ABERTO ? 'open' : ''}><summary style="cursor:pointer;font-size:13px">⚙ Limites <small>· Orca até ${numTxt(lim.ram_gb?.[0])} GB (${esc(lim.ram_gb?.[1] || '')}) · RAM livre mínima ${numTxt(lim.ram_livre_gb?.[0])} GB (${esc(lim.ram_livre_gb?.[1] || '')}) · ${numTxt(lim.tempo_max?.[0])} s por arquivo (${esc(lim.tempo_max?.[1] || '')})</small></summary>
-      <div class="frm" style="margin-bottom:4px">${camp('ram_gb', 'RAM máxima do Orca (GB)', auto.ram_gb, ' GB')}${camp('ram_livre_gb', 'RAM livre mínima (GB)', auto.ram_livre_gb, ' GB')}${camp('tempo_max', 'Tempo máximo por arquivo (s)', auto.tempo_max, ' s')}
-        <button class="btn pri" id="limSalvar">Salvar</button><button class="btn" id="limAuto" title="Apaga o que você definiu e volta ao cálculo pela RAM da máquina">↺ Automático</button><small class="hint">${esc(FAT_MSG)}</small></div>
-      <small class="hint">Vale já, também para o arquivo que está sendo fatiado. Campo vazio = automático (calculado pela RAM total da máquina). O Orca é encerrado se passar da RAM máxima ou do tempo; o arquivo fica como erro e dá para tentar de novo em “Refazer os erros”.</small></details></div>`;
+    <div style="margin-top:8px;font-size:13px">⚙ Limites <small>· Orca até ${numTxt(lim.ram_gb?.[0])} GB (${esc(lim.ram_gb?.[1] || '')}) · RAM livre mínima ${numTxt(lim.ram_livre_gb?.[0])} GB (${esc(lim.ram_livre_gb?.[1] || '')}) · ${numTxt(lim.tempo_max?.[0])} s por arquivo (${esc(lim.tempo_max?.[1] || '')})</small>
+      <button class="btn" id="limIr" title="Os campos de limites ficam no quadro “Esta máquina”, em Executar" style="margin-left:6px">Ajustar em “Esta máquina”</button></div></div>`;
 }
 function maquinaHtml(m){
   if (!m) return '';
   if (m.erro) return `<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px"><b>💻 Esta máquina</b><br><small class="warn">${esc(m.erro)}</small></div>`;
   const h = m.hw, u = m.uso || {}, usada = u.ram_total ? Math.round(100 * (u.ram_total - u.ram_livre) / u.ram_total) : null;
+  const sv = m.limites || {}, d = FAT_DRAFT || {ram_gb: sv.ram_gb ?? '', ram_livre_gb: sv.ram_livre_gb ?? '', tempo_max: sv.tempo_max ?? ''};
+  const camp = (k, rot, ap, un) => `<label>${rot}<input data-fl="${k}" inputmode="decimal" value="${esc(String(d[k] ?? '').replace('.', ','))}" placeholder="automático: ${numTxt(ap ?? '?')}${un}"></label>`;
   const kp = (r, v) => `<div class="kpi"><span>${r}</span><b style="font-size:17px;white-space:nowrap">${v}</b></div>`;
   return `<div id="maqBox" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px"><b>💻 Esta máquina</b> <small class="hint">· ${esc(h.so)}</small>
     <div class="kpis" style="margin:8px 0 4px;grid-template-columns:repeat(auto-fill,minmax(175px,1fr))">${kp('RAM livre agora', `${gbTxt(u.ram_livre)} <small>de ${gbTxt(h.ram_total)}</small>`)}${kp('CPU em uso', u.cpu == null ? '?' : u.cpu + '%')}
       ${kp('Núcleos', `${h.nucleos_fisicos || '?'} <small>(${h.nucleos} threads)</small>`)}${kp('Disco livre (biblioteca)', gbTxt(h.disco_livre, 0))}${h.bateria ? kp('Bateria', `${h.bateria.pct}% <small>${h.bateria.tomada ? 'tomada' : 'sem tomada'}</small>`) : ''}</div>
     ${usada != null ? `<div class="meter" title="RAM em uso: ${usada}%"><i style="width:${usada}%;${usada > 85 ? 'background:#d97706' : ''}"></i></div>` : ''}
     <small>${esc(h.cpu || '')}${h.mhz ? ` · até ${numTxt((h.mhz / 1000).toFixed(1))} GHz` : ''} · Python ${esc(h.python)}</small><br>
-    <small>Limites do fatiamento: ${['ram_gb', 'ram_livre_gb', 'tempo_max'].map(k => `${{ram_gb: 'Orca até', ram_livre_gb: 'RAM livre mínima', tempo_max: 'tempo por arquivo'}[k]} <b>${numTxt(m.limites?.[k] ?? m.auto[k])}${k === 'tempo_max' ? ' s' : ' GB'}</b> (${m.limites?.[k] != null ? 'definido por você' : 'automático'})`).join(' · ')}</small>
+    <details id="limDet" style="margin-top:6px" ${FAT_LIM_ABERTO ? 'open' : ''}><summary style="cursor:pointer;font-size:13px">⚙ Limites do fatiamento <small>· ${['ram_gb', 'ram_livre_gb', 'tempo_max'].map(k => `${{ram_gb: 'Orca até', ram_livre_gb: 'RAM livre mínima', tempo_max: 'tempo por arquivo'}[k]} <b>${numTxt(m.limites?.[k] ?? m.auto[k])}${k === 'tempo_max' ? ' s' : ' GB'}</b> (${m.limites?.[k] != null ? 'definido por você' : 'automático'})`).join(' · ')}</small></summary>
+      <div class="frm" style="margin:6px 0 4px">${camp('ram_gb', 'RAM máxima do Orca (GB)', m.auto.ram_gb, ' GB')}${camp('ram_livre_gb', 'RAM livre mínima (GB)', m.auto.ram_livre_gb, ' GB')}${camp('tempo_max', 'Tempo máximo por arquivo (s)', m.auto.tempo_max, ' s')}
+        <button class="btn pri" id="limSalvar">Salvar</button><button class="btn" id="limAuto" title="Apaga o que você definiu e volta ao cálculo pela RAM da máquina">↺ Automático</button><small class="hint">${esc(FAT_MSG)}</small></div>
+      <small class="hint">Vale já para o fatiamento em andamento e para os próximos. Campo vazio = automático (calculado pela RAM total da máquina). O Orca é encerrado se passar da RAM máxima ou do tempo; o arquivo fica como erro e dá para tentar de novo em “Refazer os erros”.</small></details>
     <div class="frm" style="margin:8px 0 0"><button class="btn" id="maqCopiar" title="Copia o hardware, os limites, o estado do fatiamento e o fim do log, para colar num pedido de ajuda">📋 Copiar diagnóstico</button><button class="btn" id="maqAtualizar">↻ Atualizar</button><small class="hint" id="maqMsg"></small></div></div>`;
 }
 async function pnTarefas(){
@@ -2100,9 +2101,11 @@ async function pnTarefas(){
     const lerLim = () => Object.fromEntries([...$('#pnC').querySelectorAll('[data-fl]')].map(x => [x.dataset.fl, x.value.trim()]));
     $('#pnC').querySelectorAll('[data-fl]').forEach(i => i.oninput = () => { FAT_DRAFT = lerLim(); });
     $('#limSalvar').onclick = async () => { const r = await post('/api/tarefas', {acao: 'fatiar_ctl', limites: lerLim()}); if (r.erro) return avisar(r.erro);
-      FAT_DRAFT = null; FAT_MSG = '✓ Salvo; já vale para o fatiamento em andamento.'; setTimeout(() => { FAT_MSG = ''; }, 6000); setTimeout(pnTarefas, 300); };
+      FAT_DRAFT = null; FAT_MSG = '✓ Salvo; já vale (inclusive para o fatiamento em andamento).'; setTimeout(() => { FAT_MSG = ''; }, 6000); setTimeout(pnTarefas, 300); };
     $('#limAuto').onclick = async () => { await post('/api/tarefas', {acao: 'fatiar_ctl', limites: {}}); FAT_DRAFT = null; FAT_MSG = '✓ Voltou ao automático.'; setTimeout(() => { FAT_MSG = ''; }, 6000); setTimeout(pnTarefas, 300); };
   }
+  if ($('#limIr')) $('#limIr').onclick = () => { FAT_LIM_ABERTO = true; const ir = () => { $('#limDet')?.setAttribute('open', ''); $('#maqBox')?.scrollIntoView({block: 'center'}); };
+    if (tarefaSub === 'acoes') ir(); else { tarefaSub = 'acoes'; pnTarefas().then(ir); } };
   if ($('#maqAtualizar')) $('#maqAtualizar').onclick = () => pnTarefas();
   if ($('#maqCopiar')) $('#maqCopiar').onclick = async () => {
     const j = await (await fetch('/api/maquina?diag=1', {cache:'no-store'})).json();
@@ -2129,7 +2132,7 @@ async function pnTarefas(){
   mostraLog();
   clearInterval(tarefasT);
   if (rod.length || d.externo || d.fatiamento?.vivo) tarefasT = setInterval(() => {
-    if ($('#pn').open && pnAba === 'tarefas' && !['cfg','menu','perfil'].includes(tarefaSub)) { if (!document.activeElement?.closest?.('#fatCtl input')) pnTarefas(); }   // não redesenha enquanto digita um limite
+    if ($('#pn').open && pnAba === 'tarefas' && !['cfg','menu','perfil'].includes(tarefaSub)) { if (!document.activeElement?.closest?.('#maqBox input, #fatCtl input')) pnTarefas(); }   // não redesenha enquanto digita um limite
     else clearInterval(tarefasT); }, 3000);
 }
 let tarefaSub = 'acoes';

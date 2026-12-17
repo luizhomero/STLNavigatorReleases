@@ -170,6 +170,41 @@ SO = CFG['so']
 MAC, WIN = SO == 'mac', SO == 'windows'
 
 
+def _exe_existe(p):
+    return bool(p) and (os.path.isfile(p) or shutil.which(p) is not None)
+
+
+def _exe_de(caminho):
+    """Caminho executável de um fatiador: no Mac o .app vira o binário dentro de Contents/MacOS."""
+    if caminho and caminho.endswith('.app') and os.path.isdir(caminho):
+        pasta = os.path.join(caminho, 'Contents', 'MacOS')
+        try:
+            achados = sorted(f for f in os.listdir(pasta) if os.path.isfile(os.path.join(pasta, f)))
+        except OSError:
+            return ''
+        return os.path.join(pasta, achados[0]) if achados else ''
+    return caminho or ''
+
+
+def achar_cli_fatiador():
+    """Executável usado para FATIAR pela linha de comando. Devolve (caminho, origem); caminho '' se nada foi achado.
+    1) apps.orca_cli (padrão: Snapmaker Orca), se existir; 2) o fatiador escolhido em Painel › Tarefas › Sistema;
+    3) qualquer fatiador instalado que tenha linha de comando. Antes só valia o 1): quem usa OrcaSlicer ou Bambu Studio
+    (ou instalou o Snapmaker Orca em outra pasta) tomava FileNotFoundError no meio do fatiamento."""
+    cfg = CFG['apps'].get('orca_cli') or ''
+    if _exe_existe(cfg):
+        return cfg, 'config'
+    f = CFG['fatiador']
+    esc = _exe_de(f.get('caminho') or '')
+    if esc and _exe_existe(esc) and (FATIADORES.get(f.get('id'), {}).get('cli', True)):
+        return esc, f"fatiador escolhido: {f.get('nome')}"
+    for k, v in detectar_fatiadores().items():
+        exe = _exe_de(v['caminho'])
+        if v['cli'] and exe and _exe_existe(exe):
+            return exe, f"detectado: {v['nome']}"
+    return '', f'esperado em {cfg or "?"}'
+
+
 def dados(kit=None, *partes):
     """Pasta de dados do STL Navigator DENTRO da biblioteca (<biblioteca>/_stlnavigator): caches, logs,
     perfis gerados, histórico de tarefas. O código (repositório) fica limpo e pode ser atualizado à vontade."""

@@ -285,7 +285,8 @@ class Tarefas:
             L.append('Limites: ' + ' · '.join(f'{nome[k]} {num(sv[k])} (painel)' if k in sv else f'{nome[k]} {num(a[k])} (automático)' for k in nome))
         else:
             L.append('Máquina: ' + m.get('erro', 'sem dados'))
-        L.append(f'Fatiador (Orca): {P.CFG["apps"].get("orca_cli", "?")}')
+        exe, org = P.achar_cli_fatiador()
+        L.append(f'Fatiador (CLI): {exe or "NÃO ENCONTRADO"} ({org})')
         st = m.get('fatiamento')
         if st:
             L.append(f'Fatiamento: {st.get("estado")}{" (" + st["motivo"] + ")" if st.get("motivo") else ""} · {st.get("n", 0)} de {st.get("total", "?")} · '
