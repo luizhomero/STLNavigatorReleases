@@ -118,6 +118,8 @@ class Tarefas:
         self.defs = lista(kit)
         self.jobs = {}      # id -> {p, run, ini, parado}
         self.trava = threading.Lock()
+        self.trava_rc = threading.Lock()   # contagem de capas em segundo plano (resumo_capas_sv)
+        self._rc_rodando = False
         h = _hist_ler()     # execuções que estavam "rodando" quando o servidor caiu
         mud = False
         for e in h:
@@ -174,23 +176,63 @@ class Tarefas:
         if corpo is not None:
             op = CAPAS_LOTE.limpar_opcoes({**CAPAS_LOTE.limpar_opcoes(self._ler(f)), **{k: corpo[k] for k in CAPAS_LOTE.OPCOES_PADRAO if k in corpo}})
             self._gravar(f, op)
-            self._resumo_capas = None
+            self.invalidar_resumo_capas()
         return CAPAS_LOTE.limpar_opcoes(self._ler(f))
 
+    def _contar_capas(self):
+        try:
+            out = subprocess.run([P.venv_python(), '-I', '-X', 'utf8', 'importar_capas.py', self.kit, '--resumo'], cwd=AQUI,
+                                 capture_output=True, text=True, timeout=300).stdout.strip().splitlines()
+            return json.loads(out[-1])
+        except Exception:
+            return {'erro': 'não deu para contar'}
+
     def resumo_capas(self):
-        """{sem_capa, capa_auto, capa_antiga, so_fotos, tratado, melhorar, …}: o que a próxima passada faria (só conta, não grava)."""
+        """{sem_capa, capa_auto, capa_antiga, so_fotos, tratado, melhorar, …}: o que a próxima passada faria (só conta, não grava).
+        Espera a conta terminar (cache de 30 s). A tela usa `resumo_capas_sv`, que nunca espera."""
         agora = time.time()
         c = getattr(self, '_resumo_capas', None)
         if c and agora - c[0] < 30:
             return c[1]
-        try:
-            out = subprocess.run([P.venv_python(), '-I', '-X', 'utf8', 'importar_capas.py', self.kit, '--resumo'], cwd=AQUI,
-                                 capture_output=True, text=True, timeout=300).stdout.strip().splitlines()
-            r = json.loads(out[-1])
-        except Exception:
-            r = {'erro': 'não deu para contar'}
+        r = self._contar_capas()
         self._resumo_capas = (agora, r)
+        self._resumo_capas_ult = r
         return r
+
+    def invalidar_resumo_capas(self):
+        """Algo que muda a contagem aconteceu (opções, passada rodou): a conta de antes não vale mais, nem como "último resultado"."""
+        with self.trava_rc:
+            self._resumo_capas = None
+            self._resumo_capas_ult = None
+            self._rc_gen = getattr(self, '_rc_gen', 0) + 1
+
+    def resumo_capas_sv(self, ttl=30):
+        """Para a tela: responde na hora, sem esperar a contagem (que abre os 3MF e pode levar segundos).
+        -> (resultado ou None, atualizando). Contagem de menos de `ttl` s: devolve (r, False). Vencida: devolve a última boa e recalcula
+        em segundo plano (r, True). Nunca contada: (None, True). A tela repete a pergunta enquanto `atualizando`."""
+        with self.trava_rc:
+            agora = time.time()
+            c = getattr(self, '_resumo_capas', None)
+            ult = getattr(self, '_resumo_capas_ult', None)
+            if c and agora - c[0] < ttl:
+                return c[1], False
+            if not self._rc_rodando:
+                self._rc_rodando = True
+                gen = getattr(self, '_rc_gen', 0)
+                threading.Thread(target=self._recontar_capas, args=(gen,), daemon=True).start()
+            return ult, True
+
+    def _recontar_capas(self, gen):
+        try:
+            r = self._contar_capas()
+        except Exception:                                  # _contar_capas já trata o esperado; isto garante que a trava solta
+            r = {'erro': 'não deu para contar'}
+        with self.trava_rc:
+            self._rc_rodando = False
+            if gen == getattr(self, '_rc_gen', 0):          # nada mudou a contagem enquanto contava: pode guardar
+                if 'erro' not in r:
+                    self._resumo_capas_ult = r
+                self._resumo_capas = (time.time(), r)
 
     # ---- fatiamento: status ao vivo, controles, limites e dados da máquina ----
     VIVO_S = 60   # status sem atualização há mais que isto = fatiador não está mais rodando (ou travado)
@@ -387,7 +429,7 @@ class Tarefas:
             if b:
                 return {'erro': b}
             cmd, kw = self._cmd(i)
-            self._resumo_capas = None
+            self.invalidar_resumo_capas()
             return self._iniciar(i, self.defs[i][1], cmd, kw)
 
     def _iniciar(self, i, titulo, cmd, kw):
@@ -441,7 +483,7 @@ class Tarefas:
     def _esperar(self, i, p, log):
         rc = p.wait(); log.close()
         if i in ('capas', 'capas_desfazer'):
-            self._resumo_capas = None      # a contagem do painel mudou: não servir a de antes (cache de 30 s)
+            self.invalidar_resumo_capas()      # a contagem do painel mudou: não servir a de antes
         j = self.jobs.get(i, {})
         texto = _cauda(os.path.join(PASTA, j.get('log', '')), 60000)
         pr = progresso(texto, j.get('ini'))

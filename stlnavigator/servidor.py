@@ -72,6 +72,8 @@ import importacoes as IMP
 import geradores_srv as GSRV
 import catalogo as CATALOGO
 TAREFAS = Tarefas(KIT)
+if not os.environ.get('STLNAV_TESTE'):
+    TAREFAS.resumo_capas_sv()   # esquenta a contagem de capas em segundo plano: a aba Tarefas já encontra o número pronto
 GERADORES = GSRV.Geradores(KIT)
 INICIO = time.time()   # para "ligado há …" (o reinício troca o processo e zera)
 
@@ -244,7 +246,8 @@ class H(SimpleHTTPRequestHandler):
         if u.path == '/api/fatiar_resumo':   # novos / com perfil antigo / com erro, antes de rodar o fatiador
             return self._json(TAREFAS.resumo_fatiar())
         if u.path == '/api/capas_resumo':    # quantos projetos a tarefa "Importar capas dos projetos originais" melhoraria
-            return self._json({**TAREFAS.resumo_capas(), 'opcoes': TAREFAS.capas_opcoes()})
+            r, atualizando = TAREFAS.resumo_capas_sv()      # responde na hora; a contagem (abre os 3MF) roda em segundo plano
+            return self._json({**(r or {}), 'opcoes': TAREFAS.capas_opcoes(), **({'atualizando': True} if atualizando else {}), **({'calculando': True} if r is None else {})})
         if u.path == '/api/geradores' or u.path.startswith('/api/gerador/'):
             return self._gerador_get(u)
         if u.path == '/api/fatiar_modelo':

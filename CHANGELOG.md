@@ -7,6 +7,14 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 (nada ainda)
 
+## 0.1.26 — 18/12/2026 · [nota completa](docs/versoes/0.1.26.md)
+
+Painel › Tarefas abre na hora e atalho para as pastas de importação.
+
+- **Atalho para as pastas de importação:** o quadro Sistema › Importações ganhou o botão destacado **📂 Alterar ou adicionar pastas de importação ↓**, que desce até o campo “Pastas para importar” e já deixa o cursor nele.
+- **Painel › Tarefas abre na hora:** a aba desenha com o que já sabe e a contagem de “Importar capas dos projetos originais” chega depois (“contando os projetos…”), em vez de deixar a tela vazia por ~14 s. O servidor responde na hora, recalcula em segundo plano e já deixa a conta pronta ao ligar.
+- **Contagem de capas 14 s → 0,2 s:** o que cada 3MF traz (nomes e sha1 das imagens) fica guardado em `_stlnavigator/cache_capas_inventario.json` por arquivo, tamanho e data; só 3MF novo ou alterado é aberto de novo. A galeria e as opções continuam valendo na hora. Pode apagar o arquivo sem risco.
+
 ## 0.1.25 — 18/12/2026 · [nota completa](docs/versoes/0.1.25.md)
 
 Galeria de fotos, capas melhores, 3D colorido e animações opcionais na interface.

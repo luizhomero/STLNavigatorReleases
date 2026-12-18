@@ -495,7 +495,7 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <header id="topo">
  <div class="hrow">
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.25"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.26"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -2168,18 +2168,32 @@ function maquinaHtml(m){
       <small class="hint">Vale já para o fatiamento em andamento e para os próximos. Campo vazio = automático (calculado pela RAM total da máquina). O Orca é encerrado se passar da RAM máxima ou do tempo; o arquivo fica como erro e dá para tentar de novo em “Refazer os erros”.</small></details>
     <div class="frm" style="margin:8px 0 0"><button class="btn" id="maqCopiar" title="Copia o hardware, os limites, o estado do fatiamento e o fim do log, para colar num pedido de ajuda">📋 Copiar diagnóstico</button><button class="btn" id="maqAtualizar">↻ Atualizar</button><small class="hint" id="maqMsg"></small></div></div>`;
 }
-async function pnTarefas(){
+// Dados de apoio da aba Tarefas (máquina, o que o fatiador faria, contagem das capas): a aba desenha na hora com o que já se sabe
+// e eles chegam depois, em paralelo (a contagem das capas abre os 3MF e pode levar segundos).
+let TAR_X = {mq: null, fr: null, cr: undefined, busy: false, rep: 0};   // cr undefined = ainda não perguntou; null = não deu
+async function tarefasExtras(quer){
+  if (TAR_X.busy) return;
+  TAR_X.busy = true;
+  const antes = JSON.stringify([TAR_X.mq, TAR_X.fr, TAR_X.cr]);
+  const get = async u => { try { const r = await (await fetch(u, {cache:'no-store'})).json(); return r?.erro ? null : r; } catch { return null; } };
+  try {
+    const [mq, fr, cr] = await Promise.all([quer.mq ? get('/api/maquina') : null, quer.fr ? get('/api/fatiar_resumo') : null, quer.cr ? get('/api/capas_resumo') : null]);
+    if (quer.mq) TAR_X.mq = mq; if (quer.fr) TAR_X.fr = fr; if (quer.cr) TAR_X.cr = cr;
+  } finally { TAR_X.busy = false; }
+  if (!$('#pn').open || pnAba !== 'tarefas' || tarefaSub !== 'acoes') return;
+  if (JSON.stringify([TAR_X.mq, TAR_X.fr, TAR_X.cr]) !== antes) pnTarefas({soCache: true});
+  if (GAL_UI.capasPendente(TAR_X.cr) && quer.cr) { clearTimeout(TAR_X.rep); TAR_X.rep = setTimeout(() => { if ($('#pn').open && pnAba === 'tarefas') pnTarefas(); }, 2000); }   // ainda contando: pergunta de novo
+}
+async function pnTarefas(opc){
   let d; try { d = await (await fetch('/api/tarefas', {cache:'no-store'})).json(); } catch { $('#pnC').innerHTML = '<p class="warn">Servidor sem resposta.</p>'; return; }
-  let mq = null;   // dados da máquina (hardware, uso ao vivo e limites) para o quadro e os controles do fatiamento
-  if (tarefaSub === 'acoes') { try { mq = await (await fetch('/api/maquina', {cache:'no-store'})).json(); } catch {} }
-  let fr = null;   // o que o fatiador faria agora: novos / com perfil antigo / com erro
-  if (tarefaSub === 'acoes' && !d.tarefas.some(t => t.rodando && t.id.startsWith('fatiar')) && !d.externo) { try { fr = await (await fetch('/api/fatiar_resumo', {cache:'no-store'})).json(); } catch {} if (fr?.erro) fr = null; }
-  let cr = null;   // o que "Importar capas dos projetos originais" faria agora
-  if (tarefaSub === 'acoes' && !d.tarefas.some(t => t.rodando && t.id === 'capas')) { try { cr = await (await fetch('/api/capas_resumo', {cache:'no-store'})).json(); } catch {} if (cr?.erro) cr = null; }
+  const acoes = tarefaSub === 'acoes';
+  const quer = {mq: acoes, fr: acoes && !d.tarefas.some(t => t.rodando && t.id.startsWith('fatiar')) && !d.externo, cr: acoes && !d.tarefas.some(t => t.rodando && t.id === 'capas')};
+  const mq = quer.mq ? TAR_X.mq : null, fr = quer.fr ? TAR_X.fr : null, cr = quer.cr ? TAR_X.cr : null;   // o último que se soube
+  const carregandoCr = quer.cr && (cr === undefined || GAL_UI.capasPendente(cr) && !GAL_UI.capasResumo(cr));   // ainda sem número: "contando…"
   const crv = GAL_UI.capasResumo(cr);
   const crCaixas = () => { if (!cr?.opcoes) return ''; const o = cr.opcoes, c = (k, t, extra = '') => `<label style="font-size:12px;display:block"><input type="checkbox" data-capaop="${k}" ${o[k] ? 'checked' : ''}> ${t}${extra}</label>`;
     return `<div style="margin-top:4px">${c('trocar_capa', 'trocar a capa (só se ainda for automática; nunca a que você escolheu)')}${c('fotos_extras', 'importar também as fotos extras para a galeria')}${c('perfil', 'incluir o print do perfil de impressão (placas)')}${c('capa_antiga', 'trocar também capas antigas, de antes do registro de origem', crv?.antigas ? ` (${crv.antigas})` : '')}</div>`; };
-  const frTxt = id => { if (id === 'capas') return crv ? `<span title="Só conta, não grava nada">${esc(crv.texto)}</span>` + crCaixas() : ''; if (!fr) return '';  const n = x => x.toLocaleString('pt-BR');
+  const frTxt = id => { if (id === 'capas') return crv ? `<span title="Só conta, não grava nada">${esc(crv.texto)}</span>${crv.atualizando ? ' <i>· atualizando…</i>' : ''}` + crCaixas() : carregandoCr ? '<i>contando os projetos…</i>' + crCaixas() : ''; if (!fr) return '';  const n = x => x.toLocaleString('pt-BR');
     if (id === 'fatiar' || id === 'fatiar_loop') return `Vai fatiar: <b>${n(fr.novos)}</b> novo(s) · mantém ${n(fr.antigos)} com perfil antigo`;
     if (id === 'fatiar_perfil') return `Vai fatiar: <b>${n(fr.novos + fr.antigos)}</b> (${n(fr.novos)} novos + ${n(fr.antigos)} com perfil antigo)`;
     if (id === 'fatiar_erros') return `Vai tentar de novo: <b>${n(fr.erros)}</b> com erro`;
@@ -2287,7 +2301,7 @@ async function pnTarefas(){
     // vem preenchido com as pastas EM USO (as do arquivo ou, se ele estiver vazio, as do padrão do sistema):
     // antes o padrão só aparecia como placeholder e sumia ao digitar, e salvar gravava só a pasta nova
     const impUso = (a.importar_de || []).length ? a.importar_de : e.importar_de;
-    sub.querySelector('[data-cfg="importar_de"]').outerHTML = `<textarea data-cfg="importar_de" rows="${Math.max(3, impUso.length + 1)}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">${esc(impUso.join('\n'))}</textarea>
+    sub.querySelector('[data-cfg="importar_de"]').outerHTML = `<textarea id="cfgPastas" data-cfg="importar_de" rows="${Math.max(3, impUso.length + 1)}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">${esc(impUso.join('\n'))}</textarea>
       <small class="hint">Pastas em uso agora. Para acrescentar, escreva numa linha nova (outro disco no Mac: /Volumes/&lt;nome do disco&gt;/…; no Finder, ⌥⌘C copia o caminho). Apagar tudo e salvar volta ao padrão do sistema.</small>`;
     sub.querySelector('[data-cfg="fatiador"]').onchange = ev => { $('#fatOutro').hidden = ev.target.value !== 'personalizado'; };
     cardAtualizar(); estiloBox();
@@ -2370,6 +2384,7 @@ async function pnTarefas(){
     setTimeout(pnTarefas, 200);
   });
   mostraLog();
+  if (!(opc && opc.soCache) && (quer.mq || quer.fr || quer.cr)) tarefasExtras(quer);   // sem await: a tela já está desenhada
   clearInterval(tarefasT);
   if (rod.length || d.externo || d.fatiamento?.vivo) tarefasT = setInterval(() => {
     if ($('#pn').open && pnAba === 'tarefas' && !['cfg','menu','perfil'].includes(tarefaSub)) { if (!document.activeElement?.closest?.('#maqBox input, #fatCtl input')) pnTarefas(); }   // não redesenha enquanto digita um limite
@@ -2384,7 +2399,8 @@ async function importacoesBox() {
   const el = $('#impCorpo'); if (!el) return;
   let j; try { j = await (await fetch('/api/importacoes', {cache:'no-store'})).json(); } catch { el.innerHTML = '<small class="warn">servidor não respondeu</small>'; return; }
   const o = j.opcoes;
-  el.innerHTML = (j.pastas.length ? j.pastas.map(p => `<div class="frm" style="margin:6px 0;gap:8px;flex-wrap:wrap;align-items:center"><code style="flex:1;min-width:200px;overflow-wrap:anywhere">${esc(p.p)}</code>${p.existe ? '' : '<small class="warn">não encontrada</small>'}
+  el.innerHTML = `<a href="#cfgPastas" id="impIrPastas" style="display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;padding:5px 12px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:13px;font-weight:600;text-decoration:none">📂 Alterar ou adicionar pastas de importação ↓</a>`
+    + (j.pastas.length ? j.pastas.map(p => `<div class="frm" style="margin:6px 0;gap:8px;flex-wrap:wrap;align-items:center"><code style="flex:1;min-width:200px;overflow-wrap:anywhere">${esc(p.p)}</code>${p.existe ? '' : '<small class="warn">não encontrada</small>'}
       ${selImp(`data-imodo="${esc(p.p)}"`, o.modos[p.p] || 'copiar', [['copiar', 'Copiar (padrão)'], ['mover', 'Mover (copia, confere e tira o original)'],
         ['clonar', 'Copiar sem gastar espaço' + (p.clone ? '' : j.mac ? ' — só no mesmo disco do Kit' : ' — só no Mac'), !p.clone && o.modos[p.p] !== 'clonar']])}</div>`).join('')
       : '<p class="hint">Nenhuma pasta para importar configurada (campo “Pastas para importar”, mais abaixo).</p>')
@@ -2392,6 +2408,14 @@ async function importacoesBox() {
       <span style="font-size:13px">Arquivos .zip:</span>${selImp('id="impZip"', o.zips, [['manter', 'Manter na origem (padrão)'], ['mover', 'Mover o zip inteiro para o Kit']])}</div>
     <div class="frm" style="gap:6px;flex-wrap:wrap"><button class="btn" id="impSalvar">Salvar importações</button><button class="btn" id="impLiberar" title="Procura nas pastas de importação o que já está no Kit; você escolhe o que sai">🧹 Liberar espaço (revisar)</button><button class="btn" id="impReg">📜 Registro (${j.registro.length})</button></div>
     <small class="hint" id="impMsg">“Liberar espaço” só age quando você pede: lista o que já está no Kit, você marca e confirma.</small>`;
+  $('#impIrPastas').onclick = ev => {   // desce até o campo “Pastas para importar” (quadro de configuração, mais abaixo)
+    ev.preventDefault();
+    const t = document.querySelector('[data-cfg="importar_de"]'); if (!t) return;
+    t.scrollIntoView({behavior: 'smooth', block: 'center'});
+    t.style.transition = 'box-shadow .3s'; t.style.boxShadow = '0 0 0 3px var(--acc)';
+    setTimeout(() => { t.focus({preventScroll: true}); }, 400);
+    setTimeout(() => { t.style.boxShadow = ''; }, 2200);
+  };
   $('#impSalvar').onclick = async () => {
     const nv = {modos: Object.fromEntries([...el.querySelectorAll('[data-imodo]')].map(x => [x.dataset.imodo, x.value])), remocao: $('#impRem').value, zips: $('#impZip').value};
     const riscos = [...Object.entries(nv.modos).filter(([p, m]) => m === 'mover' && o.modos[p] !== 'mover').map(([p]) => `• “${p}” em Mover: o Importar vai tirar os originais dessa pasta depois de conferir a cópia no Kit.`),
@@ -2750,16 +2774,17 @@ const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
   };
   // Painel › Tarefas › "Importar capas dos projetos originais": o que a passada faria (resposta de /api/capas_resumo)
   const capasResumo = r => {
-    if (!r || r.erro) return null;
+    if (!r || r.erro || r.calculando) return null;      // calculando: ainda sem números (não dizer "nada a melhorar")
     const n = x => (Number(x) > 0 ? Math.floor(Number(x)) : 0), m = n(r.melhorar);
     const partes = [[n(r.sem_capa), 'sem capa'], [n(r.capa_auto), 'com capa automática'], [n(r.capa_antiga), 'com capa antiga'], [n(r.so_fotos), 'só faltam fotos para a galeria']]
       .filter(p => p[0]).map(p => `${p[0]} ${p[1]}`);
     const extra = [n(r.fotos_novas) ? `${n(r.fotos_novas)} fotos novas` : '', n(r.bytes) ? `~${n(r.bytes) >= 1e6 ? (n(r.bytes) / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n(r.bytes) / 1e3)) + ' KB'} de capas` : ''].filter(Boolean);
     const fim = [n(r.tratado) ? `${n(r.tratado)} já tratados` : '', n(r.sem_foto) ? `${n(r.sem_foto)} sem foto do designer` : '', n(r.erros) ? plural(n(r.erros), '3MF ilegível', '3MF ilegíveis') : ''].filter(Boolean);
     const topo = m ? `${plural(m, 'projeto pode melhorar', 'projetos podem melhorar')}${partes.length ? ': ' + partes.join(' · ') : ''}` : 'Nada a melhorar agora';
-    return {melhorar: m, podeRodar: m > 0, antigas: n(r.antigas), texto: [topo, ...extra, ...fim].join(' · ')};
+    return {melhorar: m, podeRodar: m > 0, atualizando: !!r.atualizando, antigas: n(r.antigas), texto: [topo, ...extra, ...fim].join(' · ')};
   };
-  window.GAL_UI = {capasResumo, TIPOS, MAX_LADO, LADO_CAPA, MAX_FOTOS, tipoOk, imagens, doClipboard, medidas, lista, autoCapa, recorte, normalizar, arrastar, resumo, faixa3mf, origem3mf};
+  const capasPendente = r => !!r && (r.calculando === true || r.atualizando === true);   // a tela pergunta de novo até isto virar false
+  window.GAL_UI = {capasResumo, capasPendente, TIPOS, MAX_LADO, LADO_CAPA, MAX_FOTOS, tipoOk, imagens, doClipboard, medidas, lista, autoCapa, recorte, normalizar, arrastar, resumo, faixa3mf, origem3mf};
 })();
 /*GALERIA-FIM*/
 // ---- galeria de fotos do modelo (servidor: /api/fotos, /api/foto; arquivos em _meus_dados/fotos/<id>) ----

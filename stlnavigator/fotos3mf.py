@@ -102,22 +102,36 @@ def ler(origem, incluir_perfil=False):
     return r
 
 
-def avaliar(origem, ja=(), incluir_perfil=False):
-    """O que a importação faria, sem gravar: {'total', 'novas', 'repetidas', 'perfil'}. `ja` = sha1 das fotos que a galeria já tem.
-    `perfil` = quantos prints do perfil, diferentes das fotos do designer, existem (mesmo com incluir_perfil=False), para a interface oferecer a caixa."""
+def inventario(origem, com_capa=False):
+    """A parte cara de `avaliar`, que só depende do 3MF: {'imgs': [[nome, grupo, sha1]], 'capa': bytes da foto do designer ou None}.
+    `com_capa` também mede a foto que o lote de capas usaria (capa_3mf, só Auxiliaries/). JSON puro: dá para guardar em disco."""
+    r = {'imgs': [[n, g, hashlib.sha1(b).hexdigest()] for n, g, b in ler(origem, True)]}
+    if com_capa:
+        c = capa_3mf(origem, so_auxiliar=True)
+        r['capa'] = len(c[1]) if c else None
+    return r
+
+
+def avaliar_inventario(inv, ja=(), incluir_perfil=False):
+    """Mesma conta de `avaliar`, a partir do `inventario` (sem abrir o 3MF)."""
     ja = set(ja)
-    todos = ler(origem, True)
+    todos = inv['imgs']
     pegar = set(escolher([n for n, _, _ in todos], incluir_perfil))
     hs, novas = set(), 0
-    for n, _, b in todos:
-        h = hashlib.sha1(b).hexdigest()
+    for n, _, h in todos:
         if n not in pegar or h in hs:
             continue
         hs.add(h)
         novas += h not in ja
-    do_designer = {hashlib.sha1(b).hexdigest() for _, g, b in todos if g == 'modelo'}
+    do_designer = {h for _, g, h in todos if g == 'modelo'}
     return {'total': len(hs), 'novas': novas, 'repetidas': len(hs) - novas,
-            'perfil': len({hashlib.sha1(b).hexdigest() for _, g, b in todos if g == 'perfil'} - do_designer)}
+            'perfil': len({h for _, g, h in todos if g == 'perfil'} - do_designer)}
+
+
+def avaliar(origem, ja=(), incluir_perfil=False):
+    """O que a importação faria, sem gravar: {'total', 'novas', 'repetidas', 'perfil'}. `ja` = sha1 das fotos que a galeria já tem.
+    `perfil` = quantos prints do perfil, diferentes das fotos do designer, existem (mesmo com incluir_perfil=False), para a interface oferecer a caixa."""
+    return avaliar_inventario(inventario(origem), ja, incluir_perfil)
 
 
 def importar(gal, mid, origem, incluir_perfil=False):

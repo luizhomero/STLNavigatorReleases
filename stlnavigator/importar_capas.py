@@ -17,6 +17,7 @@ import galeria as G
 import capas as C
 import fotos3mf as F
 import capas_lote as L
+from cache_inventario import CacheInventario
 
 MAX_3MF_ZIP = 400 * 1024 * 1024    # 3MF dentro de .zip é lido inteiro na memória: acima disto, pula
 LADO_CAPA = 800
@@ -32,6 +33,7 @@ class Pasta:
         self.opcoes = P.dados(self.kit, 'importar_capas_opcoes.json')
         self.log = P.dados(self.kit, 'logs', 'importar_capas.jsonl')
         self.tmp = P.dados(self.kit, '.tmp_importar_capas')
+        self.cache_inv = P.dados(self.kit, 'cache_capas_inventario.json')   # acelera a contagem: ver cache_inventario.py
 
     def ler_opcoes(self):
         try:
@@ -82,25 +84,42 @@ def ler_3mf(pasta, alvo):
     return P.extrair_membro(p, alvo['m'])
 
 
-def avaliar_item(pasta, it, opcoes):
-    """Lê o estado do modelo e pergunta às regras. -> {**it, 'estado', 'total', 'novas', 'mb', 'decisao'} (ou 'erro')."""
+def _assinatura(pasta, alvo):
+    """[tamanho, data] do arquivo que contém o 3MF (o .3mf ou o .zip), ou None se não dá para usar o cache."""
+    p = os.path.realpath(os.path.join(pasta.kit, alvo['p']))
+    if not p.startswith(pasta.kit + os.sep):
+        return None
     try:
-        origem = ler_3mf(pasta, it['alvo'])
+        st = os.stat(p)
+    except OSError:
+        return None
+    return [st.st_size, st.st_mtime_ns]
+
+
+def avaliar_item(pasta, it, opcoes, cache=None):
+    """Lê o estado do modelo e pergunta às regras. -> {**it, 'estado', 'total', 'novas', 'mb', 'decisao'} (ou 'erro').
+    Com `cache` (CacheInventario), o 3MF só é aberto se for novo ou tiver mudado; o que depende da galeria e das opções é refeito sempre."""
+    try:
+        alvo = it['alvo']
+        ler = lambda: F.inventario(ler_3mf(pasta, alvo), com_capa=True)
+        inv = cache.obter(f"{alvo['p']}::{alvo['m'] or ''}", _assinatura(pasta, alvo), ler) if cache is not None else ler()
         ja = {x['h'] for x in pasta.gal.listar(it['id'])['fotos']}
-        av = F.avaliar(origem, ja, opcoes['perfil'])
-        foto_capa = F.capa_3mf(origem, so_auxiliar=True)
+        av = F.avaliar_inventario(inv, ja, opcoes['perfil'])
+        tem_capa, bytes_capa = inv['capa'] is not None, inv['capa'] or 0
     except Exception as e:                                                  # 3MF ilegível, zip quebrado, grande demais…
         return {**it, 'erro': f'{type(e).__name__}: {e}'[:200]}
     estado = L.estado_capa(pasta.capas.origem(it['id']), bool(it['th']), bool(it['imgs']))
-    dec = L.decidir(estado, av['total'], av['novas'], foto_capa is not None, opcoes)
-    return {**it, 'estado': estado, 'total': av['total'], 'novas': av['novas'], 'decisao': dec, 'bytes': len(foto_capa[1]) if foto_capa else 0}
+    dec = L.decidir(estado, av['total'], av['novas'], tem_capa, opcoes)
+    return {**it, 'estado': estado, 'total': av['total'], 'novas': av['novas'], 'decisao': dec, 'bytes': bytes_capa}
 
 
 def resumo(pasta, opcoes=None):
     """O que a passada faria agora, sem gravar nada."""
     opcoes = L.limpar_opcoes(opcoes) if opcoes is not None else pasta.ler_opcoes()
     itens = itens_da_biblioteca(pasta)
-    av = [avaliar_item(pasta, it, opcoes) for it in itens]
+    cache = CacheInventario(pasta.cache_inv)
+    av = [avaliar_item(pasta, it, opcoes, cache) for it in itens]
+    cache.salvar()
     ok = [a for a in av if 'erro' not in a]
     r = L.somar(a['decisao'] for a in ok)
     r.update({'modelos_3mf': len(itens), 'sem_foto': sum(1 for a in ok if a['total'] == 0), 'erros': len(av) - len(ok), 'opcoes': opcoes,
@@ -175,10 +194,13 @@ def passada(pasta, opcoes=None, parar=lambda: False):
     _gravar_log(pasta, {'tipo': 'passada', 'run': run, 'em': time.strftime('%Y-%m-%dT%H:%M:%S'), 'opcoes': opcoes})
     res = {'capas': 0, 'fotos': 0, 'sem_foto': 0, 'erros': 0, 'run': run}
     fila = []
+    cache = CacheInventario(pasta.cache_inv)
+    completo = True
     for it in itens:                                   # a leitura de cada 3MF é rápida (só o índice do zip + as fotos)
         if parar():
+            completo = False
             break
-        a = avaliar_item(pasta, it, opcoes)
+        a = avaliar_item(pasta, it, opcoes, cache)
         if 'erro' in a:
             res['erros'] += 1
             _gravar_log(pasta, {'tipo': 'item', 'run': run, 'id': it['id'], 'erro': a['erro']})
@@ -187,6 +209,7 @@ def passada(pasta, opcoes=None, parar=lambda: False):
             res['sem_foto'] += 1
         elif a['decisao']['trocar_capa'] or a['decisao']['importar']:
             fila.append(a)
+    cache.salvar(completo)
     for n, a in enumerate(fila, 1):
         if parar():
             _lin('Parado; o que falta fica para a próxima passada.')
