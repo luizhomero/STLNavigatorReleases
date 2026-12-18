@@ -116,6 +116,14 @@ def detectar_fatiadores(so=None):
     return res
 
 
+ORGANIZACOES = ('central', 'catalogo_downloads', 'catalogo')
+
+
+def importar_ligado():
+    """Há o que importar? (desligado no modo “Só catalogar” ou sem pastas)."""
+    return CFG.get('organizacao') != 'catalogo' and bool(CFG.get('importar_de'))
+
+
 def _carregar():
     salvo = {}
     if os.path.exists(CFG_P):
@@ -140,6 +148,16 @@ def _carregar():
         if salvo.get(k):
             cfg[k] = salvo[k]
     cfg['importar_opcoes'] = salvo.get('importar_opcoes') or {}   # modo por pasta, Lixeira/apagar, zips (importacoes.py)
+    # organização (assistente /setup, passo 2, e Sistema › Importações):
+    #   central            — biblioteca central: importa das pastas de importar_de para Pessoais (padrão, comportamento antigo)
+    #   catalogo_downloads — cataloga a biblioteca onde está e importa só de Downloads (ou das pastas que a pessoa listar)
+    #   catalogo           — só cataloga a biblioteca onde está: importar fica desligado (a lista salva fica guardada)
+    org = salvo.get('organizacao')
+    cfg['organizacao'] = org if org in ORGANIZACOES else 'central'
+    if cfg['organizacao'] == 'catalogo':
+        cfg['importar_de'] = []
+    elif cfg['organizacao'] == 'catalogo_downloads' and not salvo.get('importar_de'):
+        cfg['importar_de'] = base['importar_de'][:1]   # Downloads
     if salvo.get('perfil'):   # perfil de fatiamento escolhido (assistente / Painel › Tarefas › Perfil)
         cfg['perfil'] = salvo['perfil']
     for k, v in (salvo.get('apps') or {}).items():

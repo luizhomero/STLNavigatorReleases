@@ -69,6 +69,11 @@ textarea{min-height:72px}
 .cor{width:28px;height:28px;border-radius:50%;cursor:pointer;padding:0}
 .amostra{margin-top:16px;padding:14px;border:1px dashed var(--line);border-radius:10px;display:flex;gap:8px;flex-wrap:wrap}
 .warn{color:var(--warn)}
+.orgs{display:grid;gap:8px;margin:12px 0 4px}
+.org{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:11px 13px;cursor:pointer;background:var(--bg)}
+.org.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.org input{margin-top:3px;accent-color:var(--acc)}.org b{display:block;font-size:15px}.org small{color:var(--ink2);font-size:13px;line-height:1.4}
+.org .sug{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:11px;font-weight:600;vertical-align:1px}
 .acts{display:flex;justify-content:space-between;margin-top:20px}
 .res{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;font-size:14px}.res b{color:var(--ink2);font-weight:500}
 .barra{height:8px;background:var(--chip);border-radius:6px;overflow:hidden;margin:14px 0}.barra i{display:block;height:100%;width:30%;background:var(--acc);animation:vai 1.4s infinite ease-in-out}
@@ -128,9 +133,10 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const post = (u, b) => fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(b)}).then(r => r.json());
 const E = await (await fetch('/api/setup', {cache:'no-store'})).json();
-const C = {biblioteca: E.biblioteca || '', criar: false, importarAgora: true, importar_de: E.importar_de, fatiador: E.fatiador?.auto ? '' : (E.fatiador?.id || ''),
+const C = {biblioteca: E.biblioteca || '', criar: false, importarAgora: true, importar_de: E.importar_de, organizacao: E.organizacao, sugerida: null, previa: null,
+  listas: {central: (E.importar_salvo.length ? E.importar_salvo : E.importar_padrao), catalogo_downloads: (E.importar_salvo.length ? E.importar_salvo : E.downloads)}, fatiador: E.fatiador?.auto ? '' : (E.fatiador?.id || ''),
   perfil: {...E.perfil}, usarPerfil: true, custos: {...E.custos}, estilo: {...window.ESTILO}};
-const PASSOS = ['Biblioteca', 'Importar', 'Fatiador', 'Custos', 'Estilo', 'Concluir'];
+const PASSOS = ['Biblioteca', 'Organizar', 'Fatiador', 'Custos', 'Estilo', 'Concluir'];
 let passo = 0;
 const instalados = Object.entries(E.fatiadores).filter(([, f]) => f.caminho);
 
@@ -142,7 +148,7 @@ async function tela(){
   trilha(); const card = $('#card');
   if (passo === 0) {
     card.innerHTML = `<h2>1. Onde ficam seus modelos 3D?</h2>
-      <p class="hint" style="margin-top:0">Escolha a pasta onde já estão seus STL/3MF (pode ter subpastas e ZIP/RAR) ou uma pasta nova. O STL Navigator cria ali só duas pastas suas: <code>_meus_dados</code> (avaliações, vendas, custos) e <code>_stlnavigator</code> (dados gerados). Seus arquivos não são alterados.</p>
+      <p class="hint" style="margin-top:0">Escolha a pasta onde já estão seus STL/3MF (pode ter subpastas e ZIP/RAR) ou uma pasta nova. No próximo passo você escolhe se o STL Navigator só cataloga essa pasta ou também traz modelos de outras pastas para ela. Ele cria ali só as pastas dele: <code>_meus_dados</code> (avaliações, vendas, custos), <code>_stlnavigator</code> (dados gerados) e <code>Navegador</code> (a página e as miniaturas). Seus arquivos não são alterados.</p>
       <div class="row"><button class="btn" id="escolher" data-ic="folder-open"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg>Escolher pasta…</button><span class="hint" id="escMsg"></span></div>
       <label>Caminho da pasta</label><input type="text" id="bib" value="${esc(C.biblioteca)}" placeholder="${esc(E.sugestao)}">
       <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="criar" ${C.criar ? 'checked' : ''}> Criar a pasta se ela ainda não existir</label>
@@ -150,13 +156,31 @@ async function tela(){
     $('#escolher').onclick = async () => { $('#escMsg').textContent = 'Abrindo a janela…'; const r = await post('/api/setup/pasta', {});
       if (r.caminho) { $('#bib').value = r.caminho; $('#escMsg').textContent = '✓'; } else $('#escMsg').textContent = r.erro || 'Nenhuma pasta escolhida.'; };
     $('#sug').onclick = e => { e.preventDefault(); $('#bib').value = E.sugestao; $('#criar').checked = true; };
-    liga(() => { C.biblioteca = $('#bib').value.trim(); C.criar = $('#criar').checked;
-      if (!C.biblioteca) { alert('Escolha ou digite a pasta da biblioteca.'); return false; } });
+    liga(async () => { C.biblioteca = $('#bib').value.trim(); C.criar = $('#criar').checked;
+      if (!C.biblioteca) { alert('Escolha ou digite a pasta da biblioteca.'); return false; }
+      $('#ir').disabled = true; $('#escMsg').textContent = 'Olhando a pasta…';
+      try { C.previa = await post('/api/setup/previa', {pasta: C.biblioteca}); } catch { C.previa = null; }
+      // primeira vez (nada salvo): sugere pelo que já existe — pasta com modelos = catalogar onde está
+      C.sugerida = C.previa?.modelos || C.previa?.compactados ? 'catalogo_downloads' : 'central';
+      if (!C.organizacao) C.organizacao = C.sugerida; });
   } else if (passo === 1) {
-    card.innerHTML = `<h2>2. De onde importar arquivos novos?</h2>
-      <p class="hint" style="margin-top:0">Quando você baixar modelos, o botão “Importar Downloads” copia os STL/3MF novos destas pastas (inclusive de dentro de .zip) para <code>Pessoais</code> na sua biblioteca. Os originais não são alterados.</p>
-      <label>Pastas (uma por linha)</label><textarea id="imp">${esc(C.importar_de.join('\n'))}</textarea>` + acoes(true);
-    liga(() => { C.importar_de = $('#imp').value.split('\n').map(x => x.trim()).filter(Boolean); });
+    const pv = C.previa, num = n => n.toLocaleString('pt-BR');
+    const achei = !pv ? '' : !pv.existe ? 'A pasta ainda não existe: ela começa vazia.'
+      : (pv.modelos || pv.compactados) ? `Encontrei ${pv.parcial ? 'pelo menos ' : ''}<b>${num(pv.modelos)}</b> arquivo(s) de modelo${pv.compactados ? ` e <b>${num(pv.compactados)}</b> compactado(s)` : ''}${pv.pastas ? ` em ${num(pv.pastas)} pasta(s)` : ''} em <code>${esc(C.biblioteca)}</code>.`
+      : `Não encontrei modelos em <code>${esc(C.biblioteca)}</code> ainda.`;
+    const OPS = [
+      ['catalogo', 'Só catalogar esta pasta', 'Os modelos ficam onde estão; nada é copiado de outro lugar. O botão “Importar Downloads” some (dá para ligar depois em Painel › Tarefas › Sistema › Importações).'],
+      ['catalogo_downloads', 'Catalogar esta pasta e importar só de Downloads', 'Os modelos ficam onde estão. O que você baixar pode ser copiado (STL/3MF, inclusive de .zip) para <code>Pessoais</code> dentro desta pasta quando você clicar em “Importar Downloads”.'],
+      ['central', 'Biblioteca central: juntar tudo aqui', 'Além desta pasta, copia para <code>Pessoais</code> os modelos das pastas que você listar (Downloads, Documentos…). Os originais não são alterados.']];
+    card.innerHTML = `<h2>2. Como organizar seus modelos?</h2>
+      ${achei ? `<p class="hint" style="margin-top:0">${achei}</p>` : ''}
+      <div class="orgs">${OPS.map(([v, t, d]) => `<label class="org ${C.organizacao === v ? 'on' : ''}"><input type="radio" name="org" value="${v}" ${C.organizacao === v ? 'checked' : ''}><span><b>${t}${C.sugerida === v && !E.organizacao ? '<span class="sug">sugerido</span>' : ''}</b><small>${d}</small></span></label>`).join('')}</div>
+      <div id="impPastas" ${C.organizacao === 'catalogo' ? 'hidden' : ''}><label>${C.organizacao === 'central' ? 'Pastas para importar (uma por linha)' : 'Pasta de downloads (pode acrescentar outras, uma por linha)'}</label>
+        <textarea id="imp">${esc((C.listas[C.organizacao] || []).join('\n'))}</textarea></div>` + acoes(true);
+    const guarda = () => { if ($('#imp') && C.organizacao !== 'catalogo') C.listas[C.organizacao] = $('#imp').value.split('\n').map(x => x.trim()).filter(Boolean); };
+    card.querySelectorAll('input[name=org]').forEach(r => r.onchange = () => { guarda(); C.organizacao = r.value; tela(); });
+    liga(() => { guarda(); C.importar_de = C.organizacao === 'catalogo' ? [] : (C.listas[C.organizacao] || []);
+      C.importarAgora = C.organizacao === 'central'; });   // na biblioteca central a 1ª importação vem marcada; no catalogar, desmarcada
   } else if (passo === 2) {
     const sel = (id, rot, opts, val) => `<label>${rot}</label><select id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     const fid = C.perfil.fatiador, suporta = E.perfis_suportados.includes(fid) && E.fatiadores[fid]?.caminho;
@@ -233,11 +257,12 @@ async function tela(){
     const f = Object.entries(E.fatiadores).find(([k]) => k === C.fatiador)?.[1]?.nome || 'Automático';
     card.innerHTML = `<h2>Tudo pronto para começar</h2>
       <div class="res" style="margin:12px 0"><b>Biblioteca</b><span>${esc(C.biblioteca)}${C.criar ? ' (será criada)' : ''}</span>
-        <b>Importar de</b><span>${esc(C.importar_de.join(', ') || '—')}</span><b>Abrir arquivos no</b><span>${esc(f)}</span>
+        <b>Organização</b><span>${({catalogo: 'Só catalogar esta pasta', catalogo_downloads: 'Catalogar esta pasta + importar de Downloads', central: 'Biblioteca central'})[C.organizacao]}</span>
+        <b>Importar de</b><span>${C.organizacao === 'catalogo' ? 'desligado (nada é copiado)' : esc(C.importar_de.join(', ') || '—')}</span><b>Abrir arquivos no</b><span>${esc(f)}</span>
         <b>Fatiamento automático</b><span>${C.usarPerfil ? esc(`${C.perfil.maquina} · ${C.perfil.processo} · ${(C.perfil.filamentos || []).join(', ')}`) : 'desligado'}</span>
         <b>Custos</b><span>R$ ${C.custos.fil}/kg · R$ ${C.custos.kwh}/kWh · impressora R$ ${C.custos.maq} / ${C.custos.vida} h · margem ${C.custos.margem}%</span>
         <b>Estilo</b><span>${({auto: 'Automático', claro: 'Claro', escuro: 'Escuro'})[C.estilo.modo]} · ${esc(ESTILO_CORES[C.estilo.cor]?.[0] || '')} · botões ${({sobrio: 'sóbrios', tingido: 'tingidos', funcao: 'por função'})[C.estilo.botoes]} · animações ${({auto: 'automáticas', reduzida: 'reduzidas', off: 'desligadas'})[C.estilo.anim]}${C.estilo.contador === false ? ' · contador parado' : ''}</span></div>
-      ${C.importar_de.length ? `<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:4px 0 12px"><input type="checkbox" id="impAgora" ${C.importarAgora ? 'checked' : ''} style="margin-top:3px">
+      ${C.organizacao !== 'catalogo' && C.importar_de.length ? `<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:4px 0 12px"><input type="checkbox" id="impAgora" ${C.importarAgora ? 'checked' : ''} style="margin-top:3px">
         <span>Fazer a primeira importação ao concluir: copiar para a biblioteca os modelos (STL/3MF, inclusive de .zip) de ${esc(C.importar_de.join(', '))}<br><small class="hint">Pode levar alguns minutos. Dá para importar depois em Painel › Tarefas › Importar Downloads.</small></span></label>` : ''}
       <div id="prog" hidden><div class="barra"><i></i></div><p id="etapa" class="hint"></p></div>
       <p id="erro" class="warn"></p>` + acoes(true, 'Concluir e abrir');
@@ -245,9 +270,9 @@ async function tela(){
     if ($('#impAgora')) $('#impAgora').onchange = e => { C.importarAgora = e.target.checked; };
     $('#ir').onclick = async () => {
       $('#ir').disabled = $('#voltar').disabled = true; $('#prog').hidden = false; $('#etapa').textContent = 'Salvando…';
-      const r = await post('/api/setup/salvar', {biblioteca: C.biblioteca, criar: C.criar, importar_de: C.importar_de, fatiador: C.fatiador,
+      const r = await post('/api/setup/salvar', {biblioteca: C.biblioteca, criar: C.criar, organizacao: C.organizacao, importar_de: C.importar_de, fatiador: C.fatiador,
         perfil: C.usarPerfil ? {...C.perfil, filamentos: (C.perfil.filamentos || []).filter(Boolean)} : null, custos: C.custos, estilo: C.estilo,
-        importar: !!(C.importarAgora && C.importar_de.length)});
+        importar: !!(C.organizacao !== 'catalogo' && C.importarAgora && C.importar_de.length)});
       if (!r.ok) { $('#erro').textContent = r.erro || 'Não deu certo.'; $('#prog').hidden = true; $('#ir').disabled = $('#voltar').disabled = false; return; }
       // acompanha a preparação; o servidor reinicia na biblioteca nova e passa a responder /api/dados
       const espera = ms => new Promise(x => setTimeout(x, ms));

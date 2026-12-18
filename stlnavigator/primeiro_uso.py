@@ -19,11 +19,45 @@ ESTADO = {'etapa': '', 'erro': '', 'pronto': False}
 def estado():
     import perfis
     bib = P.CFG.get('biblioteca') or ''
+    bruto = P.bruto()
+    padrao = P.padroes(P.SO)['importar_de']
     return {'so': P.SO, 'biblioteca': bib, 'biblioteca_ok': bool(bib) and os.path.isdir(bib),
             'sugestao': os.path.join(os.path.expanduser('~'), 'Documents', 'STL Navigator'),
+            # organização: a salva (ou None na primeira vez, e a página sugere pela prévia da pasta)
+            'organizacao': bruto.get('organizacao') if bruto.get('organizacao') in P.ORGANIZACOES else (None if not bib else 'central'),
+            'importar_salvo': bruto.get('importar_de') or [], 'importar_padrao': padrao, 'downloads': padrao[:1],
             'importar_de': P.CFG['importar_de'], 'fatiadores': P.detectar_fatiadores(P.SO),
             'fatiador': P.CFG['fatiador'], 'perfil': {**perfis.PADRAO, **(P.CFG.get('perfil') or {})},
             'perfis_suportados': list(perfis.LOCAIS), 'custos': CUSTOS_PAD, 'progresso': ESTADO}
+
+
+MODELOS = ('.stl', '.3mf', '.obj', '.step', '.stp')
+COMPACTADOS = ('.zip', '.rar', '.7z')
+IGNORAR = {'Navegador', 'Pessoais', '_meus_dados', '_stlnavigator', '_ferramentas'}
+
+
+def previa(pasta, limite_s=4.0, limite_itens=200000):
+    """Conta o que já existe na pasta (para o passo “Como organizar”): só lê nomes, para em ~4 s em pastas enormes."""
+    pasta = os.path.abspath(os.path.expanduser(str(pasta or '').strip()))
+    if not pasta or not os.path.isdir(pasta):
+        return {'existe': False, 'modelos': 0, 'compactados': 0, 'pastas': 0, 'parcial': False}
+    t0, n, mod, comp, pastas, parcial = time.time(), 0, 0, 0, set(), False
+    for raiz, ds, fs in os.walk(pasta):
+        if raiz == pasta:
+            ds[:] = [d for d in ds if d not in IGNORAR and not d.startswith(('.', '_'))]
+        else:
+            ds[:] = [d for d in ds if not d.startswith('.') and d != '__MACOSX']
+        for f in fs:
+            e = os.path.splitext(f)[1].lower()
+            if e in MODELOS or e in COMPACTADOS:
+                mod += e in MODELOS; comp += e in COMPACTADOS
+                rel = os.path.relpath(raiz, pasta)
+                pastas.add('' if rel == '.' else rel.split(os.sep)[0])
+        n += len(fs) + len(ds)
+        if n > limite_itens or time.time() - t0 > limite_s:
+            parcial = True
+            break
+    return {'existe': True, 'modelos': mod, 'compactados': comp, 'pastas': len(pastas - {''}), 'parcial': parcial}
 
 
 def escolher_pasta():
@@ -116,14 +150,27 @@ def salvar(corpo, porta, reiniciar):
         return {'erro': 'a biblioteca não pode ficar dentro da pasta do programa'}
     cfg = P.bruto()
     cfg['biblioteca'] = bib
-    if isinstance(corpo.get('importar_de'), list):
+    org = corpo.get('organizacao')
+    if org is not None and org not in P.ORGANIZACOES:
+        return {'erro': 'escolha como organizar os modelos'}
+    if org:
+        cfg['organizacao'] = org
+    # no “Só catalogar” a lista de pastas salva fica como está (volta se a pessoa religar a importação)
+    if isinstance(corpo.get('importar_de'), list) and org != 'catalogo':
         cfg['importar_de'] = [x.strip() for x in corpo['importar_de'] if str(x).strip()]
     if 'fatiador' in corpo:
         cfg['fatiador'] = corpo.get('fatiador') or ''
     pf = corpo.get('perfil')
     if pf and all(pf.get(k) for k in ('fatiador', 'fabricante', 'maquina', 'processo')) and pf.get('filamentos'):
         cfg['perfil'] = pf
+    antes = P.bruto()
     P.salvar(cfg); P.recarregar()
+    try:   # a troca de organização/pastas fica no Registro de Sistema › Importações
+        import importacoes
+        importacoes.log_config(bib, {k: antes.get(k) or '' for k in ('organizacao', 'importar_de')},
+                               {k: cfg.get(k) for k in ('organizacao', 'importar_de')}, origem='assistente')
+    except Exception:
+        pass
     _gravar_meus_dados(bib, corpo.get('custos'), corpo.get('estilo'))
     ESTADO.update(etapa='Preparando a biblioteca…', erro='', pronto=False)
 
@@ -136,7 +183,7 @@ def salvar(corpo, porta, reiniciar):
                     perfis.gerar(cfg['perfil'])
                 except SystemExit as e:
                     ESTADO['erro'] = f'perfil: {e} (dá para escolher outro depois em Painel › Tarefas)'
-            if corpo.get('importar') and cfg.get('importar_de'):
+            if corpo.get('importar') and cfg.get('organizacao') != 'catalogo' and cfg.get('importar_de'):
                 _importar(bib, cfg['importar_de'])
             ESTADO['etapa'] = 'Lendo os modelos e montando o navegador (pode levar alguns minutos na primeira vez)…'
             subprocess.run([sys.executable, '-I', '-X', 'utf8', os.path.join(AQUI, 'gerar_navegador.py'), bib], cwd=AQUI,
@@ -197,6 +244,8 @@ def rodar(porta, abrir=True):
             u = urllib.parse.urlparse(self.path)
             if u.path == '/api/setup/pasta':
                 return self._json(escolher_pasta())
+            if u.path == '/api/setup/previa':
+                return self._json(previa(corpo.get('pasta')))
             if u.path == '/api/setup/salvar':
                 r = salvar(corpo, porta, lambda bib: reiniciar_servidor(bib, porta))
                 return self._json(r, 200 if r.get('ok') else 400)

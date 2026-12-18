@@ -495,7 +495,7 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <header id="topo">
  <div class="hrow">
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.26"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.27"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -2302,7 +2302,7 @@ async function pnTarefas(opc){
     // antes o padrão só aparecia como placeholder e sumia ao digitar, e salvar gravava só a pasta nova
     const impUso = (a.importar_de || []).length ? a.importar_de : e.importar_de;
     sub.querySelector('[data-cfg="importar_de"]').outerHTML = `<textarea id="cfgPastas" data-cfg="importar_de" rows="${Math.max(3, impUso.length + 1)}" style="width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit">${esc(impUso.join('\n'))}</textarea>
-      <small class="hint">Pastas em uso agora. Para acrescentar, escreva numa linha nova (outro disco no Mac: /Volumes/&lt;nome do disco&gt;/…; no Finder, ⌥⌘C copia o caminho). Apagar tudo e salvar volta ao padrão do sistema.</small>`;
+      <small class="hint">${e.organizacao === 'catalogo' ? '<b>A importação está desligada</b> (Importações › Organização: “Só catalogar”); esta lista fica guardada para quando você religar. ' : ''}Pastas em uso agora. Para acrescentar, escreva numa linha nova (outro disco no Mac: /Volumes/&lt;nome do disco&gt;/…; no Finder, ⌥⌘C copia o caminho). Apagar tudo e salvar volta ao padrão do sistema.</small>`;
     sub.querySelector('[data-cfg="fatiador"]').onchange = ev => { $('#fatOutro').hidden = ev.target.value !== 'personalizado'; };
     cardAtualizar(); estiloBox();
     servidorBox();
@@ -2398,8 +2398,22 @@ const selImp = (attr, val, opts) => `<select ${attr} style="border:1px solid var
 async function importacoesBox() {
   const el = $('#impCorpo'); if (!el) return;
   let j; try { j = await (await fetch('/api/importacoes', {cache:'no-store'})).json(); } catch { el.innerHTML = '<small class="warn">servidor não respondeu</small>'; return; }
-  const o = j.opcoes;
-  el.innerHTML = `<a href="#cfgPastas" id="impIrPastas" style="display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;padding:5px 12px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:13px;font-weight:600;text-decoration:none">📂 Alterar ou adicionar pastas de importação ↓</a>`
+  const o = j.opcoes, org = j.organizacao || 'central';
+  const ORG = [['catalogo', 'Só catalogar a biblioteca (importar desligado)'], ['catalogo_downloads', 'Catalogar a biblioteca + importar só de Downloads'], ['central', 'Biblioteca central (importar das pastas listadas)']];
+  const orgHtml = `<div class="frm" style="margin:4px 0 8px;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:13px"><b>Organização:</b></span>${selImp('id="impOrg"', org, ORG)}<button class="btn" id="impOrgSalvar">Aplicar</button></div>`;
+  const ligaOrg = () => { $('#impOrgSalvar').onclick = async () => {
+    const nv = $('#impOrg').value; if (nv === org) { $('#impMsg').textContent = 'Nada mudou.'; return; }
+    if (nv === 'catalogo' && !await confirmar('Desligar a importação?\n\nO STL Navigator passa a só catalogar a pasta da biblioteca: o botão “Importar Downloads” some e nada é copiado de outras pastas. O que já foi importado para Pessoais continua lá. A lista de pastas fica guardada para quando você religar.')) return;
+    const r = await post('/api/config', {organizacao: nv});
+    $('#impMsg').textContent = r.ok ? '✓ Organização trocada (fica no Registro).' : '⚠ ' + (r.erro || 'falhou');
+    if (r.ok) setTimeout(pnTarefas, 900); }; };
+  if (org === 'catalogo') {   // só catalogar: sem pastas, modos nem “Liberar espaço”
+    el.innerHTML = orgHtml + `<p class="hint" style="margin:2px 0 8px">📚 A importação está <b>desligada</b>: o STL Navigator só cataloga os modelos que já estão na pasta da biblioteca e não copia nada de outro lugar. Para trazer o que você baixar, escolha “Catalogar + importar só de Downloads”.</p>
+      <div class="frm" style="gap:6px;flex-wrap:wrap"><button class="btn" id="impReg">📜 Registro (${j.registro.length})</button></div><small class="hint" id="impMsg"></small>`;
+    ligaOrg(); $('#impReg').onclick = () => registroImp(j);
+    return;
+  }
+  el.innerHTML = orgHtml + `<a href="#cfgPastas" id="impIrPastas" style="display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;padding:5px 12px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-size:13px;font-weight:600;text-decoration:none">📂 Alterar ou adicionar pastas de importação ↓</a>`
     + (j.pastas.length ? j.pastas.map(p => `<div class="frm" style="margin:6px 0;gap:8px;flex-wrap:wrap;align-items:center"><code style="flex:1;min-width:200px;overflow-wrap:anywhere">${esc(p.p)}</code>${p.existe ? '' : '<small class="warn">não encontrada</small>'}
       ${selImp(`data-imodo="${esc(p.p)}"`, o.modos[p.p] || 'copiar', [['copiar', 'Copiar (padrão)'], ['mover', 'Mover (copia, confere e tira o original)'],
         ['clonar', 'Copiar sem gastar espaço' + (p.clone ? '' : j.mac ? ' — só no mesmo disco do Kit' : ' — só no Mac'), !p.clone && o.modos[p.p] !== 'clonar']])}</div>`).join('')
@@ -2428,6 +2442,7 @@ async function importacoesBox() {
   };
   $('#impLiberar').onclick = () => liberarEspaco(true);
   $('#impReg').onclick = () => registroImp(j);
+  ligaOrg();
 }
 async function liberarEspaco(varrer) {
   const d = $('#impDlg'), fecha = `<button class="xb" style="font-size:24px" onclick="this.closest('dialog').close()">×</button>`;

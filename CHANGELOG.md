@@ -7,6 +7,12 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 (nada ainda)
 
+## 0.1.27 — 18/12/2026 · [nota completa](docs/versoes/0.1.27.md)
+
+Escolha entre só catalogar a pasta, catalogar + importar de Downloads ou biblioteca central.
+
+- **Só catalogar, sem importar:** o passo 2 do assistente (/setup) virou **Como organizar seus modelos?**, com 3 opções: **Só catalogar esta pasta** (nada é copiado; o “Importar Downloads” some), **Catalogar esta pasta e importar só de Downloads** e **Biblioteca central** (o comportamento de antes). O assistente conta os modelos que já estão na pasta e sugere a opção; a primeira importação só vem marcada na biblioteca central. Dá para trocar depois em Sistema › Importações › **Organização**, e cada troca fica no Registro. Quem já usa continua em Biblioteca central.
+
 ## 0.1.26 — 18/12/2026 · [nota completa](docs/versoes/0.1.26.md)
 
 Painel › Tarefas abre na hora e atalho para as pastas de importação.

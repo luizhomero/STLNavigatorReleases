@@ -49,6 +49,8 @@ def lista(kit):
         'retomar': ('Kit Central3D (opcional)', 'Tentar de novo os downloads que falharam', 'Baixa do Google Drive o que está pendente no FALHAS.md (ignora os excluídos).', [PY, '-I', '-X', 'utf8', os.path.join('kits', 'central3d', 'retomar.py'), kit], False, False),
         'falhas': ('Kit Central3D (opcional)', 'Atualizar FALHAS.md', 'Só regera a lista de pendências.', [PY, '-I', '-X', 'utf8', os.path.join('kits', 'central3d', 'falhas_md.py'), kit], False, False),
     }
+    if not P.importar_ligado():   # modo “Só catalogar” (ou sem pastas): o botão Importar Downloads some
+        t.pop('importar', None)
     if not os.path.isdir(os.path.join(AQUI, 'kits', 'central3d')):   # pacote público não traz o módulo do kit
         t.pop('retomar', None); t.pop('falhas', None)
     return t

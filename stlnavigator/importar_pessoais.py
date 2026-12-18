@@ -23,6 +23,9 @@ import importacoes as IMP
 
 dest = os.path.abspath(sys.argv[1])
 srcs = sys.argv[2:] or P.CFG['importar_de']
+if not srcs:   # modo "Só catalogar" (ou nenhuma pasta configurada): não cria Pessoais nem nada na biblioteca
+    print('Importar está desligado: nenhuma pasta para importar (Painel › Tarefas › Sistema › Importações).', flush=True)
+    sys.exit(0)
 base = os.path.join(dest, 'Pessoais')
 thumbs = os.path.join(dest, 'Navegador', 'thumbs')
 cat_p = os.path.join(base, '_pessoais.json')

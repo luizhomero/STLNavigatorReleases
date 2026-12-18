@@ -227,7 +227,7 @@ class H(SimpleHTTPRequestHandler):
         if u.path == '/api/traduzir':   # traduções já feitas (cache); nada sai do computador
             return self._json(TRADUZIR.cache(KIT))
         if u.path == '/api/importacoes':   # Sistema › Importações: opções por pasta e o registro (log)
-            return self._json({'opcoes': IMP.opcoes(), 'rotulos': IMP.ROTULO, 'mac': P.MAC,
+            return self._json({'opcoes': IMP.opcoes(), 'rotulos': IMP.ROTULO, 'mac': P.MAC, 'organizacao': P.CFG.get('organizacao', 'central'),
                                'pastas': [{'p': p, 'existe': os.path.isdir(p), 'clone': IMP.clone_possivel(p, KIT)} for p in IMP.origens()],
                                'registro': IMP.registro(KIT, 300), 'log': IMP._log_p(KIT)})
         if u.path == '/api/servidor':   # quadro Servidor (Painel › Tarefas › Sistema)
@@ -382,6 +382,8 @@ class H(SimpleHTTPRequestHandler):
                 return self._json({'ok': True, 'acao': acao})
             if u.path == '/api/setup/pasta':
                 return self._json(primeiro_uso.escolher_pasta())
+            if u.path == '/api/setup/previa':
+                return self._json(primeiro_uso.previa(corpo.get('pasta')))
             if u.path == '/api/setup/salvar':
                 r = primeiro_uso.salvar(corpo, PORTA, lambda bib: primeiro_uso.reiniciar_servidor(bib, PORTA))
                 return self._json(r, 200 if r.get('ok') else 400)
@@ -408,6 +410,10 @@ class H(SimpleHTTPRequestHandler):
                 for k in ('plataforma', 'downloads', 'backup_externo', 'fatiador', 'fatiador_caminho', 'fatiador_nome'):
                     if k in corpo: novo[k] = str(corpo[k]).strip()
                 if 'importar_de' in corpo: novo['importar_de'] = [x.strip() for x in corpo['importar_de'] if str(x).strip()]
+                if 'organizacao' in corpo:
+                    if corpo['organizacao'] not in P.ORGANIZACOES:
+                        return self._json({'erro': 'organização inválida'}, 400)
+                    novo['organizacao'] = corpo['organizacao']
                 for k, v in (corpo.get('apps') or {}).items():
                     if k in novo.get('apps', {}): novo['apps'][k] = str(v).strip()
                 if 'porta' in corpo: novo['porta'] = int(corpo['porta'] or 8765)

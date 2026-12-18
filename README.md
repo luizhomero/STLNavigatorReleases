@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.26-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.27-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.26-macOS.zip`
-   - `STLNavigator-0.1.26-Windows.zip`
+   - `STLNavigator-0.1.27-macOS.zip`
+   - `STLNavigator-0.1.27-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,13 +131,11 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.26
+## Novidades da 0.1.27
 
-Painel › Tarefas abre na hora e atalho para as pastas de importação.
+Escolha entre só catalogar a pasta, catalogar + importar de Downloads ou biblioteca central.
 
-- **Atalho para as pastas de importação:** o quadro Sistema › Importações ganhou o botão destacado **📂 Alterar ou adicionar pastas de importação ↓**, que desce até o campo “Pastas para importar” e já deixa o cursor nele.
-- **Painel › Tarefas abre na hora:** a aba desenha com o que já sabe e a contagem de “Importar capas dos projetos originais” chega depois (“contando os projetos…”), em vez de deixar a tela vazia por ~14 s. O servidor responde na hora, recalcula em segundo plano e já deixa a conta pronta ao ligar.
-- **Contagem de capas 14 s → 0,2 s:** o que cada 3MF traz (nomes e sha1 das imagens) fica guardado em `_stlnavigator/cache_capas_inventario.json` por arquivo, tamanho e data; só 3MF novo ou alterado é aberto de novo. A galeria e as opções continuam valendo na hora. Pode apagar o arquivo sem risco.
+- **Só catalogar, sem importar:** o passo 2 do assistente (/setup) virou **Como organizar seus modelos?**, com 3 opções: **Só catalogar esta pasta** (nada é copiado; o “Importar Downloads” some), **Catalogar esta pasta e importar só de Downloads** e **Biblioteca central** (o comportamento de antes). O assistente conta os modelos que já estão na pasta e sugere a opção; a primeira importação só vem marcada na biblioteca central. Dá para trocar depois em Sistema › Importações › **Organização**, e cada troca fica no Registro. Quem já usa continua em Biblioteca central.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 
