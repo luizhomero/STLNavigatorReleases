@@ -15,6 +15,9 @@ Rotas:
   POST /api/dados                -> {"chave": "...", "valor": ...}  grava uma chave
   GET  /api/arquivo?p=..&m=..    -> arquivo p (ou o membro m dentro do compactado p)
   POST /api/revelar              -> {"p": "..."} mostra o arquivo no Finder
+  POST /api/capa {id, img, origem}, POST /api/capa_desfazer {id}  -> capas dos cards (capas.py)
+  GET  /api/fotos?id=            -> galeria do modelo (galeria.py); GET /api/foto?id=&f= bytes; POST /api/foto {acao: adicionar|remover|mover|capa}
+  GET  /api/fotos_3mf?id=&p=&m=  -> fotos que o 3MF traz (fotos3mf.py); POST /api/foto {acao: importar_3mf, p, m, perfil}
   GET  /api/geradores            -> esquemas dos geradores (página Personalizar)
   GET  /api/gerador/estado|historico|arquivo, POST /api/gerador {acao: gerar|analisar|parar|salvar|enviar_arte}  (geradores_srv.py)
   GET  /api/gerador/catalogo, POST /api/gerador {acao: catalogo_salvar|catalogo_apagar|buscar_medidas}  (catalogo.py)
@@ -57,6 +60,11 @@ ORCA_TMP = P.dados(KIT, '.abrir_orca')               # membros de ZIP/RAR extra�
 seguro = lambda i: re.sub(r'[^A-Za-z0-9_.-]', '_', i)[:120]
 os.makedirs(CAPAS, exist_ok=True)
 sys.path.insert(0, AQUI)
+import galeria as GALERIA
+import fotos3mf as FOTOS3MF
+import capas as CAPAS_MOD
+CAP = CAPAS_MOD.Capas(CAPAS)   # capas dos cards + a origem de cada uma (capas.py)
+GAL = GALERIA.Galeria(os.path.join(DADOS_DIR, 'fotos'))   # fotos coladas/importadas por modelo (backup diário junto com _meus_dados)
 from tarefas import Tarefas
 import perfis as PERFIS
 import traduzir as TRADUZIR
@@ -151,7 +159,10 @@ def backup_diario():
                 for p in [P.dados(KIT, c) for c in CACHES] + [os.path.join(KIT, 'avaliacoes.json')]:
                     if os.path.exists(p):
                         shutil.copy2(p, alvo)
-                for velho in sorted(os.listdir(BKP_EXT))[:-14]:
+                # fotos da galeria e capas escolhidas: espelho incremental único (arquivos de nome-sha1 não mudam), sem apagar
+                for sub in ('fotos', 'capas'):
+                    GALERIA.espelhar(os.path.join(DADOS_DIR, sub), os.path.join(BKP_EXT, '_espelho', sub))
+                for velho in sorted(d for d in os.listdir(BKP_EXT) if not d.startswith('_'))[:-14]:
                     shutil.rmtree(os.path.join(BKP_EXT, velho), ignore_errors=True)
                 print(f'backup diário em {alvo}', flush=True)
         except Exception as e:
@@ -201,8 +212,7 @@ class H(SimpleHTTPRequestHandler):
             self.send_response(302); self.send_header('Location', '/Navegador/index.html'); self.end_headers(); return
         if u.path == '/api/dados':
             with TRAVA:
-                capas = {f[:-4]: int(os.path.getmtime(os.path.join(CAPAS, f))) for f in os.listdir(CAPAS) if f.endswith('.jpg')}
-                return self._json({**ler(), '_kit': KIT, '_capas': capas, '_fatiador': P.CFG['fatiador'], '_impressora': impressora()})  # _kit: caminho da pasta (para "Copiar caminho")
+                return self._json({**ler(), '_kit': KIT, '_capas': CAP.mtimes(), '_capas_o': CAP.origens(), '_fotos': GAL.contagens(), '_fatiador': P.CFG['fatiador'], '_impressora': impressora()})  # _kit: caminho da pasta (para "Copiar caminho")
         if u.path == '/api/arquivo':
             return self._arquivo(urllib.parse.parse_qs(u.query))
         if u.path == '/setup':   # assistente (trocar de biblioteca / refazer a configuração)
@@ -233,6 +243,8 @@ class H(SimpleHTTPRequestHandler):
             return self._json(r)
         if u.path == '/api/fatiar_resumo':   # novos / com perfil antigo / com erro, antes de rodar o fatiador
             return self._json(TAREFAS.resumo_fatiar())
+        if u.path == '/api/capas_resumo':    # quantos projetos a tarefa "Importar capas dos projetos originais" melhoraria
+            return self._json({**TAREFAS.resumo_capas(), 'opcoes': TAREFAS.capas_opcoes()})
         if u.path == '/api/geradores' or u.path.startswith('/api/gerador/'):
             return self._gerador_get(u)
         if u.path == '/api/fatiar_modelo':
@@ -256,6 +268,27 @@ class H(SimpleHTTPRequestHandler):
             b = TAREFAS.log(i).encode('utf-8')
             self.send_response(200); self.send_header('Content-Type', 'text/plain; charset=utf-8'); self.send_header('Content-Length', str(len(b)))
             self.end_headers(); self.wfile.write(b); return
+        if u.path == '/api/fotos':   # galeria do modelo: lista (ordem salva e foto de capa)
+            return self._json(GAL.listar(urllib.parse.parse_qs(u.query).get('id', [''])[0]))
+        if u.path == '/api/fotos_3mf':   # o que o 3MF do modelo traz de fotos e quantas ainda não estão na galeria
+            q = urllib.parse.parse_qs(u.query); g = lambda k: (q.get(k) or [''])[0]
+            try:
+                origem = self._origem_3mf(g('p'), g('m'))
+            except PermissionError:
+                return self.send_error(403)
+            except (FileNotFoundError, KeyError) as e:
+                return self._json({'erro': str(e) or 'arquivo não encontrado'}, 404)
+            except (ValueError, zipfile.BadZipFile) as e:
+                return self._json({'erro': str(e) or 'compactado inválido'}, 400)
+            ja = {x['h'] for x in GAL.listar(g('id'))['fotos']}
+            return self._json(FOTOS3MF.avaliar(origem, ja, g('perfil') == '1'))
+        if u.path == '/api/foto':   # bytes de uma foto da galeria (só as que estão no índice)
+            q = urllib.parse.parse_qs(u.query)
+            r = GAL.bytes_de(q.get('id', [''])[0], q.get('f', [''])[0])
+            if not r:
+                return self.send_error(404)
+            self.send_response(200); self.send_header('Content-Type', r[1]); self.send_header('Content-Length', str(len(r[0])))
+            self.send_header('Cache-Control', 'private, max-age=31536000, immutable'); self.end_headers(); self.wfile.write(r[0]); return
         if u.path == '/api/capa':
             f = os.path.join(CAPAS, seguro(urllib.parse.parse_qs(u.query).get('id', [''])[0]) + '.jpg')
             if not os.path.isfile(f):
@@ -388,6 +421,7 @@ class H(SimpleHTTPRequestHandler):
                 r = (TAREFAS.rodar(i) if ac == 'rodar' else TAREFAS.parar(i) if ac == 'parar' else TAREFAS.terminal(i) if ac == 'terminal'
                      else TAREFAS.parar_fatiador_externo() if ac == 'parar_fatiador' else TAREFAS.registrar(corpo.get('registro')) if ac == 'registrar'
                      else TAREFAS.fatiar_controle(corpo) if ac == 'fatiar_ctl'
+                     else TAREFAS.capas_opcoes(corpo.get('opcoes') if isinstance(corpo.get('opcoes'), dict) else {}) if ac == 'capas_opcoes'
                      else {'erro': 'ação inválida'})
                 return self._json(r, 200 if 'erro' not in r else 409)
             if u.path == '/api/ia':   # chave do Gemini: salvar | apagar | testar (a chave vai para o cofre do sistema)
@@ -419,13 +453,20 @@ class H(SimpleHTTPRequestHandler):
                         arqs.append(os.path.relpath(p, KIT))
                 r = TAREFAS.rodar_modelo(arqs[:200], str(corpo.get('titulo') or 'modelo'), str(corpo.get('id') or '')[:200])
                 return self._json(r, 200 if 'erro' not in r else 409)
-            if u.path == '/api/capa':
+            if u.path == '/api/capa':   # origem: manual (padrão) | foto | foto3mf | 3d-auto | 3d-cor
                 img = corpo.get('img', '')
-                if not img.startswith('data:image/jpeg;base64,') or len(img) > 3_000_000:
+                if not isinstance(img, str) or not img.startswith('data:image/jpeg;base64,') or len(img) > 4_100_000:
                     return self._json({'erro': 'imagem inválida'}, 400)
-                with open(os.path.join(CAPAS, seguro(corpo.get('id', 'x')) + '.jpg'), 'wb') as fh:
-                    fh.write(base64.b64decode(img.split(',', 1)[1]))
+                try:
+                    CAP.salvar(str(corpo.get('id') or 'x'), base64.b64decode(img.split(',', 1)[1], validate=True), str(corpo.get('origem') or 'manual'))
+                except (CAPAS_MOD.CapaErro, ValueError) as e:
+                    return self._json({'erro': str(e)}, 400)
                 return self._json({'ok': True})
+            if u.path == '/api/capa_desfazer':   # volta à capa anterior (um nível)
+                ok = CAP.desfazer(str(corpo.get('id') or ''))
+                return self._json({'ok': True} if ok else {'erro': 'não há capa anterior'}, 200 if ok else 404)
+            if u.path == '/api/foto':   # galeria: adicionar | remover | mover | capa
+                return self._foto_post(corpo)
             if u.path == '/api/preparar':
                 # ferramentas web (ex.: Split3MF): o site recebe o arquivo arrastado; aqui só extraímos
                 # (se estiver em ZIP/RAR) e mostramos o arquivo selecionado no Finder/Explorer
@@ -540,6 +581,43 @@ class H(SimpleHTTPRequestHandler):
         b = open(os.path.join(AQUI, 'setup.html'), 'rb').read()
         self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+
+    def _origem_3mf(self, p, m):
+        """Caminho do .3mf solto, ou os bytes dele quando está dentro de um compactado (p = o ZIP/RAR, m = o membro)."""
+        ap = dentro_do_kit(p)
+        if not os.path.isfile(ap):
+            raise FileNotFoundError('arquivo não encontrado')
+        if not (m or p).lower().endswith('.3mf'):
+            raise ValueError('não é um arquivo 3MF')
+        return P.extrair_membro(ap, m) if m else ap
+
+    def _foto_post(self, c):
+        mid, ac = str(c.get('id') or ''), c.get('acao')
+        if not mid or len(mid) > 200:
+            return self._json({'erro': 'modelo inválido'}, 400)
+        try:
+            if ac == 'adicionar':
+                e, novo = GAL.adicionar(mid, GALERIA.decodificar_data_url(c.get('img')), str(c.get('origem') or 'arquivo'), c.get('nome') or '')
+                return self._json({'ok': True, 'foto': e, 'novo': novo, **GAL.listar(mid)})
+            if ac == 'importar_3mf':   # leva as fotos de dentro do 3MF para a galeria
+                r = FOTOS3MF.importar(GAL, mid, self._origem_3mf(str(c.get('p') or ''), str(c.get('m') or '')), bool(c.get('perfil')))
+                return self._json({'ok': True, **r, **GAL.listar(mid)})
+            f = c.get('f')
+            if ac == 'remover':
+                ok = GAL.remover(mid, f)
+            elif ac == 'mover':
+                ok = GAL.mover(mid, f, int(c.get('delta') or 0))
+            elif ac == 'capa':
+                ok = GAL.definir_capa(mid, f if f else None)
+            else:
+                return self._json({'erro': 'ação inválida'}, 400)
+        except PermissionError:
+            return self._json({'erro': 'caminho fora da biblioteca'}, 403)
+        except (FileNotFoundError, KeyError) as e:
+            return self._json({'erro': str(e) or 'arquivo não encontrado'}, 404)
+        except (GALERIA.GaleriaErro, TypeError, ValueError, zipfile.BadZipFile) as e:
+            return self._json({'erro': str(e) or 'compactado inválido'}, 400)
+        return self._json({'ok': True, **GAL.listar(mid)} if ok else {'erro': 'foto não encontrada'}, 200 if ok else 404)
 
     def _arquivo(self, q):
         try:

@@ -12,6 +12,7 @@
 """
 import json, os, re, shlex, signal, subprocess, sys, threading, time
 import plataforma as P
+import capas_lote as CAPAS_LOTE
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 # histórico e logs ficam em <biblioteca>/_stlnavigator/tarefas (definido em Tarefas(kit))
@@ -35,6 +36,8 @@ def lista(kit):
     t = {
         'importar': ('Biblioteca', 'Importar Downloads', 'Copia os STL/3MF novos (inclusive de .zip) das pastas configuradas (Configuração › importar de) para Pessoais e atualiza o navegador.', imp, False, False),
         'gerar': ('Biblioteca', 'Atualizar navegador', 'Regera a lista de modelos, miniaturas do kit, duplicatas e conteúdo dos compactados.', [PY, '-I', '-X', 'utf8', 'gerar_navegador.py', kit], False, False),
+        'capas': ('Biblioteca', 'Importar capas dos projetos originais', 'Leva a foto do designer que o 3MF traz para a capa do card e para a galeria do modelo, um modelo por vez. Só troca capa que ainda é automática (nunca a que você escolheu) e dá para desfazer a passada. Pode parar e continuar: o que já foi tratado não volta.', [VPY, '-I', '-X', 'utf8', 'importar_capas.py', kit], False, False),
+        'capas_desfazer': ('Biblioteca', 'Desfazer a última passada de capas', 'Volta as capas e tira da galeria as fotos que a última passada de “Importar capas dos projetos originais” trouxe. Capa que você trocou depois fica como está.', [VPY, '-I', '-X', 'utf8', 'importar_capas.py', kit, '--desfazer'], False, False),
         'duplicatas': ('Biblioteca', 'Procurar duplicatas e STL ASCII', 'Compara tamanho + CRC32 (rápido, usa cache).', [PY, '-I', '-X', 'utf8', 'duplicatas.py', kit], False, False),
         'compactados': ('Biblioteca', 'Listar conteúdo dos ZIP/RAR/7Z', 'Lê só os compactados novos para a busca achar arquivos de dentro.', [PY, '-I', '-X', 'utf8', 'listar_compactados.py', kit], False, False),
         'fatiar': ('Fatiamento', 'Fatiar o que falta (uma passada)', 'Fatia só o que NUNCA foi fatiado (arquivos novos ou modificados), com o seu fatiador e perfil (Painel › Tarefas › Perfil), um por vez. Resultados feitos com um perfil antigo continuam valendo; para atualizá-los use “Refazer com o perfil atual”.', [VPY, '-I', '-X', 'utf8', 'fatiar_u1.py', kit], True, True),
@@ -159,6 +162,34 @@ class Tarefas:
         except Exception:
             r = {'erro': 'não deu para contar'}
         self._resumo = (agora, r)
+        return r
+
+    # ---- capas dos projetos originais: contagem antes de rodar (cache 30 s) e opções do painel ----
+    def _opcoes_capas_arq(self):
+        return P.dados(self.kit, 'importar_capas_opcoes.json')
+
+    def capas_opcoes(self, corpo=None):
+        """Lê (corpo None) ou grava as caixas da tarefa; sempre devolve as opções limpas (só chaves e booleanos conhecidos)."""
+        f = self._opcoes_capas_arq()
+        if corpo is not None:
+            op = CAPAS_LOTE.limpar_opcoes({**CAPAS_LOTE.limpar_opcoes(self._ler(f)), **{k: corpo[k] for k in CAPAS_LOTE.OPCOES_PADRAO if k in corpo}})
+            self._gravar(f, op)
+            self._resumo_capas = None
+        return CAPAS_LOTE.limpar_opcoes(self._ler(f))
+
+    def resumo_capas(self):
+        """{sem_capa, capa_auto, capa_antiga, so_fotos, tratado, melhorar, …}: o que a próxima passada faria (só conta, não grava)."""
+        agora = time.time()
+        c = getattr(self, '_resumo_capas', None)
+        if c and agora - c[0] < 30:
+            return c[1]
+        try:
+            out = subprocess.run([P.venv_python(), '-I', '-X', 'utf8', 'importar_capas.py', self.kit, '--resumo'], cwd=AQUI,
+                                 capture_output=True, text=True, timeout=300).stdout.strip().splitlines()
+            r = json.loads(out[-1])
+        except Exception:
+            r = {'erro': 'não deu para contar'}
+        self._resumo_capas = (agora, r)
         return r
 
     # ---- fatiamento: status ao vivo, controles, limites e dados da máquina ----
@@ -356,6 +387,7 @@ class Tarefas:
             if b:
                 return {'erro': b}
             cmd, kw = self._cmd(i)
+            self._resumo_capas = None
             return self._iniciar(i, self.defs[i][1], cmd, kw)
 
     def _iniciar(self, i, titulo, cmd, kw):
@@ -408,6 +440,8 @@ class Tarefas:
 
     def _esperar(self, i, p, log):
         rc = p.wait(); log.close()
+        if i in ('capas', 'capas_desfazer'):
+            self._resumo_capas = None      # a contagem do painel mudou: não servir a de antes (cache de 30 s)
         j = self.jobs.get(i, {})
         texto = _cauda(os.path.join(PASTA, j.get('log', '')), 60000)
         pr = progresso(texto, j.get('ini'))

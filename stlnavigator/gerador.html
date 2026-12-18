@@ -118,8 +118,18 @@ main{padding:16px 20px 40px;min-width:0;display:flex;flex-direction:column;gap:1
 .palco canvas{width:100%!important;height:100%!important;display:block}
 .palco .msg{color:#c9ccd2;padding:20px;text-align:center;max-width:460px}
 .palco.velha img,.palco.velha canvas{opacity:.55;filter:grayscale(.4)}
-.girando{width:34px;height:34px;border-radius:50%;border:3px solid #444;border-top-color:var(--acc);animation:g 0.8s linear infinite;margin:0 auto 10px}
-@keyframes g{to{transform:rotate(360deg)}}
+/* Animações (Painel › Tarefas › Sistema › Estilo): data-anim = completa | reduzida | off (o JS já considera o pedido do sistema) */
+/*ANIMCSS-INI*/
+:root[data-anim=reduzida] *,:root[data-anim=reduzida] *::before,:root[data-anim=reduzida] *::after{animation:none!important}
+:root[data-anim=off] *,:root[data-anim=off] *::before,:root[data-anim=off] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/*ANIMCSS-FIM*/
+/*DRING-CSS-INI (Dot Ring: o mesmo texto em navegador.html e gerador.html; sem animação vira um anel estático em degradê)*/
+.dring{--n:10;--d:22px;position:relative;display:inline-block;width:var(--d);height:var(--d);vertical-align:middle;flex:none}
+.dring i{position:absolute;left:50%;top:50%;width:calc(var(--d)*.14);height:calc(var(--d)*.14);margin:calc(var(--d)*-.07);border-radius:50%;background:var(--acc);
+  transform:rotate(calc(var(--i)*360deg/var(--n))) translateY(calc(var(--d)*-.4));opacity:calc(.2 + var(--i)*.08);
+  animation:dring 1s linear infinite;animation-delay:calc(var(--i)*-1s/var(--n))}
+@keyframes dring{from{opacity:1}to{opacity:.15}}
+/*DRING-CSS-FIM*/
 .cxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:760px;margin:0 auto;width:100%}
 .cx{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
 .cx h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
@@ -170,6 +180,27 @@ window.ESTILO_CORES = {verde: [['#2fc48d', '#06130d'], ['#0e9f6e', '#ffffff']], 
   roxo: [['#9a84ff', '#0f0a24'], ['#6e56cf', '#ffffff']], rosa: [['#e967b7', '#22051a'], ['#c2298a', '#ffffff']],
   vermelho: [['#ff6369', '#2a0607'], ['#ce2c31', '#ffffff']], laranja: [['#ff8b3e', '#2a1102'], ['#cc4e00', '#ffffff']],
   ambar: [['#ffc53d', '#2a1d00'], ['#ab6400', '#ffffff']], grafite: [['#b0b4ba', '#111318'], ['#60646c', '#ffffff']]};
+/*MOVIMENTO-INI (lógica pura; o mesmo texto está em navegador.html e setup.html; testado em ferramentas/testar_movimento.mjs)*/
+(function () {
+  const NIVEIS = ['auto', 'reduzida', 'off'];
+  const normalizar = e => { e = e || {}; return {anim: NIVEIS.includes(e.anim) ? e.anim : 'auto', contador: e.contador !== false}; };
+  // nivel: completa | reduzida | off. O pedido do sistema (reduzir movimento) sempre vence a preferência.
+  const efetivo = (e, sistemaReduz) => {
+    const n = normalizar(e);
+    const grau = sistemaReduz ? 'off' : n.anim === 'auto' ? 'completa' : n.anim === 'reduzida' ? 'reduzida' : 'off';
+    const cheio = grau === 'completa';
+    return {nivel: grau, transicoes: grau !== 'off', continuas: cheio, molas: cheio, contador: cheio && n.contador,
+            contadorBloqueio: !cheio ? 'nivel' : n.contador ? null : 'preferencia'};
+  };
+  window.MOV = {NIVEIS, normalizar, efetivo};
+})();
+/*MOVIMENTO-FIM*/
+/*DRING-JS-INI (o mesmo texto em navegador.html e gerador.html; testado em ferramentas/testar_movimento.mjs)*/
+window.dring = (d = 22, n = 10) => {
+  d = Math.max(8, Math.min(80, +d || 22)); n = Math.max(3, Math.min(24, n | 0 || 10));
+  return `<span class="dring" role="status" aria-label="Em andamento" style="--d:${d}px;--n:${n}">${Array.from({length: n}, (_, k) => `<i style="--i:${k}"></i>`).join('')}</span>`;
+};
+/*DRING-JS-FIM*/
 (function () {
   let e = {}; try { e = JSON.parse(localStorage.getItem('kitstl-estilo') || '{}') || {}; } catch {}
   e = Object.assign({modo: 'auto', cor: 'verde'}, e);
@@ -178,6 +209,8 @@ window.ESTILO_CORES = {verde: [['#2fc48d', '#06130d'], ['#0e9f6e', '#ffffff']], 
   r.style.colorScheme = escuro ? 'dark' : 'light';
   const c = (ESTILO_CORES[e.cor] || ESTILO_CORES.verde)[escuro ? 0 : 1];
   r.style.setProperty('--acc', c[0]); r.style.setProperty('--acc-ink', c[1]);
+  const mr = matchMedia('(prefers-reduced-motion: reduce)'), aplicaMov = () => { r.dataset.anim = MOV.efetivo(e, mr.matches).nivel; };
+  aplicaMov(); mr.addEventListener('change', aplicaMov);
 })();
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
@@ -463,7 +496,7 @@ function buscarTel(){
     <div id="bRes" style="margin-top:12px"></div>`, [['Fechar', null]]);
   const ir = async () => {
     const nome = $('#bNome').value.trim(); if (!nome) return;
-    $('#bIr').disabled = true; $('#bRes').innerHTML = '<div class="girando"></div><p class="vazio" style="text-align:center">Buscando… (até 1 minuto)</p>';
+    $('#bIr').disabled = true; $('#bRes').innerHTML = '<div style="text-align:center">' + dring(34) + '</div><p class="vazio" style="text-align:center">Buscando… (até 1 minuto)</p>';
     try {
       const r = await api('/api/gerador', {acao: 'buscar_medidas', g: GID, nome});
       const s = r.sugestao, linhas = Object.entries(s.valores).map(([k, v]) => `<tr><td><input type="checkbox" data-sugk="${esc(k)}" ${JSON.stringify(P[k]) === JSON.stringify(v) ? '' : 'checked'}></td>
@@ -597,8 +630,8 @@ async function gerar(){
   erro(null);
   const meu = Symbol(); GERANDO = meu;
   $('#bGerar').disabled = false;
-  estadoTxt('<span class="girando" style="width:14px;height:14px;border-width:2px;margin:0"></span> gerando…');
-  if (!RUN) $('#palco').innerHTML = '<div class="msg"><div class="girando"></div>Gerando…</div>';
+  estadoTxt(dring(14) + ' gerando…');
+  if (!RUN) $('#palco').innerHTML = '<div class="msg"><div style="margin-bottom:10px">' + dring(34) + '</div>Gerando…</div>';
   let r;
   try {
     r = await api('/api/gerador', {acao: 'gerar', g: GID, p: ENT?.p || '', m: ENT?.m || '', params: P, origem: {id: MID, titulo: $('#gSub').textContent.replace(/^· /, '')}});
@@ -608,7 +641,7 @@ async function gerar(){
     await new Promise(ok => setTimeout(ok, Date.now() - t0 < 3000 ? 250 : 700));
     if (GERANDO !== meu) return;
     let e; try { e = await api(`/api/gerador/estado?g=${encodeURIComponent(GID)}&run=${encodeURIComponent(r.run)}`); } catch (x) { erro(x.message); return; }
-    if (e.rodando) { estadoTxt(`<span class="girando" style="width:14px;height:14px;border-width:2px;margin:0"></span> gerando… ${e.segundos ?? ''} s`); continue; }
+    if (e.rodando) { estadoTxt(`${dring(14)} gerando… ${e.segundos ?? ''} s`); continue; }
     if (e.resultado?.cancelado) return;   // um pedido mais novo tomou o lugar
     mostrarResultado(r.run, e);
     return;
@@ -669,7 +702,7 @@ async function mostrarVista(){
   const palco = $('#palco');
   if (VISTA === 'png') { palco.innerHTML = `<img src="${arq(RUN, 'previa.png')}&v=${Date.now()}" alt="Prévia">`; return; }
   if (!RES.arquivo_3mf) { palco.innerHTML = '<div class="msg">Sem 3MF nesta geração.</div>'; return; }
-  palco.innerHTML = '<div class="msg"><div class="girando"></div>Carregando o 3D…</div>';
+  palco.innerHTML = '<div class="msg"><div style="margin-bottom:10px">' + dring(34) + '</div>Carregando o 3D…</div>';
   try {
     const [T, {ThreeMFLoader}, {OrbitControls}] = await Promise.all([import('three'), import('./vendor/three/examples/jsm/loaders/3MFLoader.js'), import('./vendor/three/examples/jsm/controls/OrbitControls.js')]);
     const buf = await (await fetch(arq(RUN, RES.arquivo_3mf))).arrayBuffer();

@@ -114,6 +114,12 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .gal .strip{display:flex;gap:6px;padding:8px;overflow-x:auto}
 .gal .strip img{width:58px;height:58px;object-fit:cover;border-radius:6px;opacity:.55;cursor:pointer;flex:none;border:2px solid transparent}
 .gal .strip img.on{opacity:1;border-color:var(--acc)}
+.gal .strip img.capa{box-shadow:0 0 0 2px #f5a524}
+.galbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px 8px;background:#0b0c0f;color:#aeb4bf;font-size:12px}
+.galbar[hidden]{display:none}.galbar .btn{padding:3px 9px;font-size:12px}.galbar .sp{flex:1}.galbar .msg{flex-basis:100%;min-height:1em}
+.gal .main.alvo{outline:3px dashed var(--acc);outline-offset:-8px}
+.galfaixa{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px;background:#14171d;color:#cfd3da;font-size:12.5px;border-top:1px solid #23272f}
+.galfaixa label{display:flex;gap:6px;align-items:center;color:#aeb4bf;cursor:pointer}.galfaixa .btn{padding:3px 10px;font-size:12px}
 .info{padding:22px 24px;overflow:auto}
 .info h3{margin:0 0 4px;font-size:19px;line-height:1.3}
 .info .x{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:var(--chip);cursor:pointer;font-size:18px}
@@ -164,8 +170,6 @@ dialog.caixa{width:min(480px,92vw)}
 .why li.neg{color:#dc2626}
 .meter{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:4px 0 2px}
 .meter i{display:block;height:100%;background:var(--acc)}
-.meter.ind i{width:35%;animation:indet 1.4s ease-in-out infinite}
-@keyframes indet{0%{margin-left:-35%}100%{margin-left:100%}}
 .cost{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .cost td{padding:3px 0}.cost td:last-child{text-align:right}.cost td:not(:first-child){white-space:nowrap;padding-left:12px;text-align:right}
 .cost td small{opacity:.65;font-weight:400}
@@ -177,6 +181,10 @@ dialog.caixa{width:min(480px,92vw)}
 .cfg select{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:7px 9px}
 .cfg label{display:block;font-size:12px;color:var(--ink2);margin:10px 0 4px}
 .cfg h3{margin:0 0 4px}
+.stp{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.stp input{border:0!important;border-radius:0!important;text-align:center;min-width:0;width:100%;background:transparent!important;font-variant-numeric:tabular-nums}
+.stp .stb{border:0;background:transparent;color:inherit;width:32px;font-size:18px;line-height:1;cursor:pointer;flex:none;transition:background .15s}
+.stp .stb:hover:not(:disabled){background:var(--acc-soft)}.stp .stb:disabled{opacity:.35;cursor:default}
 .calc{width:min(720px,95vw)}.calc .cin[hidden]{display:none}.calc .cin{display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px}.calc .cin label{margin-top:8px}
 .calc .big{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .calc .big b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.calc .big span{font-size:12.5px;color:var(--ink2)}
@@ -296,8 +304,16 @@ dialog.caixa{width:min(480px,92vw)}
 .sync{font-size:11.5px;color:var(--ink3);white-space:nowrap}
 .prob{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}.prob b{font-size:18px;min-width:70px;font-variant-numeric:tabular-nums}.prob div{flex:1;font-size:13px}.prob small{color:var(--ink2)}
 #vpBox input,#vpBox select,#embBox input,#embBox select{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;padding:6px 8px;font:inherit;min-width:0}
-.v3open{position:absolute;top:12px;left:12px;z-index:3;background:rgba(15,17,21,.78);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;backdrop-filter:blur(4px)}
+.v3btns{position:absolute;top:12px;left:12px;z-index:3;display:flex;gap:8px;flex-wrap:wrap}
+.v3open{background:rgba(15,17,21,.78);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;backdrop-filter:blur(4px)}
 .v3open:hover{background:var(--acc);border-color:var(--acc)}
+.v3open[disabled]{opacity:.45;cursor:not-allowed}.v3open[disabled]:hover{background:rgba(15,17,21,.78);border-color:rgba(255,255,255,.3)}
+.v3bar button.modo{opacity:.75}.v3bar button.modo.on{opacity:1;background:var(--acc);border-color:var(--acc)}.v3bar button[disabled]{opacity:.4;cursor:not-allowed}
+.v3leg{position:absolute;top:10px;left:10px;max-height:60%;overflow:auto;display:flex;flex-direction:column;gap:4px;max-width:230px}
+.v3leg button{display:flex;align-items:center;gap:7px;background:rgba(15,17,21,.78);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer;text-align:left}
+.v3leg button i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.55);flex:none}.v3leg button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.v3leg button b{font-weight:500;opacity:.75}
+.v3leg button.off{opacity:.45}.v3leg button.off span{text-decoration:line-through}.v3bar select{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 6px;max-width:190px}.v3bar select option{color:#000}
+.v3prog{position:absolute;inset:0;display:grid;place-content:center;gap:10px;color:#ccc;font-size:14px;text-align:center}.v3prog progress{width:min(320px,70vw)}
 .xb{border:0;background:none;color:var(--ink3);cursor:pointer;font-size:15px}
 .card.sel{outline:3px solid var(--acc);outline-offset:-3px}
 .card.sel::after{content:"✓";position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:700;z-index:3}
@@ -329,6 +345,25 @@ dialog.caixa{width:min(480px,92vw)}
 :root[data-tema=escuro]{--fn-imp:#3b9eff;--fn-fat:#9a84ff;--fn-web:#e967b7;--fn-din:#ffc53d}
 @media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--fn-imp:#3b9eff;--fn-fat:#9a84ff;--fn-web:#e967b7;--fn-din:#ffc53d}}
 :root,:root[data-tema]{--acc-soft:color-mix(in srgb,var(--acc) 18%,var(--panel));--pri-top:color-mix(in srgb,var(--acc) 72%,#fff);--pri-bot:color-mix(in srgb,var(--acc) 60%,#000)}
+/* Animações (Painel › Tarefas › Sistema › Estilo): data-anim = completa | reduzida | off (o JS já considera o pedido do sistema) */
+/*ANIMCSS-INI*/
+:root[data-anim=reduzida] *,:root[data-anim=reduzida] *::before,:root[data-anim=reduzida] *::after{animation:none!important}
+:root[data-anim=off] *,:root[data-anim=off] *::before,:root[data-anim=off] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/*ANIMCSS-FIM*/
+/*DRING-CSS-INI (Dot Ring: o mesmo texto em navegador.html e gerador.html; sem animação vira um anel estático em degradê)*/
+.dring{--n:10;--d:22px;position:relative;display:inline-block;width:var(--d);height:var(--d);vertical-align:middle;flex:none}
+.dring i{position:absolute;left:50%;top:50%;width:calc(var(--d)*.14);height:calc(var(--d)*.14);margin:calc(var(--d)*-.07);border-radius:50%;background:var(--acc);
+  transform:rotate(calc(var(--i)*360deg/var(--n))) translateY(calc(var(--d)*-.4));opacity:calc(.2 + var(--i)*.08);
+  animation:dring 1s linear infinite;animation-delay:calc(var(--i)*-1s/var(--n))}
+@keyframes dring{from{opacity:1}to{opacity:.15}}
+/*DRING-CSS-FIM*/
+.fb-ok{border-color:var(--acc)!important;color:var(--acc)!important;animation:fbpop .22s ease-out}
+@keyframes fbpop{from{transform:scale(.94)}to{transform:none}}
+.sw{width:38px;height:22px;border-radius:999px;border:1px solid var(--line);background:var(--chip);position:relative;cursor:pointer;padding:0;flex:none}
+.sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink3);transition:transform .15s}
+.sw[aria-checked=true]{background:var(--acc);border-color:var(--acc)}
+.sw[aria-checked=true] i{transform:translateX(16px);background:var(--acc-ink,#fff)}
+.sw:disabled{opacity:.45;cursor:not-allowed}
 :root[data-botoes=tingido] :is(.btn,.orb,.v3b):not(.pri){background:color-mix(in srgb,var(--bt-bg) 84%,var(--acc));border-color:color-mix(in srgb,var(--bt-top) 65%,var(--acc));border-bottom-color:color-mix(in srgb,var(--bt-bot) 78%,var(--acc))}
 :root[data-botoes=tingido] :is(.btn,.orb,.v3b):not(.pri):hover{background:color-mix(in srgb,var(--bt-hv) 78%,var(--acc))}
 :root[data-botoes=funcao] :is(.btn,.orb,.v3b):not(.pri):is([data-ic=printer]){--f:var(--fn-imp)}
@@ -370,9 +405,76 @@ window.ESTILO_CORES = {verde: ['Verde', ['#2fc48d', '#06130d'], ['#0e9f6e', '#ff
   roxo: ['Roxo', ['#9a84ff', '#0f0a24'], ['#6e56cf', '#ffffff']], rosa: ['Rosa', ['#e967b7', '#22051a'], ['#c2298a', '#ffffff']],
   vermelho: ['Vermelho', ['#ff6369', '#2a0607'], ['#ce2c31', '#ffffff']], laranja: ['Laranja', ['#ff8b3e', '#2a1102'], ['#cc4e00', '#ffffff']],
   ambar: ['Âmbar', ['#ffc53d', '#2a1d00'], ['#ab6400', '#ffffff']], grafite: ['Grafite', ['#b0b4ba', '#111318'], ['#60646c', '#ffffff']]};
+/*MOVIMENTO-INI (lógica pura; o mesmo texto está em navegador.html e setup.html; testado em ferramentas/testar_movimento.mjs)*/
+(function () {
+  const NIVEIS = ['auto', 'reduzida', 'off'];
+  const normalizar = e => { e = e || {}; return {anim: NIVEIS.includes(e.anim) ? e.anim : 'auto', contador: e.contador !== false}; };
+  // nivel: completa | reduzida | off. O pedido do sistema (reduzir movimento) sempre vence a preferência.
+  const efetivo = (e, sistemaReduz) => {
+    const n = normalizar(e);
+    const grau = sistemaReduz ? 'off' : n.anim === 'auto' ? 'completa' : n.anim === 'reduzida' ? 'reduzida' : 'off';
+    const cheio = grau === 'completa';
+    return {nivel: grau, transicoes: grau !== 'off', continuas: cheio, molas: cheio, contador: cheio && n.contador,
+            contadorBloqueio: !cheio ? 'nivel' : n.contador ? null : 'preferencia'};
+  };
+  window.MOV = {NIVEIS, normalizar, efetivo};
+})();
+/*MOVIMENTO-FIM*/
+/*DRING-JS-INI (o mesmo texto em navegador.html e gerador.html; testado em ferramentas/testar_movimento.mjs)*/
+window.dring = (d = 22, n = 10) => {
+  d = Math.max(8, Math.min(80, +d || 22)); n = Math.max(3, Math.min(24, n | 0 || 10));
+  return `<span class="dring" role="status" aria-label="Em andamento" style="--d:${d}px;--n:${n}">${Array.from({length: n}, (_, k) => `<i style="--i:${k}"></i>`).join('')}</span>`;
+};
+/*DRING-JS-FIM*/
+/*FEEDBACK-INI (confirmação no próprio botão: copiar → ✓ Copiado, baixar → ✓ Baixado; testado em ferramentas/testar_movimento.mjs)*/
+window.feedbackBotao = (el, texto, ms = 1600) => {
+  if (!el) return;
+  if (el._fb == null) { el._fb = el.innerHTML; el._fbW = el.style.minWidth; el.style.minWidth = (el.offsetWidth || 0) + 'px'; }   // guarda o original só na 1ª vez: cliques repetidos não o perdem
+  clearTimeout(el._fbT);
+  el.textContent = texto; el.classList.add('fb-ok');
+  el._fbT = setTimeout(() => { el.innerHTML = el._fb; el.style.minWidth = el._fbW; el.classList.remove('fb-ok'); el._fb = null; }, ms);
+};
+/*FEEDBACK-FIM*/
+/*CONTADOR-INI (números que sobem até o valor, Stepper e "pop": lógica pura + Anime.js injetado em window.ANIME; testado em ferramentas/testar_movimento.mjs)*/
+window.CONTADOR_MS = 400;
+window.contadorPlano = (mov, de, para) => {
+  if (!mov || !mov.contador) return {animar: false};
+  if (!Number.isFinite(de) || !Number.isFinite(para) || Math.abs(para - de) < 0.005) return {animar: false};
+  return {animar: true, ms: window.CONTADOR_MS};
+};
+window.viraFavorito = (antes, depois) => !antes && !!depois;   // a mola só ao FAVORITAR (desfavoritar não comemora)
+window.viraStatus = (antes, depois) => !!depois && depois !== antes;   // ativou um status (trocar de um para outro conta; limpar não)
+window.passoQtd = (atual, delta, min = 1, max = 99999) => {
+  const n = parseInt(atual, 10);
+  return Math.min(max, Math.max(min, (Number.isFinite(n) ? n : min) + (delta | 0)));
+};
+(function () {
+  const ativos = new Map(), ultimo = new Map();   // por chave: animação em curso e último valor mostrado
+  window.contarLimpa = () => { for (const a of ativos.values()) { try { a.cancel(); } catch {} } ativos.clear(); ultimo.clear(); };
+  // escreve o valor em el.textContent; sobe do último valor mostrado (mesma chave) até "para", se o Contador animado estiver valendo
+  window.contar = (el, chave, para, fmt) => {
+    const A = window.ANIME, de = ultimo.has(chave) ? ultimo.get(chave) : para, plano = window.contadorPlano(window.MOVIMENTO, de, para);
+    const prev = ativos.get(chave); if (prev) { try { prev.cancel(); } catch {} ativos.delete(chave); }
+    if (!plano.animar || !A) { ultimo.set(chave, para); el.textContent = fmt(para); return false; }
+    const o = {v: de}; el.textContent = fmt(de);
+    const an = A.animate(o, {v: para, duration: plano.ms, ease: 'outCubic',
+      onUpdate: () => { ultimo.set(chave, o.v); el.textContent = fmt(o.v); },
+      onComplete: () => { ultimo.set(chave, para); el.textContent = fmt(para); ativos.delete(chave); }});
+    ativos.set(chave, an); return true;
+  };
+  window.pop = el => {   // mola curta (só com animações completas)
+    const A = window.ANIME, m = window.MOVIMENTO;
+    if (!el || !A || !m || !m.molas) return false;
+    A.animate(el, {scale: [1.12, 1], duration: 350, ease: A.spring({bounce: .5, duration: 350})}); return true;
+  };
+})();
+window.ANIME = null;   // Anime.js (vendor/anime, 40 KB): carregado à parte; sem ele (ou sem servidor) tudo funciona, só sem movimento
+import('./vendor/anime/anime.esm.js').then(m => { window.ANIME = m; }).catch(() => {});
+/*CONTADOR-FIM*/
 window.aplicarEstilo = e => {
-  e = Object.assign({modo: 'auto', cor: 'verde', botoes: 'sobrio'}, e || {});
-  const r = document.documentElement, mm = matchMedia('(prefers-color-scheme: dark)');
+  e = Object.assign({modo: 'auto', cor: 'verde', botoes: 'sobrio'}, e || {}, MOV.normalizar(e));
+  const r = document.documentElement, mm = matchMedia('(prefers-color-scheme: dark)'), mr = matchMedia('(prefers-reduced-motion: reduce)');
+  window.MOVIMENTO = MOV.efetivo(e, mr.matches); r.dataset.anim = MOVIMENTO.nivel;
   const efetivo = e.modo === 'auto' ? (mm.matches ? 'escuro' : 'claro') : e.modo;
   if (e.modo === 'auto') r.removeAttribute('data-tema'); else r.dataset.tema = e.modo;
   r.dataset.botoes = e.botoes;
@@ -380,7 +482,10 @@ window.aplicarEstilo = e => {
   const c = (ESTILO_CORES[e.cor] || ESTILO_CORES.verde)[efetivo === 'escuro' ? 1 : 2];
   r.style.setProperty('--acc', c[0]); r.style.setProperty('--acc-ink', c[1]);
   window.ESTILO = e;
-  if (!aplicarEstilo.ouvindo) { aplicarEstilo.ouvindo = 1; mm.addEventListener('change', () => aplicarEstilo(window.ESTILO)); }
+  if (!aplicarEstilo.ouvindo) {
+    aplicarEstilo.ouvindo = 1; mm.addEventListener('change', () => aplicarEstilo(window.ESTILO));
+    mr.addEventListener('change', () => { aplicarEstilo(window.ESTILO); if (typeof estiloBox === 'function') estiloBox(); });
+  }
 };
 try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null')); } catch { aplicarEstilo(); }
 </script>
@@ -390,7 +495,7 @@ try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null'))
 <header id="topo">
  <div class="hrow">
   <button class="menu-btn" id="menuBtn" aria-label="Categorias">☰</button>
-  <div class="brand" title="STL Navigator v0.1.24"><i>▲</i>STL Navigator</div>
+  <div class="brand" title="STL Navigator v0.1.25"><i>▲</i>STL Navigator</div>
   <label class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Buscar modelos, personagens, arquivos… (ex.: mewtwo, caneca, 3mf)" autocomplete="off">
@@ -589,7 +694,8 @@ const PREF = Object.assign({horasDia: 16}, carregar('prefs', {}));
 { const est = carregar('estilo', null); if (est) { aplicarEstilo(est); try { localStorage.setItem('kitstl-estilo', JSON.stringify(window.ESTILO)); } catch {} } }
 function estiloBox(){
   const el = document.getElementById('estiloBox'); if (!el) return;
-  const e = window.ESTILO, op = (k, v, l) => `<button class="pill ${e[k] === v ? 'on' : ''}" data-est="${k}" data-v="${v}">${l}</button>`;
+  const e = window.ESTILO, mv = window.MOVIMENTO, sisRed = matchMedia('(prefers-reduced-motion: reduce)').matches,
+    op = (k, v, l) => `<button class="pill ${e[k] === v ? 'on' : ''}" data-est="${k}" data-v="${v}">${l}</button>`;
   el.innerHTML = `<h5>Estilo</h5>
     <div class="row" style="margin:0 0 8px;align-items:center;gap:6px"><span style="min-width:120px;font-size:13px;color:var(--ink2)">Modo</span>${op('modo', 'auto', 'Automático')}${op('modo', 'claro', 'Claro')}${op('modo', 'escuro', 'Escuro')}</div>
     <div class="row" style="margin:0 0 8px;align-items:center;gap:8px"><span style="min-width:120px;font-size:13px;color:var(--ink2)">Cor de destaque</span>
@@ -597,10 +703,18 @@ function estiloBox(){
       <span class="hint" style="margin:0">${ESTILO_CORES[e.cor]?.[0] || ''}</span></div>
     <div class="row" style="margin:0;align-items:center;gap:6px"><span style="min-width:120px;font-size:13px;color:var(--ink2)">Botões</span>${op('botoes', 'sobrio', 'Sóbrio')}${op('botoes', 'tingido', 'Tingido')}${op('botoes', 'funcao', 'Por função')}</div>
     <div class="hint">${{sobrio: 'Só o principal na cor de destaque; o resto em cinza com relevo.', tingido: 'Os outros botões ganham um leve tom da cor de destaque.', funcao: 'Cor por tipo de ação: imprimir em azul, fatiar e ajustes em roxo, sites, capa e favorito em rosa, preço e vendas em âmbar; pasta e arquivos em cinza.'}[e.botoes]}
-      Vale para esta biblioteca, em qualquer navegador, e para o assistente.</div>
+      </div>
+    <div class="row" style="margin:8px 0 8px;align-items:center;gap:6px"><span style="min-width:120px;font-size:13px;color:var(--ink2)">Animações</span>${op('anim', 'auto', 'Automático')}${op('anim', 'reduzida', 'Reduzidas')}${op('anim', 'off', 'Desligadas')}</div>
+    <div class="row" style="margin:0 0 4px;align-items:center;gap:8px"><span style="min-width:120px;font-size:13px;color:var(--ink2)">Contador animado</span>
+      <button class="sw" role="switch" aria-checked="${e.contador}" aria-label="Contador animado" data-est="contador" ${mv.contadorBloqueio === 'nivel' ? 'disabled' : ''}><i></i></button>
+      <span class="hint" style="margin:0">${mv.contadorBloqueio === 'nivel' ? 'Desativado pelo nível de animações.' : mv.contador ? 'Os valores (custo, lucro) sobem até o número.' : 'Os valores aparecem direto.'}</span></div>
+    <div class="hint">Animações agora: ${{completa: 'completas', reduzida: 'reduzidas', off: 'desligadas'}[mv.nivel]}${sisRed && e.anim !== 'off' ? ' (o sistema pediu menos movimento)' : ''}. ${{auto: 'Automático segue o sistema (Acessibilidade › reduzir movimento).', reduzida: 'Reduzidas: sem molas, sem animações contínuas e sem contador subindo.', off: 'Desligadas: nada se move.'}[e.anim]}</div>
+    <div class="hint">Vale para esta biblioteca, em qualquer navegador, e para o assistente.</div>
     <div class="frm" style="margin-top:10px"><button class="btn" data-est="modo" data-v="${e.modo}" data-pad="1">↺ Voltar ao padrão</button></div>`;
   el.querySelectorAll('[data-est]').forEach(b => b.onclick = () => {
-    const n = b.dataset.pad ? {modo: 'auto', cor: 'verde', botoes: 'sobrio'} : {...window.ESTILO, [b.dataset.est]: b.dataset.v};
+    const k = b.dataset.est;
+    const n = b.dataset.pad ? {modo: 'auto', cor: 'verde', botoes: 'sobrio', anim: 'auto', contador: true}
+      : k === 'contador' ? {...window.ESTILO, contador: !window.ESTILO.contador} : {...window.ESTILO, [k]: b.dataset.v};
     aplicarEstilo(n); salvar('estilo', window.ESTILO); estiloBox();
   });
 }
@@ -1013,7 +1127,7 @@ const SHOWS = [['img','Com foto'],['pend','Pendentes'],['big','> 100 MB'],
   ['dup','♊ Duplicado em outro modelo'],['u1x','⚠ Fatiamento suspeito (escala)'],['asc','STL em texto (ASCII)'],['semimg','Sem miniatura'],['vendido','💵 Já vendi'],['prod','🖨 Na produção'],
   ['fav','❤ Favoritos'],['rated','★ Avaliados'],['quero','Quero imprimir'],['feito','Já imprimi'],['falhou','Falhou'],['nota','Com anotação']];
 const SHOW_FN = {
-  img: it => it.th, semimg: it => !it.th, u1x: it => !!it.u1x, dup: it => it.dup, asc: it => it.asc,
+  img: it => it.th || galN(it), semimg: it => !it.th, u1x: it => !!it.u1x, dup: it => it.dup, asc: it => it.asc,
   vendido: it => VENDAS.some(v => v.id === it.id), prod: it => PROD.some(p => p.id === it.id), pend: it => !it.ok, big: it => it.size > 104857600,
   pronto: it => it.pq >= 80, hot: it => it.hot, furo: it => it.m && it.m[2] > 0, u1: it => !!it.u1, lucro: it => it.c && it.c.lucro > 0,
   fav: it => av(it.id).f, rated: it => av(it.id).e, quero: it => av(it.id).s === 'quero', feito: it => av(it.id).s === 'feito',
@@ -1143,7 +1257,7 @@ function apply(){
 }
 
 function card(it){
-  const tags = (it.hot ? '<span class="tag hot">🔥</span>' : '') + it.types.slice(0,3).map(t => `<span class="tag">${t.slice(1).toUpperCase()}</span>`).join('') + (it.ok ? '' : '<span class="tag pend">PENDENTE</span>') + (it.gr ? '<span class="tag ger" title="Gerada pelo STL Navigator">GERADA</span>' : '');
+  const tags = (it.hot ? '<span class="tag hot">🔥</span>' : '') + it.types.slice(0,3).map(t => `<span class="tag">${t.slice(1).toUpperCase()}</span>`).join('') + (it.ok ? '' : '<span class="tag pend">PENDENTE</span>') + (it.gr ? '<span class="tag ger" title="Gerada pelo STL Navigator">GERADA</span>' : '') + (galN(it) ? `<span class="tag" title="Fotos na galeria do modelo">📷 ${galN(it)}</span>` : '');
   const a = av(it.id), [nv, nl] = nivel(it.pq);
   const mine = (a.e ? `<span>★ ${a.e}</span>` : '') + (a.f ? '<span>❤</span>' : '') + (a.s ? `<span>${a.s === 'feito' ? '✓ impresso' : a.s === 'quero' ? '⏳ quero' : '✗ falhou'}</span>` : '');
   const dica = it.c ? `${canal(CF.canal)[1]}: vendendo por ${brl(it.c.preco || 0)} (${it.c.fonte === 'kit' ? 'preço sugerido pelo kit' : 'pela sua margem de ' + CF.margem + '%'}), custo ${brl(it.c.tot)} ${it.c.real ? 'real (fatiado ' + NA + ')' : 'estimado pelo kit'}` : '';
@@ -1186,8 +1300,8 @@ function myBox(it){
     <div class="hint" style="margin-top:4px" id="savedAt">${a.u ? 'Salvo ' + new Date(a.u).toLocaleString('pt-BR') : 'Ainda não avaliado'}</div>`;
   const save = patch => { setAv(it.id, patch); myBox(it); refreshCard(it); if ($('#resAv')) $('#resAv').innerHTML = linhaAv(it); };
   box.querySelectorAll('[data-e]').forEach(b => b.onclick = () => save({e: +b.dataset.e === a.e ? 0 : +b.dataset.e}));
-  box.querySelector('[data-f]').onclick = () => save({f: !a.f});
-  box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => save({s: a.s === b.dataset.s ? '' : b.dataset.s}));
+  box.querySelector('[data-f]').onclick = () => { const virou = viraFavorito(a.f, !a.f); save({f: !a.f}); if (virou) pop(box.querySelector('[data-f]')); };   // a caixa é redesenhada no save: a mola vai no botão novo, só ao favoritar
+  box.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const novo = a.s === b.dataset.s ? '' : b.dataset.s, ativou = viraStatus(a.s, novo); save({s: novo}); if (ativou) pop(box.querySelector(`[data-s="${novo}"]`)); });   // mola no botão NOVO e só ao ativar (clicar de novo limpa, sem comemorar)
   $('#tagIn').onchange = e => save({t: [...new Set(e.target.value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean))]});
   $('#noteIn').onchange = e => { setAv(it.id, {n: e.target.value.trim()}); refreshCard(it); $('#savedAt').textContent = 'Salvo agora'; };
 }
@@ -1422,19 +1536,21 @@ function calcCalc(){
   $('#calcHint').textContent = it.h ? `= ${hTxt(it.h)}` : '';
   if (!it.g || !it.h) { r.innerHTML = '<div class="hint">Preencha gramas e horas (os dois, como o fatiador mostra) para ver custo, preço por loja e lucro.</div>'; return; }
   it.c = custo(it); const c = it.c, x = precoQtd(c.varejo, it.q), l = x.p - c.tot;
-  r.innerHTML = `<div class="big"><div><span>Preço por unidade${x.d ? ` (−${num2(x.d)}% por quantidade)` : ''}</span><br><b>${brl(x.p)}</b></div>
-      <div><span>Custo por unidade</span><br><b style="font-size:18px">${brl(c.tot)}</b></div>
-      <div><span>Lucro por unidade</span><br><b style="font-size:18px;${l < 0 ? 'color:#dc2626' : 'color:var(--acc)'}">${brl(l)}</b></div>
-      ${it.q > 1 ? `<div><span>Pedido de ${it.q} un.</span><br><b style="font-size:18px">${brl(x.p * it.q)}</b><br><span>lucro ${brl(l * it.q)} · ${hTxt(it.h * it.q)} de impressora</span></div>` : ''}</div>
+  r.innerHTML = `<div class="big"><div><span>Preço por unidade${x.d ? ` (−${num2(x.d)}% por quantidade)` : ''}</span><br><b data-cnt="preco">${brl(x.p)}</b></div>
+      <div><span>Custo por unidade</span><br><b data-cnt="custo" style="font-size:18px">${brl(c.tot)}</b></div>
+      <div><span>Lucro por unidade</span><br><b data-cnt="lucro" style="font-size:18px;${l < 0 ? 'color:#dc2626' : 'color:var(--acc)'}">${brl(l)}</b></div>
+      ${it.q > 1 ? `<div><span>Pedido de ${it.q} un.</span><br><b data-cnt="pedido" style="font-size:18px">${brl(x.p * it.q)}</b><br><span>lucro <span data-cnt="pedidoLucro">${brl(l * it.q)}</span> · ${hTxt(it.h * it.q)} de impressora</span></div>` : ''}</div>
     <div class="hint" style="margin-top:2px">Venda direta${it.pr ? ', pelo preço digitado' : `, com lucro de ${CF.margem}% sobre o custo`}. As outras lojas e o lojista estão nas tabelas abaixo.</div>
     ${costBox(it)}`;
+  const alvos = {preco: x.p, custo: c.tot, lucro: l, pedido: x.p * it.q, pedidoLucro: l * it.q};   // os números grandes sobem até o valor novo (Contador animado)
+  r.querySelectorAll('[data-cnt]').forEach(e => contar(e, e.dataset.cnt, alvos[e.dataset.cnt], brl));
 }
 function calcOpen(pre){
   if (pre) Object.assign(CALC, pre);
   const inp = (k, l, ph, extra = '') => `<label>${l}<input data-c="${k}" value="${esc(CALC[k])}" placeholder="${ph}" inputmode="decimal" ${extra}></label>`;
   $('#calc').innerHTML = `<h3>🧮 Calculadora de custo e preço</h3>
     <div class="hint" style="margin-top:0">Para uma peça fora do catálogo ou para simular outro pedido. Usa os mesmos valores de ⚙ Custos.${CALC.nome ? ` Valores de <b>${esc(CALC.nome)}</b>.` : ''}</div>
-    <div class="cin">${inp('g', 'Filamento (g)', 'ex.: 85')}${inp('h', 'Tempo de impressão (h)', 'ex.: 2,3 ou 2h18')}${inp('q', 'Quantidade', '1', 'inputmode="numeric"')}${inp('pr', 'Preço de venda (opcional)', 'sugerido')}</div>
+    <div class="cin">${inp('g', 'Filamento (g)', 'ex.: 85')}${inp('h', 'Tempo de impressão (h)', 'ex.: 2,3 ou 2h18')}<label>Quantidade<span class="stp"><button type="button" class="stb" data-step="-1" aria-label="Diminuir quantidade">−</button><input data-c="q" value="${esc(CALC.q)}" placeholder="1" inputmode="numeric"><button type="button" class="stb" data-step="1" aria-label="Aumentar quantidade">+</button></span></label>${inp('pr', 'Preço de venda (opcional)', 'sugerido')}</div>
     <div class="hint" id="calcHint" style="margin-top:4px"></div>
     <label class="chk"><input type="checkbox" id="calcEmb" ${CALC.emb ? 'checked' : ''}> 📦 Incluir embalagem e etiqueta (caixa sugerida para a quantidade)</label>
     <div class="cin" id="calcDim" ${CALC.emb ? '' : 'hidden'}>${[0, 1, 2].map(i => `<label>${['Comprimento', 'Largura', 'Altura'][i]} da peça (mm)<input data-d="${i}" value="${esc(CALC.d[i])}" inputmode="decimal"></label>`).join('')}</div>
@@ -1444,12 +1560,15 @@ function calcOpen(pre){
   const dl = $('#calc');
   dl.querySelectorAll('[data-c]').forEach(i => i.oninput = () => { CALC[i.dataset.c] = i.value; if (i.dataset.c !== 'pr' && i.dataset.c !== 'q') CALC.nome = ''; calcCalc(); });
   dl.querySelectorAll('[data-d]').forEach(i => i.oninput = () => { CALC.d[+i.dataset.d] = i.value; calcCalc(); });
+  const qIn = dl.querySelector('[data-c="q"]'), stBtns = () => dl.querySelectorAll('[data-step]').forEach(b => b.disabled = b.dataset.step < 0 && passoQtd(qIn.value, 0) <= 1);
+  dl.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { qIn.value = CALC.q = passoQtd(qIn.value, +b.dataset.step); stBtns(); pop(qIn); calcCalc(); });
+  qIn.addEventListener('input', stBtns); stBtns();
   dl.querySelector('[data-c="g"]').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); dl.querySelector('[data-c="h"]').focus(); } };
   $('#calcEmb').onchange = e => { CALC.emb = e.target.checked; $('#calcDim').hidden = !CALC.emb; calcCalc(); };
-  $('#calcLimpar').onclick = () => { Object.assign(CALC, {g: '', h: '', q: 1, pr: '', nome: '', emb: false, d: ['', '', '']}); calcOpen(); dl.querySelector('[data-c="g"]').focus(); };
+  $('#calcLimpar').onclick = () => { Object.assign(CALC, {g: '', h: '', q: 1, pr: '', nome: '', emb: false, d: ['', '', '']}); contarLimpa(); calcOpen(); dl.querySelector('[data-c="g"]').focus(); };
   $('#calcFechar').onclick = () => dl.close();
-  const copia = f => () => { const it = calcItem(); if (!it.g || !it.h) return $('#calcMsg').textContent = 'Preencha gramas e horas antes.'; it.c = custo(it);
-    copiarTexto(f(it, it.q), $('#calcMsg'), '✓ Copiado. Cole no WhatsApp ou onde quiser.'); };
+  const copia = f => e => { const b = e.currentTarget, it = calcItem(); if (!it.g || !it.h) return $('#calcMsg').textContent = 'Preencha gramas e horas antes.'; it.c = custo(it);
+    copiarTexto(f(it, it.q), $('#calcMsg'), '✓ Copiado. Cole no WhatsApp ou onde quiser.', b); };
   $('#calcOrc').onclick = copia(textoOrcamento); $('#calcRes2').onclick = copia(textoResumo);
   if (!dl.open) dl.showModal();
   calcCalc();
@@ -1476,10 +1595,13 @@ function textoResumo(it, q){
     `Anunciar por (lucro de ${CF.margem}%): ` + CANAIS.filter(([k]) => k !== 'direto').map(([k, n, fee]) => { const p = precoSug(alvo, fee); return p ? `${n.replace('Mercado Livre', 'ML')} ${brl(p)}` : ''; }).filter(Boolean).join(' · '),
     `Taxas de ${TAXAS_DATA} (conferir na central do vendedor). Calculado em ${dataBR()}.`].join('\n');
 }
-async function copiarTexto(t, msgEl, ok){
+async function copiarTexto(t, msgEl, ok, btn){
+  let feito = true;
   try { await navigator.clipboard.writeText(t); }
-  catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
-  if (msgEl) msgEl.textContent = ok;
+  catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); try { feito = document.execCommand('copy'); } catch { feito = false; } a.remove(); }
+  if (msgEl) msgEl.textContent = feito ? ok : '⚠ Não deu para copiar; selecione o texto e copie à mão.';
+  if (feito && btn) feedbackBotao(btn, '✓ Copiado');
+  return feito;
 }
 $('#calc').addEventListener('click', e => { if (e.target === $('#calc')) $('#calc').close();
   if (e.target.id === 'cfgLink') { e.preventDefault(); cfgOpen(); } });
@@ -1489,11 +1611,11 @@ $('#dlg').addEventListener('click', e => { if (e.target.id === 'cfgLink') { e.pr
 // com o servidor tudo já é salvo na pasta: o botão vira "Exportar backup" (tudo num arquivo só);
 // aberto pelo Finder continua "Salvar no kit" (avaliacoes.json, lido pelo gerar_navegador)
 if (SRV) { $('#expBtn').textContent = '⬇ Exportar backup'; $('#expBtn').title = 'Baixa um arquivo com avaliações, custos, vendas, produção e filamentos (para guardar ou levar para outro computador)'; }
-$('#expBtn').onclick = () => {
+$('#expBtn').onclick = e => {
   const a = document.createElement('a');
   const dados = SRV ? {_backup: 'STL Navigator', _exportado: new Date().toISOString(), avaliacoes: AV, custos: CF, vendas: VENDAS, producao: PROD, filamentos: FILS, prefs: PREF} : AV;
   a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 1)], {type:'application/json'}));
-  a.download = SRV ? `kit-stl-backup-${hoje()}.json` : 'avaliacoes.json'; a.click();
+  a.download = SRV ? `kit-stl-backup-${hoje()}.json` : 'avaliacoes.json'; a.click(); feedbackBotao(e.currentTarget, '✓ Baixado');
 };
 $('#impBtn').onclick = () => $('#impFile').click();
 $('#impFile').onchange = async e => {
@@ -1515,17 +1637,54 @@ $('#impFile').onchange = async e => {
 // ---------- visualizador 3D (three.js, MIT; ideia do Manyfold) ----------
 let T3 = null, V3 = null;
 const U1_VOL = IMPR.mesa || [270, 270, 270];  // mesa da impressora do perfil (mm); sem perfil, 270³
-function parar3d(){ if (V3) { cancelAnimationFrame(V3.raf); V3.ro?.disconnect(); V3.r.dispose(); V3.scene.traverse(o => { o.geometry?.dispose(); }); V3 = null; } }
+let COR_OK = '';   // arquivo grande já confirmado nesta sessão
+let V3W = null;   // leitura colorida em andamento ({cancelar}); parar3d() cancela
+const PREF3D = 'kitstl-3dModo';   // último modo escolhido ('colorido'|'verde'); só a preferência, nunca o arquivo
+function parar3d(){ if (V3W) { const w = V3W; V3W = null; w.cancelar?.(); } if (V3) { cancelAnimationFrame(V3.raf); V3.ro?.disconnect(); V3.r.dispose(); V3.scene.traverse(o => { o.geometry?.dispose(); (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(mt => mt.dispose()); }); V3 = null; } }
 // primeiro arquivo visualizável do modelo: 3MF solto > maior STL solto > STL/3MF dentro de compactado
 function primeiro3d(it){
   const solto = [...it.f].filter(f => ['.3mf','.stl'].includes(f.e)).sort((a,b) => (b.e === '.3mf') - (a.e === '.3mf') || b.s - a.s)[0];
-  if (solto) return {p: solto.p, m: '', n: solto.p.split('/').pop()};
+  if (solto) return {p: solto.p, m: '', n: solto.p.split('/').pop(), s: solto.s};
   const a = it.arq.find(([n]) => /\.(3mf|stl)$/i.test(n));
-  return a ? {p: it.dir + '/' + a[2], m: a[0], n: a[0].split('/').pop()} : null;
+  return a ? {p: it.dir + '/' + a[2], m: a[0], n: a[0].split('/').pop(), s: a[1]} : null;
+}
+const lib3d = async () => (T3 ??= await Promise.all([import('three'), import('./vendor/three/examples/jsm/loaders/STLLoader.js'),
+    import('./vendor/three/examples/jsm/loaders/3MFLoader.js'), import('./vendor/three/examples/jsm/controls/OrbitControls.js')]));
+// 3D Colorido: o leitor próprio (leitor3mf.js) roda num Worker — a janela segue utilizável e dá para cancelar.
+// ref.cancelar() encerra o Worker; devolve o mesmo formato de carregar3d, com os filamentos em "cores".
+async function carregarColorido(p, m, prog, ref, placa = 0){
+  await lib3d(); const T = T3[0];
+  prog('baixando o arquivo…', null);
+  const r = await fetch('/api/arquivo?p=' + encodeURIComponent(p) + (m ? '&m=' + encodeURIComponent(m) : ''));
+  if (!r.ok) throw new Error('não consegui ler o arquivo (HTTP ' + r.status + ')');
+  const buf = await r.arrayBuffer();
+  const d = await new Promise((res, rej) => {
+    const w = new Worker('leitor3mf.worker.js', {type: 'module'});
+    ref.cancelar = () => { w.terminate(); rej(Object.assign(new Error('cancelado'), {cancelado: true})); };
+    w.onmessage = e => {
+      if (e.data.prog) { const q = COR3D.progresso(e.data.prog); prog(q.texto, q.pct); return; }
+      w.terminate(); if (e.data.ok) res(e.data.ok); else rej(new Error(e.data.erro || 'erro ao ler as cores'));
+    };
+    w.onerror = () => { w.terminate(); rej(new Error('o leitor de cores não carregou')); };
+    w.postMessage({buf, soPlaca: placa || null}, [buf]);
+  });
+  if (!d.triangulos) throw new Error('nenhum triângulo encontrado');
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(d.posicoes, 3)); g.setIndex(new T.BufferAttribute(d.indices, 1));
+  const cx = d.caixa; g.boundingBox = new T.Box3(new T.Vector3(cx[0], cx[1], cx[2]), new T.Vector3(cx[3], cx[4], cx[5]));
+  g.boundingSphere = new T.Sphere().setFromPoints([g.boundingBox.min, g.boundingBox.max]);
+  const mats = d.grupos.map((gr, i) => { g.addGroup(gr.inicio, gr.contagem, i);
+    const f = d.filamentos.find(x => x.n === gr.filamento);
+    return new T.MeshStandardMaterial({color: new T.Color(f.cor), roughness: .6, metalness: .05, flatShading: true, side: T.DoubleSide}); });
+  const obj = new T.Mesh(g, mats);
+  const pivot = new T.Group(); pivot.add(obj); pivot.rotation.x = -Math.PI / 2; pivot.updateMatrixWorld(true);
+  const bb = new T.Box3().setFromObject(pivot), c = bb.getCenter(new T.Vector3());
+  pivot.position.set(-c.x, -bb.min.y, -c.z); pivot.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(pivot);
+  return {T, obj, pivot, tri: d.triangulos, is3mf: true, box, pecas: [box], cores: d.filamentos, grupos: d.grupos, placas: d.placas};
 }
 async function carregar3d(p, m){
-  T3 ??= await Promise.all([import('three'), import('./vendor/three/examples/jsm/loaders/STLLoader.js'),
-    import('./vendor/three/examples/jsm/loaders/3MFLoader.js'), import('./vendor/three/examples/jsm/controls/OrbitControls.js')]);
+  await lib3d();
   const [T, {STLLoader}, {ThreeMFLoader}] = T3;
   const r = await fetch('/api/arquivo?p=' + encodeURIComponent(p) + (m ? '&m=' + encodeURIComponent(m) : ''));
   if (!r.ok) throw new Error('não consegui ler o arquivo (HTTP ' + r.status + ')');
@@ -1570,13 +1729,32 @@ function grupoPrincipal(T, pecas){
   return u;
 }
 const liberar = (r, scene) => { scene.traverse(o => { o.geometry?.dispose(); (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(m => m.dispose()); }); r.dispose(); r.forceContextLoss?.(); };
-async function ver3d(p, m, nome){
+async function ver3d(p, m, nome, modo = 'verde', tam = 0, placa = 0){
   const box = $('#dlg .gal .main');
   if (!SERVER) { avisar('O visualizador 3D precisa do servidor local.\n\nAbra o STL Navigator pelo app/atalho criado pelo instalador.'); return; }
+  if (modo === 'colorido' && COR_OK !== p + '|' + m && COR3D.precisaConfirmar({bytes: tam})) { if (!await confirmar(COR3D.textoConfirmar({bytes: tam}))) return; COR_OK = p + '|' + m; }   // pergunta uma vez por arquivo (trocar de placa não pergunta de novo)
   parar3d();
   box.innerHTML = `<div class="v3d"><div class="v3msg">Carregando ${esc(nome)}…</div></div>`;
+  let aviso = '';
   try {
-    const {T, obj, pivot, tri, box: bb, pecas} = await carregar3d(p, m);
+    let dados;
+    if (modo === 'colorido') {
+      const ref = V3W = {};
+      box.innerHTML = `<div class="v3d"><div class="v3prog"><div id="v3pt">Lendo as cores de ${esc(nome)}…</div><progress id="v3pb" max="100"></progress><div><button class="btn" id="v3cancel">Cancelar</button></div></div></div>`;
+      box.querySelector('#v3cancel').onclick = () => { ref.pelaPessoa = true; ref.cancelar?.(); };
+      const prog = (t, pct) => { const a = box.querySelector('#v3pt'), b = box.querySelector('#v3pb'); if (a) a.textContent = t; if (b) { if (pct == null) b.removeAttribute('value'); else b.value = pct; } };
+      try { dados = await carregarColorido(p, m, prog, ref, placa); }
+      catch (e) {
+        if (V3W !== ref && !ref.pelaPessoa) return;   // outra janela/vista já assumiu
+        if (V3W === ref) V3W = null;
+        if (e.cancelado) { const it = byId[$('#dlg').dataset.id]; if (ref.pelaPessoa && it) open(it.id); return; }
+        aviso = `Não consegui ler as cores (${e.message || e}). Mostrando o 3D verde.`; modo = 'verde';
+        box.innerHTML = `<div class="v3d"><div class="v3msg">Carregando ${esc(nome)} em verde…</div></div>`;
+      }
+      if (modo === 'colorido') { if (V3W !== ref) return; V3W = null; }
+    }
+    if (!dados) dados = await carregar3d(p, m);
+    const {T, obj, pivot, tri, box: bb, pecas, cores, placas, grupos} = dados;
     const OrbitControls = T3[3].OrbitControls;
     const W = box.clientWidth, H = box.clientHeight || 420;
     const {scene, cam, centro, pos} = cena(T, pivot, bb, 0x15171c, true);
@@ -1585,43 +1763,66 @@ async function ver3d(p, m, nome){
     const ctl = new OrbitControls(cam, rr.domElement); ctl.enableDamping = true; ctl.target.copy(centro); ctl.update();
     const dims = pecas.map(b => b.getSize(new T.Vector3()));   // mundo: x, z = mesa; y = altura
     const maior = dims.reduce((a, b) => (b.x * b.y * b.z > a.x * a.y * a.z ? b : a));
-    const cabe = dims.every(d => Math.max(d.x, d.z) <= U1_VOL[0] && Math.min(d.x, d.z) <= U1_VOL[1] && d.y <= U1_VOL[2]);
+    const cabe = (!cores || placa) && dims.every(d => Math.max(d.x, d.z) <= U1_VOL[0] && Math.min(d.x, d.z) <= U1_VOL[1] && d.y <= U1_VOL[2]);
     const f1 = v => v.toFixed(1).replace('.', ','), tot = bb.getSize(new T.Vector3());
     box.innerHTML = `<div class="v3d"></div>`;
     const v = box.querySelector('.v3d'); v.appendChild(rr.domElement);
-    v.insertAdjacentHTML('beforeend', `<div class="v3bar"><span>${esc(nome)}<br>${dims.length > 1 ? `${dims.length} peças · maior ${f1(maior.x)} × ${f1(maior.z)} × ${f1(maior.y)} mm` : `${f1(tot.x)} × ${f1(tot.z)} × ${f1(tot.y)} mm`} · ${Math.round(tri).toLocaleString('pt-BR')} triângulos · ${cabe ? `✓ cabe na mesa${IMPC ? ' da ' + esc(IMPC) : ''}` : `⚠ alguma peça é maior que a mesa${IMPC ? ' da ' + esc(IMPC) : ''} (${U1_VOL[0]} × ${U1_VOL[1]} mm)`}</span><span style="flex:1"></span>
-      <button data-a="fio">Arame</button><button data-a="reset">Centralizar</button>${SRV ? '<button data-a="capa" title="Salva esta vista como miniatura do modelo">📷 Usar como capa</button>' : ''}<button data-a="fechar">Fotos</button></div>`);
+    const colBtn = cores ? '<button data-a="modo" data-modo="verde" class="modo on" title="Volta ao 3D verde (mais leve)">🎨 Colorido · ver em verde</button>' : (COR3D.botao({ext: (m || p).replace(/^.*(\.[^.]*)$/, '$1')}).ativo && SRV ? '<button data-a="modo" data-modo="colorido" class="modo" title="⚠ Mostra as cores dos filamentos do projeto. Pode demorar">🎨 3D Colorido ⚠</button>' : '');
+    const opP = cores ? COR3D.opcoesPlacas(placas) : [], selPlaca = opP.length ? `<select data-a="placa" title="Mostra só uma placa do projeto (enquadra e confere se cabe na mesa)">${opP.map(o => `<option value="${o.v}" ${o.v === (placa || 0) ? 'selected' : ''}>${esc(o.r)}</option>`).join('')}</select>` : '';
+    const infoCor = cores ? `${cores.length} filamento${cores.length > 1 ? 's' : ''}${!placa && placas && placas.length > 1 ? ' · ' + placas.length + ' placas' : ''} · ${f1(tot.x)} × ${f1(tot.z)} × ${f1(tot.y)} mm · ${Math.round(tri).toLocaleString('pt-BR')} triângulos${placa ? ` · ${cabe ? `✓ cabe na mesa${IMPC ? ' da ' + esc(IMPC) : ''}` : `⚠ maior que a mesa${IMPC ? ' da ' + esc(IMPC) : ''} (${U1_VOL[0]} × ${U1_VOL[1]} mm)`}` : ''}` : '';
+    v.insertAdjacentHTML('beforeend', `<div class="v3bar"><span>${esc(nome)}${aviso ? `<br><b style="color:#ffb86b">${esc(aviso)}</b>` : ''}<br>${cores ? infoCor : `${dims.length > 1 ? `${dims.length} peças · maior ${f1(maior.x)} × ${f1(maior.z)} × ${f1(maior.y)} mm` : `${f1(tot.x)} × ${f1(tot.z)} × ${f1(tot.y)} mm`} · ${Math.round(tri).toLocaleString('pt-BR')} triângulos · ${cabe ? `✓ cabe na mesa${IMPC ? ' da ' + esc(IMPC) : ''}` : `⚠ alguma peça é maior que a mesa${IMPC ? ' da ' + esc(IMPC) : ''} (${U1_VOL[0]} × ${U1_VOL[1]} mm)`}`}</span><span style="flex:1"></span>
+      <button data-a="fio">Arame</button><button data-a="reset">Centralizar</button>${selPlaca}${colBtn}${SRV ? '<button data-a="capa" title="Salva esta vista como miniatura do modelo">📷 Usar como capa</button><button data-a="vista" title="Guarda esta vista como foto na galeria do modelo (não troca a capa)">🖼 Salvar vista na galeria</button>' : ''}<button data-a="fechar">Fotos</button></div>`);
+    if (cores) {   // legenda: clicar numa cor esconde/mostra aquelas peças (material.visible, sem reler o arquivo)
+      let ocultos = [];
+      const leg = document.createElement('div'); leg.className = 'v3leg'; v.appendChild(leg);
+      const desenha = () => { leg.innerHTML = COR3D.legenda({cores, ocultos}).map(l => `<button data-n="${l.n}" class="${l.oculto ? 'off' : ''}" title="Clique para ${l.oculto ? 'mostrar' : 'esconder'} as peças desta cor"><i style="background:${esc(l.cor)}"></i><span>${esc(l.nome)}</span><b>${l.pct}</b></button>`).join(''); };
+      leg.onclick = e => { const b = e.target.closest('button[data-n]'); if (!b) return; ocultos = COR3D.alternar(ocultos, +b.dataset.n);
+        grupos.forEach((g, i) => { obj.material[i].visible = !ocultos.includes(g.filamento); }); desenha(); };
+      desenha();
+    }
     V3 = {r: rr, scene, raf: 0};
     const loop = () => { V3.raf = requestAnimationFrame(loop); ctl.update(); rr.render(scene, cam); }; loop();
     V3.ro = new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight; if (w && h) { rr.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); } }); V3.ro.observe(box);
+    v.querySelector('.v3bar select')?.addEventListener('change', e => ver3d(p, m, nome, 'colorido', tam, +e.target.value || 0));
     v.querySelector('.v3bar').onclick = async e => { const a = e.target.dataset.a, it = byId[$('#dlg').dataset.id];
       if (a === 'fio') obj.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => mt.wireframe = !mt.wireframe); });
       if (a === 'reset') { pos(); ctl.target.copy(centro); ctl.update(); }
+      if (a === 'modo') { const novo = e.target.dataset.modo; try { localStorage.setItem(PREF3D, novo); } catch {} ver3d(p, m, nome, novo, tam); return; }
       if (a === 'capa' && it) {   // recorta a vista atual em quadrado e salva
         rr.render(scene, cam);
         const c = document.createElement('canvas'), lado = Math.min(rr.domElement.width, rr.domElement.height);
         c.width = c.height = 480;
         c.getContext('2d').drawImage(rr.domElement, (rr.domElement.width - lado) / 2, (rr.domElement.height - lado) / 2, lado, lado, 0, 0, 480, 480);
-        await salvarCapa(it, c.toDataURL('image/jpeg', .85)); e.target.textContent = '✓ Capa salva';
+        await salvarCapa(it, c.toDataURL('image/jpeg', .85), 'manual'); e.target.textContent = '✓ Capa salva';
+      }
+      if (a === 'vista' && it) {   // a vista inteira (não recortada), como foto da galeria
+        rr.render(scene, cam);
+        const r = await galPost(it, 'adicionar', {img: rr.domElement.toDataURL('image/jpeg', .9), origem: '3d', nome: 'vista 3D'});
+        if (r.erro) { e.target.textContent = '✗ ' + r.erro; return; }
+        galGuardar(it, r); e.target.textContent = r.novo ? '✓ Vista salva na galeria' : '✓ Esta vista já estava na galeria';
       }
       if (a === 'fechar') { parar3d(); if (it) open(it.id); } };
-  } catch (e) { const el = box.querySelector('.v3msg'); if (el) el.textContent = 'Não foi possível mostrar em 3D: ' + (e.message || e); }
+  } catch (e) { if (V3W) { V3W = null; } let el = box.querySelector('.v3msg'); if (!el) { box.innerHTML = '<div class="v3d"><div class="v3msg"></div></div>'; el = box.querySelector('.v3msg'); }
+    el.textContent = (aviso ? aviso + '\n' : '') + 'Não foi possível mostrar em 3D: ' + (e.message || e); }
 }
-async function salvarCapa(it, dataUrl){
-  const r = await fetch('/api/capa', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id: it.id, img: dataUrl})});
+// origem da capa (servidor: capas.py): manual (📷 do 3D) | foto (⭐ numa foto) | foto3mf (lote) | 3d-auto (gerada sozinha, verde) | 3d-cor (a 3d-auto refeita colorida)
+const capaOrigem = it => SRV?._capas_o?.[seguroId(it.id)] || null;
+async function salvarCapa(it, dataUrl, origem = 'manual'){
+  const r = await fetch('/api/capa', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id: it.id, img: dataUrl, origem})});
   if (!r.ok) throw new Error('não salvou a capa');
+  if (SRV) { SRV._capas_o ??= {}; SRV._capas_o[seguroId(it.id)] = origem; }
   it.thOrig ??= it.th; it.th = `/api/capa?id=${encodeURIComponent(it.id)}&v=${Date.now()}`; refreshCard(it);
 }
 // miniatura sem abrir a janela: renderiza fora da tela, fundo claro, enquadrando a primeira "placa"
-async function gerarCapa(it){
+async function gerarCapa(it, colorido = false){   // colorido: lê as cores do 3MF (só a 1ª placa); sem cores = erro, e a capa verde fica como está
   const a = primeiro3d(it); if (!a) throw new Error('sem STL/3MF');
-  const {T, pivot, pecas, box} = await carregar3d(a.p, a.m);
+  const {T, pivot, pecas, box} = colorido ? await carregarColorido(a.p, a.m, () => {}, {}, 'primeira') : await carregar3d(a.p, a.m);
   const tam = box.getSize(new T.Vector3());
   const alvo = Math.max(tam.x, tam.z) > 400 ? (grupoPrincipal(T, pecas) || box) : box;  // espalhado em várias placas? enquadra a 1ª
   const {scene, cam} = cena(T, pivot, alvo, 0xeef0f3, false);
   const r = new T.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.setSize(480, 480);
   r.render(scene, cam); const url = r.domElement.toDataURL('image/jpeg', .85); liberar(r, scene);
-  await salvarCapa(it, url);
+  await salvarCapa(it, url, colorido ? '3d-cor' : '3d-auto');
 }
 
 // ---------- embalagem do modelo (individual: fica nas avaliações, campo "emb") ----------
@@ -1701,9 +1902,9 @@ function vpBox(it){
 
 // ---------- painel: vendas, produção, filamentos, problemas ----------
 let pnAba = 'vendas', pnPer = 'tudo';
-const csvBaixar = (nome, linhas) => { const a = document.createElement('a');
+const csvBaixar = (nome, linhas, btn) => { const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + linhas.map(l => l.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(';')).join('\n')], {type: 'text/csv'}));
-  a.download = nome; a.click(); };
+  a.download = nome; a.click(); if (btn) feedbackBotao(btn, '✓ Baixado'); };
 function pnOpen(aba){
   if (aba) pnAba = aba;
   const abas = [['vendas','💵 Vendas'],['producao','🖨 Produção'],['filamentos','🧵 Filamentos'],['problemas','🩺 Problemas'], ...(SRV ? [['tarefas','🛠 Tarefas']] : [])];
@@ -1747,8 +1948,8 @@ function pnVendas(){
     : '<p class="hint">Nenhuma venda no período. Registre vendas na janela de cada modelo (caixa “Vender e produzir”).</p>'}
     <div class="hint">Lucro = (preço − taxa da loja − custo de produção) × quantidade − frete pago por você. A taxa e o custo ficam congelados no dia da venda.</div>`;
   $('#per').onchange = e => { pnPer = e.target.value; pnVendas(); };
-  $('#vCsv').onclick = () => csvBaixar('vendas.csv', [['data','modelo','id','loja','qtd','preco','taxa','custo','frete','lucro'],
-    ...vs.map(v => [v.d, v.t, v.id, canal(v.k)[1], v.q, v.p.toFixed(2).replace('.', ','), v.tx.toFixed(2).replace('.', ','), v.c.toFixed(2).replace('.', ','), (v.fr || 0).toFixed(2).replace('.', ','), lucroV(v).toFixed(2).replace('.', ',')])]);
+  $('#vCsv').onclick = e => csvBaixar('vendas.csv', [['data','modelo','id','loja','qtd','preco','taxa','custo','frete','lucro'],
+    ...vs.map(v => [v.d, v.t, v.id, canal(v.k)[1], v.q, v.p.toFixed(2).replace('.', ','), v.tx.toFixed(2).replace('.', ','), v.c.toFixed(2).replace('.', ','), (v.fr || 0).toFixed(2).replace('.', ','), lucroV(v).toFixed(2).replace('.', ',')])], e.currentTarget);
   $('#pnC').querySelectorAll('[data-fr]').forEach(i => i.onchange = () => { const v = VENDAS.find(x => x.i === i.dataset.fr); v.fr = parseFloat(i.value) || 0; salvar('vendas', VENDAS); pnVendas(); });
   $('#pnC').querySelectorAll('[data-delv]').forEach(b => b.onclick = async () => { if (!await confirmar('Apagar esta venda?')) return; VENDAS.splice(VENDAS.findIndex(x => x.i === b.dataset.delv), 1); salvar('vendas', VENDAS); pnVendas(); });
 }
@@ -1849,23 +2050,32 @@ function recalcularPrecos(soU1){
   apply();
   return resumo;
 }
-function tabelaPrecosCSV(){
+function tabelaPrecosCSV(btn){
   if (!PRECOS) return avisar('Rode “Recalcular preços” antes.');
   const num = v => v == null ? '' : String(v.toFixed ? v.toFixed(2) : v).replace('.', ',');
   const linhas = [['id','modelo','categoria','subcategoria','custo_origem','tempo_h','peso_g','custo', ...CANAIS.flatMap(([k, n]) => [`${n} preço`, `${n} lucro`])]];
   for (const [id, x] of Object.entries(PRECOS.itens)) { const it = byId[id]; if (!it) continue;
     linhas.push([id, T(it), it.sec, it.sub, x.real ? 'fatiado' : 'kit (estimado)', num(x.h), x.g, num(x.tot), ...CANAIS.flatMap(([k]) => [num(x.p[k]), num(x.l[k])])]); }
-  csvBaixar(`tabela-precos-${hoje()}.csv`, linhas);
+  csvBaixar(`tabela-precos-${hoje()}.csv`, linhas, btn);
 }
 let capaRodando = false;
-const CAPA = {i: 0, n: 0, ok: 0, er: 0, atual: '', ini: 0, fim: ''};
+const CAPA = {i: 0, n: 0, ok: 0, er: 0, atual: '', ini: 0, fim: '', cor: false, fimC: ''};   // cor: a rodada em andamento é a colorida
 const capasFaltando = () => ITEMS.filter(it => !it.th && primeiro3d(it));
+const capasRegerar = () => COR3D.regerar(ITEMS.map(it => { const a = primeiro3d(it); return a && {id: it.id, origem: capaOrigem(it), ext: (a.m || a.p).replace(/^.*(\.[^.]*)$/, '$1'), bytes: a.s}; }).filter(Boolean)).map(id => byId[id]);
 function capaUI(){
-  const txt = capaRodando ? `${CAPA.i} de ${CAPA.n}: ${CAPA.atual} · ${CAPA.ok} ok, ${CAPA.er} sem sucesso`
+  const andamento = `${CAPA.i} de ${CAPA.n}: ${CAPA.atual} · ${CAPA.ok} ok, ${CAPA.er} sem sucesso`;
+  const txt = capaRodando && !CAPA.cor ? andamento
+    : capaRodando ? 'Aguarde: as capas coloridas estão sendo refeitas (uma rodada por vez).'
     : CAPA.fim || `${capasFaltando().length} modelos sem miniatura têm STL/3MF para renderizar. Roda no navegador, um por vez; pode continuar usando.`;
   for (const id of ['capaMsg', 'capaMsg2']) { const e = document.getElementById(id); if (e) e.textContent = txt; }
-  for (const id of ['capaGo', 'capaGo2']) { const e = document.getElementById(id); if (e) e.textContent = capaRodando ? '■ Parar' : '▶ Gerar'; }
-  const b = document.getElementById('capaBar'); if (b) { b.hidden = !capaRodando; b.querySelector('i').style.width = (CAPA.n ? 100 * CAPA.i / CAPA.n : 0) + '%'; }
+  for (const id of ['capaGo', 'capaGo2']) { const e = document.getElementById(id); if (e) { e.textContent = capaRodando && !CAPA.cor ? '■ Parar' : '▶ Gerar'; e.disabled = capaRodando && CAPA.cor; } }
+  const b = document.getElementById('capaBar'); if (b) { b.hidden = !(capaRodando && !CAPA.cor); b.querySelector('i').style.width = (CAPA.n ? 100 * CAPA.i / CAPA.n : 0) + '%'; }
+  const nR = capasRegerar().length;
+  const txtC = capaRodando && CAPA.cor ? andamento : capaRodando ? 'Aguarde: a rodada de miniaturas está em andamento.'
+    : CAPA.fimC || (nR ? `${nR} capa${nR > 1 ? 's' : ''} gerada${nR > 1 ? 's' : ''} sozinha${nR > 1 ? 's' : ''} em 3D (verdes) de 3MF podem ficar coloridas.` : 'Nenhuma capa gerada em 3D para refazer (capas suas, de fotos ou de 3MF acima de 60 MB não entram).');
+  const eC = document.getElementById('capaCMsg2'); if (eC) eC.textContent = txtC;
+  const gC = document.getElementById('capaCGo2'); if (gC) { gC.textContent = capaRodando && CAPA.cor ? '■ Parar' : '▶ Refazer'; gC.disabled = capaRodando && !CAPA.cor || (!capaRodando && !nR); }
+  const bC = document.getElementById('capaCBar'); if (bC) { bC.hidden = !(capaRodando && CAPA.cor); bC.querySelector('i').style.width = (CAPA.n ? 100 * CAPA.i / CAPA.n : 0) + '%'; }
 }
 async function capasLote(){
   if (capaRodando) { capaRodando = false; capaUI(); return; }
@@ -1880,8 +2090,25 @@ async function capasLote(){
   const parado = !capaRodando || CAPA.i < CAPA.n; capaRodando = false;
   CAPA.fim = `${parado ? 'Parado' : 'Pronto'}: ${CAPA.ok} miniaturas geradas, ${CAPA.er} sem sucesso${CAPA.er ? ' (arquivo grande demais ou formato que o navegador não lê)' : ''}.`;
   capaUI();
-  post('/api/tarefas', {acao: 'registrar', registro: {tarefa: 'capas', titulo: 'Gerar miniaturas 3D', ini: Math.round(CAPA.ini / 1000), fim: Math.round(Date.now() / 1000),
+  post('/api/tarefas', {acao: 'registrar', registro: {tarefa: 'miniaturas', titulo: 'Gerar miniaturas 3D', ini: Math.round(CAPA.ini / 1000), fim: Math.round(Date.now() / 1000),
     status: parado ? 'parado' : (CAPA.er && !CAPA.ok ? 'erro' : 'ok'), itens: `${CAPA.i}/${CAPA.n}`, resumo: CAPA.fim}}).catch(() => {});
+}
+// refaz, coloridas, as capas que o próprio navegador gerou em verde (3d-auto); capa sem cores ou que falha fica como está
+async function capasColoridas(){
+  if (capaRodando) { if (CAPA.cor) { capaRodando = false; capaUI(); } return; }
+  const fila = capasRegerar(); if (!fila.length) { CAPA.fimC = 'Nenhuma capa gerada em 3D para refazer.'; return capaUI(); }
+  capaRodando = true; Object.assign(CAPA, {i: 0, n: fila.length, ok: 0, er: 0, ini: Date.now(), fim: CAPA.fim, fimC: '', cor: true});
+  for (const it of fila) {
+    if (!capaRodando) break;
+    CAPA.i++; CAPA.atual = T(it); capaUI();
+    try { await gerarCapa(it, true); CAPA.ok++; } catch { CAPA.er++; }
+    await new Promise(r => setTimeout(r, 50));
+  }
+  const parado = !capaRodando || CAPA.i < CAPA.n; capaRodando = false;
+  CAPA.fimC = `${parado ? 'Parado' : 'Pronto'}: ${CAPA.ok} ${CAPA.ok === 1 ? 'capa refeita' : 'capas refeitas'} com cores, ${CAPA.er} mantida${CAPA.er === 1 ? '' : 's'} como estava${CAPA.er === 1 ? '' : 'm'} (3MF sem cores ou que o navegador não leu). A capa anterior fica guardada (dá para voltar por modelo).`;
+  CAPA.cor = false; capaUI();
+  post('/api/tarefas', {acao: 'registrar', registro: {tarefa: 'capas3dcor', titulo: 'Refazer capas 3D coloridas', ini: Math.round(CAPA.ini / 1000), fim: Math.round(Date.now() / 1000),
+    status: parado ? 'parado' : (CAPA.er && !CAPA.ok ? 'erro' : 'ok'), itens: `${CAPA.i}/${CAPA.n}`, resumo: CAPA.fimC}}).catch(() => {});
 }
 // ---- tarefas manuais (servidor roda os scripts de _ferramentas; lista fixa em tarefas.py) ----
 let tarefasT = 0, tarefaLog = '';
@@ -1892,7 +2119,7 @@ const STS = {ok: ['✓', 'Concluída', 'var(--acc)'], erro: ['⚠', 'Erro', '#dc
 const post = (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
 function barra(pr, rodando = true){
   // sem "[n/N]" no log (ex.: Importar): barra animada + última linha
-  if (!pr || pr.pct == null) return (rodando ? '<div class="meter ind" style="margin:6px 0 2px"><i></i></div>' : '')
+  if (!pr || pr.pct == null) return (rodando ? `<div style="display:flex;align-items:center;gap:8px;margin:6px 0 2px">${dring(18)}<small>Em andamento…</small></div>` : '')
     + (pr?.ultima ? `<small style="opacity:.8">${esc(pr.ultima)}</small>` : '');
   return `<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><div class="meter" style="flex:1"><i style="width:${pr.pct}%"></i></div>
     <b style="font-variant-numeric:tabular-nums">${pr.n.toLocaleString('pt-BR')} de ${pr.total.toLocaleString('pt-BR')} · ${String(pr.pct).replace('.', ',')}%</b></div>
@@ -1947,7 +2174,12 @@ async function pnTarefas(){
   if (tarefaSub === 'acoes') { try { mq = await (await fetch('/api/maquina', {cache:'no-store'})).json(); } catch {} }
   let fr = null;   // o que o fatiador faria agora: novos / com perfil antigo / com erro
   if (tarefaSub === 'acoes' && !d.tarefas.some(t => t.rodando && t.id.startsWith('fatiar')) && !d.externo) { try { fr = await (await fetch('/api/fatiar_resumo', {cache:'no-store'})).json(); } catch {} if (fr?.erro) fr = null; }
-  const frTxt = id => { if (!fr) return ''; const n = x => x.toLocaleString('pt-BR');
+  let cr = null;   // o que "Importar capas dos projetos originais" faria agora
+  if (tarefaSub === 'acoes' && !d.tarefas.some(t => t.rodando && t.id === 'capas')) { try { cr = await (await fetch('/api/capas_resumo', {cache:'no-store'})).json(); } catch {} if (cr?.erro) cr = null; }
+  const crv = GAL_UI.capasResumo(cr);
+  const crCaixas = () => { if (!cr?.opcoes) return ''; const o = cr.opcoes, c = (k, t, extra = '') => `<label style="font-size:12px;display:block"><input type="checkbox" data-capaop="${k}" ${o[k] ? 'checked' : ''}> ${t}${extra}</label>`;
+    return `<div style="margin-top:4px">${c('trocar_capa', 'trocar a capa (só se ainda for automática; nunca a que você escolheu)')}${c('fotos_extras', 'importar também as fotos extras para a galeria')}${c('perfil', 'incluir o print do perfil de impressão (placas)')}${c('capa_antiga', 'trocar também capas antigas, de antes do registro de origem', crv?.antigas ? ` (${crv.antigas})` : '')}</div>`; };
+  const frTxt = id => { if (id === 'capas') return crv ? `<span title="Só conta, não grava nada">${esc(crv.texto)}</span>` + crCaixas() : ''; if (!fr) return '';  const n = x => x.toLocaleString('pt-BR');
     if (id === 'fatiar' || id === 'fatiar_loop') return `Vai fatiar: <b>${n(fr.novos)}</b> novo(s) · mantém ${n(fr.antigos)} com perfil antigo`;
     if (id === 'fatiar_perfil') return `Vai fatiar: <b>${n(fr.novos + fr.antigos)}</b> (${n(fr.novos)} novos + ${n(fr.antigos)} com perfil antigo)`;
     if (id === 'fatiar_erros') return `Vai tentar de novo: <b>${n(fr.erros)}</b> com erro`;
@@ -1977,7 +2209,7 @@ async function pnTarefas(){
         ${t.rodando ? barra(t.progresso) : ''}
         ${t.bloqueio && !t.rodando ? `<br><small class="warn">${esc(t.bloqueio)}</small>` : ''}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:260px">
-        ${t.rodando ? `<button class="btn" data-ta="parar" data-ti="${t.id}">■ Parar</button>` : `<button class="btn pri" data-ta="rodar" data-ti="${t.id}" ${t.bloqueio ? 'disabled' : ''}>▶ Rodar</button>`}
+        ${t.rodando ? `<button class="btn" data-ta="parar" data-ti="${t.id}">■ Parar</button>` : `<button class="btn pri" data-ta="rodar" data-ti="${t.id}" ${t.bloqueio || (t.id === 'capas' && crv && !crv.podeRodar) ? 'disabled' : ''}>▶ Rodar</button>`}
         <button class="btn" data-ta="terminal" data-ti="${t.id}" title="Abre numa janela própria do Terminal">🖥 Terminal</button>
         ${u?.log ? `<button class="btn" data-log="${u.run}">📄 Log</button>` : ''}
       </div></div>`; }).join('')).join('')
@@ -1992,6 +2224,9 @@ async function pnTarefas(){
       <div class="prob" style="align-items:flex-start"><div style="flex:1"><b>Gerar miniaturas 3D que faltam</b><br><small>Renderiza capas para os modelos sem imagem, um por vez, aqui no navegador (o servidor só guarda as imagens). Fica no histórico.</small>
         <div class="meter" id="capaBar" hidden style="margin:6px 0"><i style="width:0"></i></div><br><small id="capaMsg2" style="opacity:.85"></small></div>
         <div style="display:flex;gap:6px;flex:none"><button class="btn pri" id="capaGo2">▶ Gerar</button><button class="btn" id="irCapas" title="Ver a lista em Problemas">Problemas</button></div></div>
+      <div class="prob" style="align-items:flex-start"><div style="flex:1"><b>🎨 Refazer capas 3D com as cores do projeto ⚠</b><br><small>Só as capas que o navegador gerou sozinho em verde, de 3MF de até 60 MB: lê as cores dos filamentos (1ª placa). Nunca mexe nas suas, nas de fotos nem nas do 3MF. Pode demorar; a capa anterior fica guardada.</small>
+        <div class="meter" id="capaCBar" hidden style="margin:6px 0"><i style="width:0"></i></div><br><small id="capaCMsg2" style="opacity:.85"></small></div>
+        <div style="display:flex;gap:6px;flex:none"><button class="btn pri" id="capaCGo2">▶ Refazer</button></div></div>
       <div class="hint">“Rodar” executa em segundo plano (log e progresso aqui); “Terminal” abre uma janela própria. Só os scripts desta lista podem ser executados.</div>`;
     $('#rnGo').onclick = () => revisarNomes();
   } else if (tarefaSub === 'hist') {
@@ -2005,8 +2240,8 @@ async function pnTarefas(){
         <td><small>${esc((h.resumo || '').slice(-140))}</small></td><td>${h.log ? `<button class="xb" data-log="${h.run}" title="Ver log">📄</button>` : ''}</td></tr>`; }).join('')}</table>
       <div class="frm"><button class="btn" id="histCsv">⬇ Exportar relatório (CSV)</button></div>` : '<p class="hint">Nenhuma execução registrada ainda.</p>'}
       <div class="hint">Cada execução pelo painel fica registrada com o log completo (em _ferramentas/tarefas/historico). Execuções no Terminal aparecem como “No Terminal”.</div>`;
-    if ($('#histCsv')) $('#histCsv').onclick = () => csvBaixar('tarefas-relatorio.csv', [['inicio','fim','tarefa','resultado','codigo','duracao_s','itens','resumo','origem'],
-      ...hist.map(h => [dataTxt(h.ini), dataTxt(h.fim), h.titulo, (STS[h.status] || [, h.status])[1], h.rc ?? '', h.dur ?? '', h.itens || '', h.resumo || '', h.origem || ''])]);
+    if ($('#histCsv')) $('#histCsv').onclick = e => csvBaixar('tarefas-relatorio.csv', [['inicio','fim','tarefa','resultado','codigo','duracao_s','itens','resumo','origem'],
+      ...hist.map(h => [dataTxt(h.ini), dataTxt(h.fim), h.titulo, (STS[h.status] || [, h.status])[1], h.rc ?? '', h.dur ?? '', h.itens || '', h.resumo || '', h.origem || ''])], e.currentTarget);
   } else if (tarefaSub === 'menu') {
     menuEditor(sub);
   } else if (tarefaSub === 'perfil') {
@@ -2107,14 +2342,15 @@ async function pnTarefas(){
   if ($('#limIr')) $('#limIr').onclick = () => { FAT_LIM_ABERTO = true; const ir = () => { $('#limDet')?.setAttribute('open', ''); $('#maqBox')?.scrollIntoView({block: 'center'}); };
     if (tarefaSub === 'acoes') ir(); else { tarefaSub = 'acoes'; pnTarefas().then(ir); } };
   if ($('#maqAtualizar')) $('#maqAtualizar').onclick = () => pnTarefas();
-  if ($('#maqCopiar')) $('#maqCopiar').onclick = async () => {
-    const j = await (await fetch('/api/maquina?diag=1', {cache:'no-store'})).json();
-    await copiarTexto(j.diagnostico || 'sem dados', $('#maqMsg'), '✓ Copiado. Confira antes de colar: o texto traz caminhos e nomes de arquivos do seu computador.');
+  if ($('#maqCopiar')) $('#maqCopiar').onclick = async e => {
+    const b = e.currentTarget, j = await (await fetch('/api/maquina?diag=1', {cache:'no-store'})).json();
+    await copiarTexto(j.diagnostico || 'sem dados', $('#maqMsg'), '✓ Copiado. Confira antes de colar: o texto traz caminhos e nomes de arquivos do seu computador.', b);
   };
   if ($('#irCapas')) $('#irCapas').onclick = () => pnOpen('problemas');
   if ($('#capaGo2')) $('#capaGo2').onclick = () => capasLote();
+  if ($('#capaCGo2')) $('#capaCGo2').onclick = () => capasColoridas();
   if ($('#prGo')) $('#prGo').onclick = () => { $('#prMsg').textContent = '✓ ' + recalcularPrecos($('#prSoU1').checked); $('#prCsv').disabled = false; setTimeout(pnTarefas, 600); };
-  if ($('#prCsv')) $('#prCsv').onclick = () => tabelaPrecosCSV();
+  if ($('#prCsv')) $('#prCsv').onclick = e => tabelaPrecosCSV(e.currentTarget);
   if ($('#prCfg')) $('#prCfg').onclick = () => { $('#pn').close(); cfgOpen(); };
   capaUI();
   if ($('#logX')) $('#logX').onclick = () => { tarefaLog = ''; $('#logBox').hidden = true; };
@@ -2128,6 +2364,10 @@ async function pnTarefas(){
     if (r.erro) avisar(r.erro);
     if (ac === 'rodar' && r.run) tarefaLog = r.run;
     setTimeout(pnTarefas, 500);
+  });
+  $('#pnC').querySelectorAll('[data-capaop]').forEach(c => c.onchange = async () => {
+    const r = await post('/api/tarefas', {acao: 'capas_opcoes', opcoes: {[c.dataset.capaop]: c.checked}}); if (r.erro) avisar(r.erro);
+    setTimeout(pnTarefas, 200);
   });
   mostraLog();
   clearInterval(tarefasT);
@@ -2421,11 +2661,284 @@ function navDet(d){
   if (j >= shown) more(); open(list[j].id);
 }
 const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+/*COR3D-INI*/
+(() => {
+  // decisões do botão "🎨 3D Colorido ⚠" (sem DOM; testadas em ferramentas/testar_cor3d_ui.mjs)
+  const GRANDE_BYTES = 20 * 1024 * 1024, GRANDE_TRI = 1000000;
+  const mb = n => (n / 1048576).toFixed(n >= 10485760 ? 0 : 1).replace('.', ',');
+  const botao = ({ext = '', semCor = false} = {}) => {
+    const e = String(ext).toLowerCase();
+    if (e === '.stl') return {ativo: false, dica: 'Arquivo STL não traz cores'};
+    if (e !== '.3mf') return {ativo: false, dica: 'Só 3MF de Orca, Bambu ou Snapmaker traz cores'};
+    if (semCor) return {ativo: false, dica: 'Este arquivo não traz cores'};
+    return {ativo: true, dica: '⚠ Mostra as cores dos filamentos do projeto. Pode demorar e usar bastante memória em arquivos grandes'};
+  };
+  const precisaConfirmar = ({bytes = 0, triangulos = 0} = {}) => bytes > GRANDE_BYTES || triangulos > GRANDE_TRI;
+  const textoConfirmar = ({bytes = 0, triangulos = 0} = {}) => `Ler as cores de um arquivo grande (${bytes ? mb(bytes) + ' MB' : ''}${bytes && triangulos ? ', ' : ''}${triangulos ? Math.round(triangulos / 1000) + ' mil triângulos' : ''}) pode demorar alguns segundos e usar bastante memória. A janela continua utilizável e dá para cancelar. Continuar?`;
+  // abre direto no colorido só se foi o último modo usado, é 3MF com cores e NÃO é grande (tamanho desconhecido = não abre sozinho)
+  const modoInicial = ({pref = '', ext = '', bytes = null, semCor = false} = {}) =>
+    pref === 'colorido' && String(ext).toLowerCase() === '.3mf' && !semCor && bytes !== null && bytes !== undefined && bytes <= GRANDE_BYTES ? 'colorido' : 'verde';
+  const progresso = ({a = 0, b = 0, t = ''} = {}) => ({pct: b > 0 ? Math.max(0, Math.min(100, Math.round(100 * a / b))) : null, texto: t || 'lendo as cores…'});
+  // legenda: uma linha por filamento (cor, nome, % dos triângulos); "ocultos" = números de filamento escondidos
+  const fmtPct = v => v <= 0 ? '0%' : v < 0.1 ? '<0,1%' : v < 10 ? v.toFixed(1).replace('.', ',') + '%' : Math.round(v) + '%';
+  const legenda = ({cores = [], ocultos = []} = {}) => {
+    const tot = cores.reduce((n, c) => n + (c.triangulos || 0), 0);
+    return cores.map(c => ({n: c.n, cor: c.cor, nome: c.nome || 'Filamento ' + c.n, pct: fmtPct(tot > 0 ? 100 * (c.triangulos || 0) / tot : 0), oculto: ocultos.includes(c.n)}));
+  };
+  const alternar = (ocultos = [], n) => (ocultos.includes(n) ? ocultos.filter(x => x !== n) : [...ocultos, n]).sort((a, b) => a - b);
+  // seletor de placa: só aparece com 2 ou mais; 0 = todas
+  const opcoesPlacas = (placas = []) => placas.length < 2 ? [] : [{v: 0, r: 'Todas as placas'}, ...placas.map(p => ({v: p.n, r: p.nome ? `${p.n} · ${p.nome}` : `Placa ${p.n}`}))];
+  // capas geradas sozinhas (3d-auto) que podem ser refeitas coloridas: 3MF, de até LIMITE_REGERAR, e só as automáticas (nunca manual/foto/3MF)
+  const LIMITE_REGERAR = 60 * 1024 * 1024;
+  const regerar = (itens = []) => itens.filter(i => i && i.origem === '3d-auto' && String(i.ext || '').toLowerCase() === '.3mf' && Number.isFinite(i.bytes) && i.bytes <= LIMITE_REGERAR).map(i => i.id);
+  window.COR3D = {LIMITE_REGERAR, regerar, GRANDE_BYTES, GRANDE_TRI, botao, precisaConfirmar, textoConfirmar, modoInicial, progresso, fmtPct, legenda, alternar, opcoesPlacas};
+})();
+/*COR3D-FIM*/
+/*GALERIA-INI (lógica pura da galeria de fotos; testada por ferramentas/testar_galeria_ui.mjs)*/
+(() => {
+  const TIPOS = ['image/jpeg', 'image/png', 'image/webp'], MAX_LADO = 1600, LADO_CAPA = 800, MAX_FOTOS = 40;
+  const tipoOk = t => TIPOS.includes(String(t || '').toLowerCase());
+  // arquivos de uma lista (FileList, arrastar e soltar): só as imagens aceitas; o resto é contado como recusado
+  const imagens = arqs => { const todos = [...(arqs || [])].filter(Boolean), ok = todos.filter(f => tipoOk(f.type)); return {ok, recusados: todos.length - ok.length}; };
+  // itens da área de transferência (DataTransferItemList): só arquivos de imagem
+  const doClipboard = itens => [...(itens || [])].filter(i => i && i.kind === 'file' && tipoOk(i.type)).map(i => i.getAsFile()).filter(Boolean);
+  // reduz mantendo a proporção; nunca amplia; mínimo 1 px
+  const medidas = (w, h, max) => { const k = Math.min(1, max / Math.max(w, h, 1)); return {w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k))}; };
+  // o que a janela mostra, na ordem: fotos da galeria (ordem salva, a capa já vem na frente) > imagens da pasta > a miniatura (só se não há mais nada)
+  const lista = ({imgs = [], th = '', fotos = [], capa = null, url}) => {
+    const r = fotos.map(x => ({u: url(x.f), f: x.f, g: true, capa: x.f === capa, o: x.o}));
+    for (const u of imgs) r.push({u, f: null, g: false, capa: false});
+    if (!r.length && th) r.push({u: th, f: null, g: false, capa: false, th: true});
+    return r;
+  };
+  // sem capa no card, a primeira foto que entrou vira a capa; com capa (inclusive escolhida por você), nunca troca
+  // (e uma capa gerada sozinha em 3D também cede lugar à foto; a escolhida por você, nunca)
+  const autoCapa = ({temCapa, novas, origem = null}) => novas > 0 && (!temCapa || origem === '3d-auto' || origem === '3d-cor');
+  // enquadramento quadrado da capa: zoom >= 1 e centro (cx, cy) em 0..1 da imagem; o quadrado nunca sai da imagem
+  const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+  const recorte = (w, h, zoom, cx, cy) => {
+    const lado = Math.min(w, h) / Math.max(1, zoom || 1);
+    return {sx: lim(cx * w - lado / 2, 0, w - lado), sy: lim(cy * h - lado / 2, 0, h - lado), lado};
+  };
+  const normalizar = (est, w, h) => {   // devolve zoom e centro válidos (centro dentro dos limites do quadrado)
+    const zoom = lim(+est.zoom || 1, 1, 4), lado = Math.min(w, h) / zoom;
+    return {zoom, cx: lim(+est.cx, lado / 2 / w, 1 - lado / 2 / w), cy: lim(+est.cy, lado / 2 / h, 1 - lado / 2 / h)};
+  };
+  // arrastar `dx, dy` pixels na tela quadrada (lado `tela`) move a imagem junto: o centro anda ao contrário
+  const arrastar = (est, dx, dy, w, h, tela) => {
+    const k = Math.min(w, h) / Math.max(1, est.zoom) / tela;
+    return normalizar({zoom: est.zoom, cx: est.cx - dx * k / w, cy: est.cy - dy * k / h}, w, h);
+  };
+  const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+  const resumo = ({novas = 0, repetidas = 0, recusadas = 0, erros = [], capa = false}) => {
+    const p = [];
+    if (novas) p.push(plural(novas, 'foto adicionada', 'fotos adicionadas') + (capa ? ' (a primeira virou a capa)' : ''));
+    if (repetidas) p.push(plural(repetidas, 'já estava na galeria', 'já estavam na galeria'));
+    if (recusadas) p.push(plural(recusadas, 'arquivo não é JPEG, PNG ou WebP', 'arquivos não são JPEG, PNG ou WebP'));
+    for (const e of [...new Set(erros)]) p.push(e);
+    return p.join(' · ') || 'Nada para adicionar.';
+  };
+  // faixa "este 3MF traz fotos": só aparece se há fotos novas; null = nada a mostrar
+  const faixa3mf = a => {
+    if (!a || a.erro || !(a.novas > 0)) return null;
+    return {texto: `Este 3MF traz ${plural(a.novas, 'foto do projeto que ainda não está', 'fotos do projeto que ainda não estão')} na galeria.`, perfil: a.perfil > 0 ? a.perfil : 0};
+  };
+  // qual 3MF consultar: o primeiro 3MF solto ou dentro de ZIP (RAR/7Z não: extrair o arquivo inteiro a cada abertura seria lento)
+  const origem3mf = alvo => {
+    const a = alvo && /\.3mf$/i.test(alvo.m || alvo.p || '') ? alvo : null;
+    return a && (!a.m || /\.zip$/i.test(a.p || '')) ? a : null;
+  };
+  // Painel › Tarefas › "Importar capas dos projetos originais": o que a passada faria (resposta de /api/capas_resumo)
+  const capasResumo = r => {
+    if (!r || r.erro) return null;
+    const n = x => (Number(x) > 0 ? Math.floor(Number(x)) : 0), m = n(r.melhorar);
+    const partes = [[n(r.sem_capa), 'sem capa'], [n(r.capa_auto), 'com capa automática'], [n(r.capa_antiga), 'com capa antiga'], [n(r.so_fotos), 'só faltam fotos para a galeria']]
+      .filter(p => p[0]).map(p => `${p[0]} ${p[1]}`);
+    const extra = [n(r.fotos_novas) ? `${n(r.fotos_novas)} fotos novas` : '', n(r.bytes) ? `~${n(r.bytes) >= 1e6 ? (n(r.bytes) / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n(r.bytes) / 1e3)) + ' KB'} de capas` : ''].filter(Boolean);
+    const fim = [n(r.tratado) ? `${n(r.tratado)} já tratados` : '', n(r.sem_foto) ? `${n(r.sem_foto)} sem foto do designer` : '', n(r.erros) ? plural(n(r.erros), '3MF ilegível', '3MF ilegíveis') : ''].filter(Boolean);
+    const topo = m ? `${plural(m, 'projeto pode melhorar', 'projetos podem melhorar')}${partes.length ? ': ' + partes.join(' · ') : ''}` : 'Nada a melhorar agora';
+    return {melhorar: m, podeRodar: m > 0, antigas: n(r.antigas), texto: [topo, ...extra, ...fim].join(' · ')};
+  };
+  window.GAL_UI = {capasResumo, TIPOS, MAX_LADO, LADO_CAPA, MAX_FOTOS, tipoOk, imagens, doClipboard, medidas, lista, autoCapa, recorte, normalizar, arrastar, resumo, faixa3mf, origem3mf};
+})();
+/*GALERIA-FIM*/
+// ---- galeria de fotos do modelo (servidor: /api/fotos, /api/foto; arquivos em _meus_dados/fotos/<id>) ----
+const GAL_CACHE = {};   // pasta -> {fotos, capa}
+const galSid = it => seguroId(it.id);
+const galDe = it => GAL_CACHE[galSid(it)] || {fotos: [], capa: null};
+const galUrl = (it, f) => `/api/foto?id=${encodeURIComponent(it.id)}&f=${encodeURIComponent(f)}`;
+const galLista = it => GAL_UI.lista({imgs: it.imgs.map(href), th: it.th, fotos: galDe(it).fotos, capa: galDe(it).capa, url: f => galUrl(it, f)});
+const galN = it => GAL_CACHE[galSid(it)]?.fotos.length ?? SRV?._fotos?.[galSid(it)] ?? 0;
+const galAberta = it => $('#dlg').open && $('#dlg').dataset.id === it.id;
+function galGuardar(it, r){   // resposta do servidor ({fotos, capa}) -> cache, contagem e selo do card
+  if (!r || !r.fotos) return;
+  GAL_CACHE[galSid(it)] = {fotos: r.fotos, capa: r.capa || null};
+  if (SRV) { SRV._fotos ??= {}; if (r.fotos.length) SRV._fotos[galSid(it)] = r.fotos.length; else delete SRV._fotos[galSid(it)]; }
+  refreshCard(it);
+}
+async function galCarregar(it){
+  try { const r = await fetch('/api/fotos?id=' + encodeURIComponent(it.id), {cache: 'no-store'}); if (r.ok) galGuardar(it, await r.json()); } catch {}
+}
+const galPost = (it, acao, extra = {}) => post('/api/foto', {acao, id: it.id, ...extra});
+const galMsg = t => { const m = $('#galMsg'); if (m) m.textContent = t || ''; };
+async function galReduzir(arq, max){   // JPEG com o lado maior até "max" (PNG com transparência fica sobre branco)
+  const bmp = await createImageBitmap(arq), m = GAL_UI.medidas(bmp.width, bmp.height, max);
+  const c = document.createElement('canvas'); c.width = m.w; c.height = m.h;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, m.w, m.h); x.drawImage(bmp, 0, 0, m.w, m.h); bmp.close?.();
+  return c.toDataURL('image/jpeg', .9);
+}
+async function galAdicionar(it, arqs, origem){
+  const {ok, recusados} = GAL_UI.imagens(arqs), vistas = [], erros = [];
+  let novas = 0, repetidas = 0, ultima = null, primeira = null;
+  galMsg(ok.length ? 'Adicionando…' : '');
+  for (const a of ok) {
+    try {
+      const r = await galPost(it, 'adicionar', {img: await galReduzir(a, GAL_UI.MAX_LADO), origem, nome: a.name || ''});
+      if (r.erro) { erros.push(r.erro); continue; }
+      galGuardar(it, r); ultima = r.foto.f;
+      if (r.novo) { novas++; primeira ??= r.foto.f; } else repetidas++;
+    } catch (e) { erros.push('não consegui ler a imagem'); }
+  }
+  const capa = GAL_UI.autoCapa({temCapa: !!it.th, novas, origem: capaOrigem(it)});
+  if (capa) { try { await galUsarComoCapa(it, primeira, galUrl(it, primeira), false); } catch { erros.push('a foto entrou, mas a capa não pôde ser trocada'); } }
+  if (galAberta(it)) { galRedesenhar(it, ultima); galMsg(GAL_UI.resumo({novas, repetidas, recusadas: recusados, erros, capa})); }
+}
+async function galUsarComoCapa(it, f, url, avisa = true, recorte = null){   // f = foto da galeria (marca a estrela) ou null (imagem da pasta); url = a imagem
+  if (!url) return;                                                         // recorte: dataURL já enquadrado (senão a foto vai inteira, 800 px)
+  const blob = await (await fetch(url)).blob();
+  await salvarCapa(it, recorte || await galReduzir(blob, GAL_UI.LADO_CAPA), 'foto');
+  if (f) galGuardar(it, await galPost(it, 'capa', {f}));
+  if (avisa && galAberta(it)) { galRedesenhar(it, f); galMsg('✓ Capa do card trocada'); }
+}
+function galRedesenhar(it, f){   // refaz a imagem grande, a faixa e a barra sem fechar a janela
+  const lista = galLista(it), i = Math.max(0, f ? lista.findIndex(x => x.f === f) : 0), gal = $('#dlg .gal'), main = gal?.querySelector('.main');
+  if (!main) return;
+  main.querySelector('.noimg')?.remove();
+  let big = $('#big'); if (!big) { big = new Image(); big.id = 'big'; big.alt = ''; big.ondblclick = galTelaCheia; main.appendChild(big); }
+  if (lista.length) big.src = lista[i].u; else { big.remove(); main.insertAdjacentHTML('beforeend', '<div class="noimg" style="color:#666;font-size:60px">▲</div>'); }
+  let strip = gal.querySelector('.strip');
+  if (lista.length > 1) {
+    if (!strip) { strip = document.createElement('div'); strip.className = 'strip'; gal.querySelector('#galBar').before(strip); }
+    strip.innerHTML = lista.map((x, k) => `<img src="${esc(x.u)}" data-i="${k}" class="${k === i ? 'on' : ''}${x.capa ? ' capa' : ''}" title="${x.capa ? 'Capa do card' : ''}" loading="lazy" alt="">`).join('');
+    strip.querySelectorAll('img').forEach(im => im.onclick = () => galSelecionar(it, +im.dataset.i));
+  } else strip?.remove();
+  galBarra(it, lista, i);
+}
+function galSelecionar(it, i){   // clique numa miniatura: só troca a imagem grande e a barra (não refaz a faixa)
+  const lista = galLista(it); if (!lista[i]) return;
+  if ($('#dlg .v3d')) { open(it.id); return galSelecionar(it, i); }   // estava no 3D: volta às fotos
+  $('#big').src = lista[i].u;
+  $('#dlg').querySelectorAll('.strip img').forEach((x, k) => x.classList.toggle('on', k === i));
+  galBarra(it, lista, i);
+}
+function galBarra(it, lista, i){
+  const bar = $('#galBar'); if (!bar) return;
+  const msg = $('#galMsg')?.textContent || '', x = lista[i];
+  bar.hidden = !SRV;
+  bar.innerHTML = `<button class="btn" id="galColar" title="Cole uma imagem que você copiou (botão direito › Copiar imagem). ⌘V / Ctrl+V com esta janela aberta também funciona.">📋 Colar imagem</button>
+    <button class="btn" id="galArq" title="JPEG, PNG ou WebP; dá para escolher várias ou arrastar para cima da foto">📁 Escolher arquivo…</button><span class="sp"></span>
+    ${x && !x.th ? `<button class="btn" id="galCapa" title="Usa esta foto como miniatura do card">⭐ Usar como capa</button>` : ''}
+    ${x?.g ? `<button class="btn" id="galEsq" title="Mover para trás" ${i ? '' : 'disabled'}>◀</button><button class="btn" id="galDir" title="Mover para a frente" ${i < lista.length - 1 && lista[i + 1].g ? '' : 'disabled'}>▶</button>
+      <button class="btn" id="galDel" title="Tira da galeria. O arquivo da pasta do modelo não é tocado.">🗑 Remover</button>` : ''}
+    <input type="file" id="galFile" accept="image/jpeg,image/png,image/webp" multiple hidden><span class="msg" id="galMsg">${esc(msg)}</span>`;
+  const go = (id, fn) => { const b = $('#' + id); if (b) b.onclick = async () => { try { await fn(); } catch (e) { galMsg('Não deu certo: ' + (e.message || e)); } }; };
+  go('galColar', () => galColarBotao(it));
+  go('galArq', () => $('#galFile').click());
+  $('#galFile').onchange = e => { galAdicionar(it, e.target.files, 'arquivo'); e.target.value = ''; };
+  go('galCapa', async () => {
+    const r = await recortarCapa(x.u); if (!r) return;
+    await galUsarComoCapa(it, x.g ? x.f : null, x.u, true, r.inteira ? null : r.dataUrl);
+  });
+  go('galEsq', async () => { galGuardar(it, await galPost(it, 'mover', {f: x.f, delta: -1})); galRedesenhar(it, x.f); });
+  go('galDir', async () => { galGuardar(it, await galPost(it, 'mover', {f: x.f, delta: 1})); galRedesenhar(it, x.f); });
+  go('galDel', async () => {
+    if (!await confirmar('Apagar esta foto da galeria?\n\nO arquivo que está na pasta do modelo não é tocado.')) return;
+    galGuardar(it, await galPost(it, 'remover', {f: x.f})); galRedesenhar(it, null); galMsg('Foto removida da galeria');
+  });
+}
+async function galFaixa3mf(it, perfil = false){   // faixa "Este 3MF traz N fotos… [Importar para a galeria]" (só com o servidor)
+  const gal = $('#dlg .gal'); if (!SRV || !gal) return;
+  const o = GAL_UI.origem3mf(primeiro3d(it)); gal.querySelector('.galfaixa')?.remove(); if (!o) return;
+  const q = `id=${encodeURIComponent(it.id)}&p=${encodeURIComponent(o.p)}${o.m ? '&m=' + encodeURIComponent(o.m) : ''}`;
+  let a; try { a = await (await fetch(`/api/fotos_3mf?${q}&perfil=${perfil ? 1 : 0}`, {cache: 'no-store'})).json(); } catch { return; }
+  if (!galAberta(it)) return;
+  const fx = GAL_UI.faixa3mf(a); gal.querySelector('.galfaixa')?.remove(); if (!fx) return;
+  gal.querySelector('#galBar').insertAdjacentHTML('beforebegin', `<div class="galfaixa"><span>📦 ${esc(fx.texto)}</span><button class="btn pri" id="galImp3">📥 Importar para a galeria</button>
+    ${fx.perfil || perfil ? `<label title="O print do perfil de impressão (por exemplo, as placas) que o designer incluiu"><input type="checkbox" id="galPerfil" ${perfil ? 'checked' : ''}> incluir o print do perfil de impressão</label>` : ''}</div>`);
+  $('#galPerfil')?.addEventListener('change', e => galFaixa3mf(it, e.target.checked));
+  $('#galImp3').onclick = async e => {
+    e.target.disabled = true; galMsg('Importando…');
+    try {
+      const r = await galPost(it, 'importar_3mf', {p: o.p, m: o.m || '', perfil: !!$('#galPerfil')?.checked});
+      if (r.erro) throw new Error(r.erro);
+      galGuardar(it, r);
+      const capa = GAL_UI.autoCapa({temCapa: !!it.th, novas: r.novas, origem: capaOrigem(it)});
+      if (capa) { try { await galUsarComoCapa(it, r.primeira, galUrl(it, r.primeira), false); } catch { galMsg('As fotos entraram, mas a capa não pôde ser trocada.'); } }
+      if (galAberta(it)) { galRedesenhar(it, r.primeira); $('#dlg .galfaixa')?.remove(); galMsg(GAL_UI.resumo({novas: r.novas, repetidas: r.repetidas, capa})); }
+    } catch (err) { e.target.disabled = false; galMsg('Não deu certo: ' + (err.message || err)); }
+  };
+}
+// enquadramento da capa: arrastar para posicionar, zoom, "Sem cortar" (foto inteira, como antes) ou "Usar este recorte" (quadrado 480 px)
+function recortarCapa(url){
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onerror = () => resolve({inteira: true});   // não deu para abrir: segue sem cortar
+    img.onload = () => {
+      const W = img.naturalWidth, H = img.naturalHeight, T = 300;
+      let est = GAL_UI.normalizar({zoom: 1, cx: .5, cy: .5}, W, H), dono = null;
+      const d = document.createElement('dialog'); d.className = 'caixa';
+      d.innerHTML = `<form method="dialog" class="cx" style="width:min(340px,86vw)"><h4>Enquadrar a capa</h4>
+        <canvas width="${T}" height="${T}" style="width:${T}px;max-width:100%;border-radius:8px;background:#000;cursor:grab;touch-action:none;display:block;margin:0 auto"></canvas>
+        <label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px;font-size:12.5px">Zoom <input type="range" min="1" max="4" step="0.05" value="1" style="flex:1"></label>
+        <div class="hint" style="margin:0 0 10px">Arraste a imagem para posicionar. O card mostra um quadrado.</div>
+        <div class="acts"><button class="btn pri" value="s">Usar este recorte</button><button class="btn" value="i" formnovalidate>Sem cortar</button><button class="btn" value="n" formnovalidate>Cancelar</button></div></form>`;
+      document.body.appendChild(d);
+      const cv = d.querySelector('canvas'), cx = cv.getContext('2d'), zm = d.querySelector('input');
+      const pinta = () => { const r = GAL_UI.recorte(W, H, est.zoom, est.cx, est.cy); cx.clearRect(0, 0, T, T); cx.drawImage(img, r.sx, r.sy, r.lado, r.lado, 0, 0, T, T); };
+      zm.oninput = () => { est = GAL_UI.normalizar({...est, zoom: +zm.value}, W, H); pinta(); };
+      cv.onpointerdown = e => { dono = {x: e.clientX, y: e.clientY}; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; };
+      cv.onpointermove = e => { if (!dono) return; const k = T / cv.getBoundingClientRect().width; est = GAL_UI.arrastar(est, (e.clientX - dono.x) * k, (e.clientY - dono.y) * k, W, H, T); dono = {x: e.clientX, y: e.clientY}; pinta(); };
+      cv.onpointerup = () => { dono = null; cv.style.cursor = 'grab'; };
+      d.onclose = () => {
+        const v = d.returnValue; d.remove();
+        if (v === 's') { const r = GAL_UI.recorte(W, H, est.zoom, est.cx, est.cy), c = document.createElement('canvas'); c.width = c.height = 480;
+          c.getContext('2d').drawImage(img, r.sx, r.sy, r.lado, r.lado, 0, 0, 480, 480); resolve({dataUrl: c.toDataURL('image/jpeg', .9)}); }
+        else resolve(v === 'i' ? {inteira: true} : null);
+      };
+      d.returnValue = ''; d.showModal(); pinta();
+    };
+    img.src = url;
+  });
+}
+async function galColarBotao(it){
+  if (!navigator.clipboard?.read) return galMsg('Este navegador não deixa o botão ler a área de transferência: use ⌘V (Ctrl+V) com esta janela aberta.');
+  const arqs = [];
+  try {
+    for (const item of await navigator.clipboard.read()) for (const t of item.types) if (GAL_UI.tipoOk(t)) { arqs.push(new File([await item.getType(t)], 'colada.' + t.split('/')[1], {type: t})); break; }
+  } catch { return galMsg('O navegador não deixou ler a área de transferência (permissão ou janela sem foco): use ⌘V (Ctrl+V) com esta janela aberta.'); }
+  if (!arqs.length) return galMsg('Não há imagem na área de transferência. Copie uma imagem (botão direito › Copiar imagem) e tente de novo.');
+  await galAdicionar(it, arqs, 'colada');
+}
+// ⌘V / Ctrl+V com a janela do modelo aberta; só age se houver imagem (texto colado nas anotações segue normal)
+document.addEventListener('paste', e => {
+  if (!SRV || !$('#dlg').open || $('#caixa').open) return;
+  const it = byId[$('#dlg').dataset.id], arqs = GAL_UI.doClipboard(e.clipboardData?.items);
+  if (!it || !arqs.length) return;
+  e.preventDefault(); galAdicionar(it, arqs, 'colada');
+});
+// arrastar imagens para cima da foto
+document.addEventListener('dragover', e => { const m = e.target.closest?.('#dlg .gal .main'); if (m && SRV && [...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); m.classList.add('alvo'); } });
+document.addEventListener('dragleave', e => e.target.closest?.('#dlg .gal .main')?.classList.remove('alvo'));
+document.addEventListener('drop', e => {
+  const m = e.target.closest?.('#dlg .gal .main'); if (!m) return;
+  m.classList.remove('alvo'); const it = byId[$('#dlg').dataset.id];
+  if (SRV && it && e.dataTransfer?.files?.length) { e.preventDefault(); galAdicionar(it, e.dataTransfer.files, 'arquivo'); }
+});
 let abaDet = 'geral';
 function open(id){
   const it = byId[id]; if (!it) return;
   parar3d();
-  const pics = it.imgs.length ? it.imgs.map(href) : (it.th ? [it.th] : []);
+  const lista = galLista(it), pics = lista.map(x => x.u);
   const files = [...it.f].filter(f => !['.jpg','.jpeg','.png','.webp'].includes(f.e) || !it.imgs.length).sort((a,b) => (MODEL.includes(b.e)||ARCH.includes(b.e)) - (MODEL.includes(a.e)||ARCH.includes(a.e)) || b.s - a.s);
   const kv = [['Categoria', it.sec], ['Subcategoria', it.sub], ['Escala', it.sc], ['Tempo de impressão', it.h ? String(it.h).replace('.',',') + ' h' : ''],
     ['Filamento', it.g ? Math.round(it.g) + ' g' : ''], ['Preenchimento', it.inf], ['Cores', it.ct], ['Tamanho total', it.size ? fmtB(it.size) : ''],
@@ -2439,7 +2952,8 @@ function open(id){
   const qx = encodeURIComponent(nomeBonito(T(it)).replace(/\.(3mf|stl|zip)$/i, '').replace(/\s*\(\d+\)\s*$/, ''));
   const sites = [['MakerWorld', `https://makerworld.com/en/search/models?keyword=${qx}`], ['Printables', `https://www.printables.com/search/models?q=${qx}`],
     ['Thingiverse', `https://www.thingiverse.com/search?q=${qx}`], ['Yeggi', `https://www.yeggi.com/q/${qx}/`]];
-  const v3btn = v3 ? `<button class="v3open" data-v3p="${esc(v3.p)}" data-v3m="${esc(v3.m)}" data-v3n="${esc(v3.n)}" title="${esc(v3.n)}">🧊 Ver em 3D</button>` : '';
+  const v3col = v3 ? COR3D.botao({ext: (v3.m || v3.p).replace(/^.*(\.[^.]*)$/, '$1')}) : null, v3a = v3 ? `data-v3p="${esc(v3.p)}" data-v3m="${esc(v3.m)}" data-v3n="${esc(v3.n)}" data-v3s="${v3.s || 0}"` : '';
+  const v3btn = v3 ? `<div class="v3btns"><button class="v3open" ${v3a} title="${esc(v3.n)}">🧊 Ver em 3D</button>${SRV ? `<button class="v3open" ${v3a} data-v3modo="colorido" ${v3col.ativo ? '' : 'disabled'} title="${esc(v3col.dica)}">🎨 3D Colorido ⚠</button>` : ''}</div>` : '';
   const tecn = /^Cópia na biblioteca:/.test(it.d || ''), descr = tecn ? '' : it.d;   // texto técnico do importador vai para Detalhes
   const c = it.c, ampla = localStorage.getItem('kitstl-detAmplo') === '1';
   $('#dlg').classList.toggle('amplo', ampla);
@@ -2461,7 +2975,8 @@ function open(id){
     <div class="gal">
       <div class="galctl"><button class="gctl" id="galAmp"></button><button class="gctl" id="galCheia" title="Tela cheia (Esc sai)">⛶</button></div>
       <div class="main">${v3btn}${pics.length ? `<img id="big" src="${esc(pics[0])}" alt="">` : '<div class="noimg" style="color:#666;font-size:60px">▲</div>'}</div>
-      ${pics.length > 1 ? `<div class="strip">${pics.map((p,i) => `<img src="${esc(p)}" data-i="${i}" class="${i ? '' : 'on'}" loading="lazy" alt="">`).join('')}</div>` : ''}
+      ${pics.length > 1 ? `<div class="strip">${lista.map((x, i) => `<img src="${esc(x.u)}" data-i="${i}" class="${i ? '' : 'on'}${x.capa ? ' capa' : ''}" title="${x.capa ? 'Capa do card' : ''}" loading="lazy" alt="">`).join('')}</div>` : ''}
+      <div class="galbar" id="galBar" hidden></div>
     </div>
     <div class="info">
       <div class="crumbs">${esc(it.id)}${it.b ? ' · ' + esc(it.b) : ''}</div>
@@ -2502,11 +3017,11 @@ function open(id){
       </div>
       <div class="dt ${abaDet === 'arq' ? 'on' : ''}" data-dt="arq">
       <div class="files">${files.map(f => { const ext = f.e.slice(1).toUpperCase() || '?'; const m = MODEL.includes(f.e) || ARCH.includes(f.e);
-        const v3 = ['.stl','.3mf'].includes(f.e) ? `<button class="v3b" data-v3p="${esc(f.p)}" title="Ver em 3D">3D</button>${SRV ? `<button class="orb" data-orp="${esc(f.p)}" data-orm="" title="Abrir no ${esc(FAT)}">${esc(FATC)}</button>${WEB.map(([n, , ic], i) => `<button class="orb" data-web="${i}" data-wp="${esc(f.p)}" data-wm="" title="Abrir no ${esc(n)}">${ic}</button>`).join('')}` : ''}` : '';
+        const v3 = ['.stl','.3mf'].includes(f.e) ? `<button class="v3b" data-v3p="${esc(f.p)}" data-v3s="${f.s || 0}" title="Ver em 3D">3D</button>${SRV ? `<button class="orb" data-orp="${esc(f.p)}" data-orm="" title="Abrir no ${esc(FAT)}">${esc(FATC)}</button>${WEB.map(([n, , ic], i) => `<button class="orb" data-web="${i}" data-wp="${esc(f.p)}" data-wm="" title="Abrir no ${esc(n)}">${ic}</button>`).join('')}` : ''}` : '';
         return `<a href="${esc(href(f.p))}" target="_blank"><span class="ext ${m ? 'm' : ''}">${esc(ext)}</span><span class="nm" title="${esc(f.p)}">${esc(f.p.split('/').slice(2).join('/'))}</span><span class="sz">${fmtB(f.s)}</span>${v3}</a>`; }).join('') || '<a>Nenhum arquivo baixado ainda.</a>'}</div>
       ${it.arq.length ? `<details class="inz" ${it.arq.length <= 12 ? 'open' : ''}><summary><b>Dentro dos compactados</b> · ${it.arq.length} arquivo${it.arq.length > 1 ? 's' : ''}, ${it.z.length} de modelo 3D</summary>
         <div class="files" style="margin-top:6px;max-height:260px;overflow:auto">${it.arq.slice(0,400).map(([n,s,a]) => { const e = n.slice(n.lastIndexOf('.')).toLowerCase(); const m = MODEL.includes(e);
-          const v3 = ['.stl','.3mf'].includes(e) ? `<button class="v3b" data-v3p="${esc(it.dir + '/' + a)}" data-v3m="${esc(n)}" title="Ver em 3D sem extrair">3D</button>${SRV ? `<button class="orb" data-orp="${esc(it.dir + '/' + a)}" data-orm="${esc(n)}" title="Extrai só este arquivo e abre no ${esc(FAT)}">${esc(FATC)}</button>${WEB.map(([n, , ic], i) => `<button class="orb" data-web="${i}" data-wp="${esc(it.dir + '/' + a)}" data-wm="${esc(n)}" title="Extrai este arquivo e abre no ${esc(n)}">${ic}</button>`).join('')}` : ''}` : '';
+          const v3 = ['.stl','.3mf'].includes(e) ? `<button class="v3b" data-v3p="${esc(it.dir + '/' + a)}" data-v3m="${esc(n)}" data-v3s="${s || 0}" title="Ver em 3D sem extrair">3D</button>${SRV ? `<button class="orb" data-orp="${esc(it.dir + '/' + a)}" data-orm="${esc(n)}" title="Extrai só este arquivo e abre no ${esc(FAT)}">${esc(FATC)}</button>${WEB.map(([n, , ic], i) => `<button class="orb" data-web="${i}" data-wp="${esc(it.dir + '/' + a)}" data-wm="${esc(n)}" title="Extrai este arquivo e abre no ${esc(n)}">${ic}</button>`).join('')}` : ''}` : '';
           return `<a title="em ${esc(a)}"><span class="ext ${m ? 'm' : ''}">${esc(e.slice(1).toUpperCase() || '?')}</span><span class="nm">${esc(n)}</span><span class="sz">${fmtB(s)}</span>${v3}</a>`; }).join('')}</div>
         <div class="hint">Os botões 3D e ${esc(FATC)} abrem o arquivo sem extrair o compactado inteiro.</div></details>`
         : it.z?.length ? `<div class="inz"><b>Dentro dos ZIPs:</b> ${esc(it.z.slice(0,40).join(', '))}</div>` : ''}
@@ -2559,7 +3074,7 @@ function open(id){
   const caminhoAbs = SRV?._kit ? SRV._kit + '/' + alvoRel : decodeURIComponent(new URL(href(alvoRel), location.href).pathname);
   $('#copy').title = caminhoAbs;
   if ($('#finder')) $('#finder').onclick = () => revelar(it.f[0]?.p || it.dir);
-  $('#copy').onclick = e => { navigator.clipboard?.writeText(caminhoAbs); e.target.textContent = 'Copiado ✓'; };
+  $('#copy').onclick = e => copiarTexto(caminhoAbs, null, '', e.currentTarget);
   const revelar = p => fetch('/api/revelar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({p})});
   if ($('#abrirPasta')) $('#abrirPasta').onclick = () => revelar(it.dir);
   if ($('#siteEd')) $('#siteEd').onclick = async () => {
@@ -2574,8 +3089,9 @@ function open(id){
   if ($('#grOrig')) $('#grOrig').onclick = e => { e.preventDefault(); open(it.gr.o); };
   if ($('#precoUm')) $('#precoUm').onclick = () => { $('#precoUmMsg').textContent = precoUm(it) ? '✓ Preço gravado na tabela' : 'sem custo para calcular'; open(it.id); };
   fmPintar();
-  $('#dlg').querySelectorAll('.strip img').forEach(im => im.onclick = () => {
-    $('#big').src = im.src; $('#dlg').querySelectorAll('.strip img').forEach(x => x.classList.toggle('on', x === im)); });
+  $('#dlg').querySelectorAll('.strip img').forEach(im => im.onclick = () => galSelecionar(it, +im.dataset.i));
+  galBarra(it, lista, 0); galFaixa3mf(it);
+  if (SRV && galN(it) && !GAL_CACHE[galSid(it)]) galCarregar(it).then(() => { if (galAberta(it)) galRedesenhar(it, null); });   // a lista da galeria vem do servidor
   galIcones();
   $('#galAmp').onclick = () => { const on = $('#dlg').classList.toggle('galg'); localStorage.setItem('kitstl-galAmpla', on ? '1' : '0'); galIcones(); };
   $('#galCheia').onclick = galTelaCheia;
@@ -2602,7 +3118,12 @@ $('#dlg').addEventListener('click', e => {
   if (m && (!m.contains(e.target) || (e.target.closest('.maism .btn') && !e.target.closest('#copy')))) setTimeout(() => m.open = false);
   const ir = e.target.closest('[data-ir]'); if (ir) { e.preventDefault(); $(`#dlg button[data-dt="${ir.dataset.ir}"]`)?.click();
     ($(ir.dataset.alvo ? '#' + ir.dataset.alvo : '#dlg .dabas') || $('#dlg .dabas'))?.scrollIntoView({behavior: 'smooth', block: ir.dataset.alvo ? 'center' : 'start'}); return; }
-  const b = e.target.closest('[data-v3p]'); if (b) { e.preventDefault(); e.stopPropagation(); ver3d(b.dataset.v3p, b.dataset.v3m || '', b.dataset.v3n || b.closest('a')?.querySelector('.nm')?.textContent || ''); return; }
+  const b = e.target.closest('[data-v3p]'); if (b) { e.preventDefault(); e.stopPropagation();
+    const m = b.dataset.v3m || '', tam = +b.dataset.v3s || 0, ext = (m || b.dataset.v3p).replace(/^.*(\.[^.]*)$/, '$1'), grande = b.classList.contains('v3open');
+    let modo;   // 🧊 Ver em 3D = sempre verde; 🎨 = colorido; o "3D" pequeno das listas segue o último modo escolhido
+    if (b.dataset.v3modo) modo = 'colorido'; else if (grande) modo = 'verde'; else modo = COR3D.modoInicial({pref: localStorage.getItem(PREF3D) || '', ext, bytes: tam || null});
+    if (grande) try { localStorage.setItem(PREF3D, modo); } catch {}
+    ver3d(b.dataset.v3p, m, b.dataset.v3n || b.closest('a')?.querySelector('.nm')?.textContent || '', modo, tam); return; }
   const g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); open(g.dataset.goto); return; }
   const w = e.target.closest('[data-web]'); if (w) { e.preventDefault(); e.stopPropagation(); abrirWeb(+w.dataset.web, w.dataset.wp, w.dataset.wm || '', w); return; }
   const o = e.target.closest('[data-orp]'); if (o) { e.preventDefault(); e.stopPropagation(); abrirOrca(o.dataset.orp, o.dataset.orm || '', o); }

@@ -72,6 +72,21 @@ def _importar(bib, origens):
 ESTILO_OK = {'modo': ('auto', 'claro', 'escuro'), 'cor': ('verde', 'azul', 'roxo', 'rosa', 'vermelho', 'laranja', 'ambar', 'grafite'),
              'botoes': ('sobrio', 'tingido', 'funcao')}
 
+ESTILO_OPCIONAL = {'anim': ('auto', 'reduzida', 'off')}   # + 'contador' (booleano); campos ausentes ficam no padrão da página
+
+
+def estilo_valido(estilo):
+    """Devolve só o que a página pode gravar em 'estilo' (campos conhecidos, valores válidos) ou None se os 3 obrigatórios não valerem."""
+    if not isinstance(estilo, dict) or not all(estilo.get(k) in v for k, v in ESTILO_OK.items()):
+        return None
+    ok = {k: estilo[k] for k in ESTILO_OK}
+    for k, v in ESTILO_OPCIONAL.items():
+        if estilo.get(k) in v:
+            ok[k] = estilo[k]
+    if isinstance(estilo.get('contador'), bool):          # isinstance: 0/1 não valem como booleano
+        ok['contador'] = estilo['contador']
+    return ok
+
 
 def _gravar_meus_dados(bib, custos, estilo=None):
     d = os.path.join(bib, '_meus_dados'); os.makedirs(d, exist_ok=True)
@@ -79,8 +94,9 @@ def _gravar_meus_dados(bib, custos, estilo=None):
     dados = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {}
     if custos:
         dados['custos'] = {**(dados.get('custos') or {}), **{k: float(v) for k, v in custos.items() if k in CUSTOS_PAD}}
-    if isinstance(estilo, dict) and all(estilo.get(k) in v for k, v in ESTILO_OK.items()):
-        dados['estilo'] = {k: estilo[k] for k in ESTILO_OK}
+    ok = estilo_valido(estilo)
+    if ok:
+        dados['estilo'] = ok
     json.dump(dados, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 

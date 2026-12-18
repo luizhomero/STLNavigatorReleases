@@ -55,6 +55,16 @@ textarea{min-height:72px}
 .btn.pri:hover{filter:brightness(1.07)}
 .btn:disabled,.btn[disabled]{opacity:.5;cursor:default;transform:none}
 .hint{color:var(--ink3);font-size:13px;margin-top:6px}
+/* Animações (Painel › Tarefas › Sistema › Estilo): data-anim = completa | reduzida | off (o JS já considera o pedido do sistema) */
+/*ANIMCSS-INI*/
+:root[data-anim=reduzida] *,:root[data-anim=reduzida] *::before,:root[data-anim=reduzida] *::after{animation:none!important}
+:root[data-anim=off] *,:root[data-anim=off] *::before,:root[data-anim=off] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/*ANIMCSS-FIM*/
+.sw{width:38px;height:22px;border-radius:999px;border:1px solid var(--line);background:var(--chip);position:relative;cursor:pointer;padding:0;flex:none}
+.sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink3);transition:transform .15s}
+.sw[aria-checked=true]{background:var(--acc);border-color:var(--acc)}
+.sw[aria-checked=true] i{transform:translateX(16px);background:var(--acc-ink,#fff)}
+.sw:disabled{opacity:.45;cursor:not-allowed}
 .ops{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ops .btn{padding:6px 12px;font-size:14px}.ops .btn.on{background:var(--acc);color:var(--acc-ink);border-color:var(--pri-top);border-bottom-color:var(--pri-bot)}
 .cor{width:28px;height:28px;border-radius:50%;cursor:pointer;padding:0}
 .amostra{margin-top:16px;padding:14px;border:1px dashed var(--line);border-radius:10px;display:flex;gap:8px;flex-wrap:wrap}
@@ -70,9 +80,25 @@ window.ESTILO_CORES = {verde: ['Verde', ['#2fc48d', '#06130d'], ['#0e9f6e', '#ff
   roxo: ['Roxo', ['#9a84ff', '#0f0a24'], ['#6e56cf', '#ffffff']], rosa: ['Rosa', ['#e967b7', '#22051a'], ['#c2298a', '#ffffff']],
   vermelho: ['Vermelho', ['#ff6369', '#2a0607'], ['#ce2c31', '#ffffff']], laranja: ['Laranja', ['#ff8b3e', '#2a1102'], ['#cc4e00', '#ffffff']],
   ambar: ['Âmbar', ['#ffc53d', '#2a1d00'], ['#ab6400', '#ffffff']], grafite: ['Grafite', ['#b0b4ba', '#111318'], ['#60646c', '#ffffff']]};
+/*MOVIMENTO-INI (lógica pura; o mesmo texto está em navegador.html e setup.html; testado em ferramentas/testar_movimento.mjs)*/
+(function () {
+  const NIVEIS = ['auto', 'reduzida', 'off'];
+  const normalizar = e => { e = e || {}; return {anim: NIVEIS.includes(e.anim) ? e.anim : 'auto', contador: e.contador !== false}; };
+  // nivel: completa | reduzida | off. O pedido do sistema (reduzir movimento) sempre vence a preferência.
+  const efetivo = (e, sistemaReduz) => {
+    const n = normalizar(e);
+    const grau = sistemaReduz ? 'off' : n.anim === 'auto' ? 'completa' : n.anim === 'reduzida' ? 'reduzida' : 'off';
+    const cheio = grau === 'completa';
+    return {nivel: grau, transicoes: grau !== 'off', continuas: cheio, molas: cheio, contador: cheio && n.contador,
+            contadorBloqueio: !cheio ? 'nivel' : n.contador ? null : 'preferencia'};
+  };
+  window.MOV = {NIVEIS, normalizar, efetivo};
+})();
+/*MOVIMENTO-FIM*/
 window.aplicarEstilo = e => {
-  e = Object.assign({modo: 'auto', cor: 'verde', botoes: 'sobrio'}, e || {});
-  const r = document.documentElement, mm = matchMedia('(prefers-color-scheme: dark)');
+  e = Object.assign({modo: 'auto', cor: 'verde', botoes: 'sobrio'}, e || {}, MOV.normalizar(e));
+  const r = document.documentElement, mm = matchMedia('(prefers-color-scheme: dark)'), mr = matchMedia('(prefers-reduced-motion: reduce)');
+  window.MOVIMENTO = MOV.efetivo(e, mr.matches); r.dataset.anim = MOVIMENTO.nivel;
   const efetivo = e.modo === 'auto' ? (mm.matches ? 'escuro' : 'claro') : e.modo;
   if (e.modo === 'auto') r.removeAttribute('data-tema'); else r.dataset.tema = e.modo;
   r.dataset.botoes = e.botoes;
@@ -80,7 +106,10 @@ window.aplicarEstilo = e => {
   const c = (ESTILO_CORES[e.cor] || ESTILO_CORES.verde)[efetivo === 'escuro' ? 1 : 2];
   r.style.setProperty('--acc', c[0]); r.style.setProperty('--acc-ink', c[1]);
   window.ESTILO = e;
-  if (!aplicarEstilo.ouvindo) { aplicarEstilo.ouvindo = 1; mm.addEventListener('change', () => aplicarEstilo(window.ESTILO)); }
+  if (!aplicarEstilo.ouvindo) {
+    aplicarEstilo.ouvindo = 1; mm.addEventListener('change', () => aplicarEstilo(window.ESTILO));
+    mr.addEventListener('change', () => { aplicarEstilo(window.ESTILO); if (typeof estiloBox === 'function') estiloBox(); });
+  }
 };
 try { aplicarEstilo(JSON.parse(localStorage.getItem('kitstl-estilo') || 'null')); } catch { aplicarEstilo(); }
 </script>
@@ -187,6 +216,9 @@ async function tela(){
       <label>Modo</label><div class="ops">${op('modo', 'auto', 'Automático (segue o sistema)')}${op('modo', 'claro', 'Claro')}${op('modo', 'escuro', 'Escuro')}</div>
       <label>Cor de destaque</label><div class="ops" style="gap:10px">${Object.entries(ESTILO_CORES).map(([k, c]) => `<button class="cor" data-est="cor" data-v="${k}" title="${c[0]}" aria-label="${c[0]}" style="background:${c[1][0]};border:2px solid ${c[2][0]};${e.cor === k ? 'outline:2px solid var(--ink);outline-offset:2px' : ''}"></button>`).join('')}<span class="hint" style="margin:0">${ESTILO_CORES[e.cor]?.[0] || ''}</span></div>
       <label>Botões</label><div class="ops">${op('botoes', 'sobrio', 'Sóbrio')}${op('botoes', 'tingido', 'Tingido')}${op('botoes', 'funcao', 'Por função')}</div>
+      <label>Animações</label><div class="ops">${op('anim', 'auto', 'Automático (segue o sistema)')}${op('anim', 'reduzida', 'Reduzidas')}${op('anim', 'off', 'Desligadas')}</div>
+      <label>Contador animado</label><div class="ops"><button class="sw" role="switch" aria-checked="${e.contador}" aria-label="Contador animado" data-est="contador" ${window.MOVIMENTO.contadorBloqueio === 'nivel' ? 'disabled' : ''}><i></i></button>
+        <span class="hint" style="margin:0">${window.MOVIMENTO.contadorBloqueio === 'nivel' ? 'Desativado pelo nível de animações.' : 'Os valores (custo, lucro) sobem até o número.'}</span></div>
       <p class="hint">${{sobrio: 'Só o principal na cor de destaque; o resto em cinza com relevo.', tingido: 'Os outros botões ganham um leve tom da cor de destaque.', funcao: 'Cor por tipo de ação: imprimir em azul, fatiar e ajustes em roxo, sites e capa em rosa, preço e vendas em âmbar.'}[e.botoes]}</p>
       <div class="amostra"><button class="btn pri" tabindex="-1">${ic('<path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 13m0 2a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z"/>')}Abrir no fatiador</button>
         <button class="btn" data-ic="settings" tabindex="-1">${ic('<path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/>')}Fatiar este modelo</button>
@@ -194,7 +226,7 @@ async function tela(){
         <button class="btn" data-ic="coin" tabindex="-1">${ic('<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1"/><path d="M12 7v10"/>')}Recalcular preço</button>
         <button class="btn" tabindex="-1">Copiar caminho</button></div>` + acoes(true);
     card.querySelectorAll('[data-est]').forEach(b => b.onclick = () => {
-      C.estilo = {...C.estilo, [b.dataset.est]: b.dataset.v}; aplicarEstilo(C.estilo);
+      C.estilo = b.dataset.est === 'contador' ? {...C.estilo, contador: !C.estilo.contador} : {...C.estilo, [b.dataset.est]: b.dataset.v}; aplicarEstilo(C.estilo);
       try { localStorage.setItem('kitstl-estilo', JSON.stringify(C.estilo)); } catch {} tela(); });
     liga();
   } else {
@@ -204,7 +236,7 @@ async function tela(){
         <b>Importar de</b><span>${esc(C.importar_de.join(', ') || '—')}</span><b>Abrir arquivos no</b><span>${esc(f)}</span>
         <b>Fatiamento automático</b><span>${C.usarPerfil ? esc(`${C.perfil.maquina} · ${C.perfil.processo} · ${(C.perfil.filamentos || []).join(', ')}`) : 'desligado'}</span>
         <b>Custos</b><span>R$ ${C.custos.fil}/kg · R$ ${C.custos.kwh}/kWh · impressora R$ ${C.custos.maq} / ${C.custos.vida} h · margem ${C.custos.margem}%</span>
-        <b>Estilo</b><span>${({auto: 'Automático', claro: 'Claro', escuro: 'Escuro'})[C.estilo.modo]} · ${esc(ESTILO_CORES[C.estilo.cor]?.[0] || '')} · botões ${({sobrio: 'sóbrios', tingido: 'tingidos', funcao: 'por função'})[C.estilo.botoes]}</span></div>
+        <b>Estilo</b><span>${({auto: 'Automático', claro: 'Claro', escuro: 'Escuro'})[C.estilo.modo]} · ${esc(ESTILO_CORES[C.estilo.cor]?.[0] || '')} · botões ${({sobrio: 'sóbrios', tingido: 'tingidos', funcao: 'por função'})[C.estilo.botoes]} · animações ${({auto: 'automáticas', reduzida: 'reduzidas', off: 'desligadas'})[C.estilo.anim]}${C.estilo.contador === false ? ' · contador parado' : ''}</span></div>
       ${C.importar_de.length ? `<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);margin:4px 0 12px"><input type="checkbox" id="impAgora" ${C.importarAgora ? 'checked' : ''} style="margin-top:3px">
         <span>Fazer a primeira importação ao concluir: copiar para a biblioteca os modelos (STL/3MF, inclusive de .zip) de ${esc(C.importar_de.join(', '))}<br><small class="hint">Pode levar alguns minutos. Dá para importar depois em Painel › Tarefas › Importar Downloads.</small></span></label>` : ''}
       <div id="prog" hidden><div class="barra"><i></i></div><p id="etapa" class="hint"></p></div>

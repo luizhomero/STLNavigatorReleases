@@ -7,6 +7,20 @@ Resumo por versão. Notas completas (o que mudou, onde fica cada coisa, o que fo
 
 (nada ainda)
 
+## 0.1.25 — 18/12/2026 · [nota completa](docs/versoes/0.1.25.md)
+
+Galeria de fotos, capas melhores, 3D colorido e animações opcionais na interface.
+
+- **Preferência “Animações” (A1):** em Painel › Tarefas › Sistema › Estilo (e no passo 5 do assistente), Automático / Reduzidas / Desligadas e um interruptor para o contador animado. O padrão é Automático (segue o pedido de “reduzir movimento” do sistema) ([TODO](docs/todo/2026-12-17-animacoes-ui.md)).
+- **Passo 0 das animações (CSS puro):** anel de pontos (Dot Ring) nos carregamentos sem percentual e no Personalizar, “✓ Copiado” nos botões de copiar e “✓ Baixado” nos de exportar/CSV; o Personalizar agora respeita a preferência de animações. Corrigido: “Copiado” aparecia mesmo quando a cópia falhava.
+- **Passo 1 das animações (calculadora):** os valores grandes (preço, custo, lucro, pedido) sobem até o número novo e a quantidade ganhou botões − e +. Respeita Animações e o interruptor “Contador animado”. Novo componente de terceiros: Anime.js 5.1.0 (MIT, 40 KB) em `vendor/anime`.
+- **Passo 2 das animações (catálogo):** o botão ❤ Favorito, na janela do modelo, ganha uma mola curta ao favoritar (só com animações completas).
+- **Passo 3 das animações (janela do modelo):** os botões de status (Quero imprimir, Já imprimi, Falhou) ganham a mesma mola curta ao serem ativados.
+- **Galeria de fotos do modelo:** a aba Fotos virou galeria. Dá para **colar** uma imagem da área de transferência (⌘V / Ctrl+V), **escolher arquivos**, arrastar e **importar as fotos que vêm dentro do 3MF** (a do designer; o print do perfil só se pedir). A foto do 3MF passa a ser a capa preferida (antes era o print da placa). Recorte quadrado com arrastar e zoom ao usar como capa, e ⭐ numa foto a torna capa. A vista do 3D pode ser guardada na galeria (🖼 Salvar vista).
+- **Painel › Tarefas › Importar capas dos projetos originais:** mostra quantos modelos podem melhorar e roda em lote, em segundo plano, trocando só capas automáticas ou antigas (as suas ficam) e importando as fotos extras dos 3MF. Registra o que mudou e **desfaz** (a capa anterior fica guardada).
+- **🎨 3D Colorido ⚠:** novo botão ao lado de 🧊 Ver em 3D, que mostra o 3MF com as cores dos filamentos do projeto (leitor próprio num Web Worker: o Goku, com 2,6 milhões de triângulos, abre em ~1,5 s com a janela livre). Pede confirmação em arquivo grande, tem Cancelar, legenda clicável (esconde uma cor), seletor de placa (confere se cabe na mesa) e cai no 3D verde se o arquivo não trouxer cores. “Usar como capa” e “Salvar vista” saem coloridos.
+- **Painel › Tarefas › Refazer capas 3D com as cores:** refaz, coloridas, só as capas que o navegador gerou sozinho em verde (3MF até 60 MB); nunca as suas, de fotos ou do 3MF.
+
 ## 0.1.24 — 17/12/2026 · [nota completa](docs/versoes/0.1.24.md)
 
 Correção do fatiador no Windows (fatiador não encontrado) e limites editáveis a qualquer hora.

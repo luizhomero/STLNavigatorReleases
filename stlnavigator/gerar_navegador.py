@@ -15,6 +15,7 @@ import json, os, re, sys, shutil, subprocess, urllib.request, zipfile, time
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plataforma as P   # Mac / Windows / Linux (config.json)
+import fotos3mf as FOTOS3MF   # foto do designer dentro do 3MF (Auxiliaries/)
 
 
 dest = os.path.abspath(sys.argv[1])
@@ -305,15 +306,13 @@ import hashlib
 IGNORAR = {'Navegador', 'Pessoais', '_meus_dados', '_stlnavigator', '_ferramentas'}
 dirs_kit = {i['dir'] for i in items}
 def _thumb_3mf(p, out):
+    """Miniatura a partir do 3MF: foto do designer (Auxiliaries/) > prévia da placa (Metadata/). Ver fotos3mf.ordem_capa."""
     try:
-        with zipfile.ZipFile(p) as z:
-            pngs = sorted((n for n in z.namelist() if n.lower().startswith('metadata/') and n.lower().endswith('.png')
-                           and not any(x in n.lower() for x in ('pick', 'top', 'no_light'))),
-                          key=lambda n: ('plate_1' not in n.lower(), 'thumbnail' not in n.lower(), len(n)))
-            if not pngs:
-                return False
-            tmp = out + '.png'
-            open(tmp, 'wb').write(z.read(pngs[0]))
+        c = FOTOS3MF.capa_3mf(p)
+        if not c:
+            return False
+        tmp = out + '.' + c[0].rsplit('.', 1)[-1].lower()
+        open(tmp, 'wb').write(c[1])
         ok = P.imagem_jpeg(tmp, out, 480, 75); os.remove(tmp)
         return ok
     except Exception:
@@ -496,6 +495,10 @@ shutil.copy(os.path.join(here, 'navegador.html'), os.path.join(nav, 'index.html'
 # three.js (visualizador 3D, licença MIT) — só funciona pelo servidor local (Abrir Navegador.command)
 if os.path.isdir(os.path.join(here, 'vendor')):
     shutil.copytree(os.path.join(here, 'vendor'), os.path.join(nav, 'vendor'), dirs_exist_ok=True)
+# leitor próprio de 3MF colorido ("3D Colorido"): módulo + Worker (importam o fflate de vendor/)
+for _f in ('leitor3mf.js', 'leitor3mf.worker.js'):
+    if os.path.exists(os.path.join(here, _f)):
+        shutil.copy(os.path.join(here, _f), os.path.join(nav, _f))
 # avaliações pessoais exportadas pelo navegador (botão "Salvar no kit") -> base para todos os navegadores
 av_p = os.path.join(dest, 'avaliacoes.json')
 with open(os.path.join(nav, 'avaliacoes.js'), 'w', encoding='utf-8') as fh:

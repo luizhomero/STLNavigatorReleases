@@ -9,6 +9,7 @@ outros autores, cada um com a sua própria licença.
 |---|---|---|---|
 | [three.js](https://threejs.org) (núcleo, STLLoader, 3MFLoader, OrbitControls, BufferGeometryUtils) | r187 | MIT | `stlnavigator/vendor/three/` (texto completo em `stlnavigator/vendor/three/LICENSE`) |
 | [fflate](https://github.com/101arrowz/fflate) (descompactação de 3MF, junto com o three.js) | — | MIT | `stlnavigator/vendor/three/examples/jsm/libs/fflate.module.js` |
+| [Anime.js](https://animejs.com) (animações: `animate` e `spring`, build enxuto em ESM; gerado por `ferramentas/construir_vendor_anime.sh`) | 5.1.0 | MIT | `stlnavigator/vendor/anime/` (texto completo em `stlnavigator/vendor/anime/LICENSE`) |
 
 ## Instalado pelo instalador (não vem no pacote; baixado do PyPI)
 

@@ -17,6 +17,7 @@ Uso:  python3 importar_pessoais.py "<biblioteca>" [pasta_origem ...]
 import hashlib, json, os, shutil, subprocess, sys, tempfile, time, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plataforma as P   # Mac / Windows / Linux (config.json)
+import fotos3mf as FOTOS3MF   # foto do designer dentro do 3MF (Auxiliaries/)
 import importacoes as IMP
 
 
@@ -62,17 +63,14 @@ def sha1(p):
 
 
 def thumb_3mf(p, out):
+    """Miniatura a partir do 3MF: foto do designer (Auxiliaries/) > prévia da placa (Metadata/). Ver fotos3mf.ordem_capa."""
     try:
-        with zipfile.ZipFile(p) as z:
-            nomes = z.namelist()
-            pref = [n for n in nomes if n.lower().startswith('metadata/') and n.lower().endswith('.png')
-                    and 'pick' not in n.lower() and 'top' not in n.lower() and 'no_light' not in n.lower()]
-            pref.sort(key=lambda n: (('plate_1' not in n.lower()), ('thumbnail' not in n.lower()), len(n)))
-            if not pref:
-                return False
-            tmp = out + '.png'
-            with open(tmp, 'wb') as fh:
-                fh.write(z.read(pref[0]))
+        c = FOTOS3MF.capa_3mf(p)
+        if not c:
+            return False
+        tmp = out + '.' + c[0].rsplit('.', 1)[-1].lower()
+        with open(tmp, 'wb') as fh:
+            fh.write(c[1])
         ok = P.imagem_jpeg(tmp, out, 480)
         os.remove(tmp)
         return ok and os.path.exists(out)

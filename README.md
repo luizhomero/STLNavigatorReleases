@@ -2,7 +2,7 @@
 
 **Sua biblioteca de modelos 3D organizada, em 3D, fatiada e com preço — no seu computador.**
 
-![versão](https://img.shields.io/badge/versão-0.1.24-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
+![versão](https://img.shields.io/badge/versão-0.1.25-2f9e6e) ![licença](https://img.shields.io/badge/licença-MIT-blue) ![macOS](https://img.shields.io/badge/macOS-11%2B-black) ![Windows](https://img.shields.io/badge/Windows-10%2F11-0078d4)
 
 O STL Navigator transforma uma pasta cheia de STL, 3MF, ZIP e RAR num catálogo navegável: miniaturas, busca, categorias,
 visualização em 3D, tempo e peso reais de impressão (fatiando com o seu fatiador) e preço sugerido para vender em
@@ -59,8 +59,8 @@ Windows: `winget`).
 ## Instalação
 
 1. Baixe o zip do seu sistema na página de **[Releases](https://github.com/luizhomero/STLNavigatorReleases/releases/latest)**:
-   - `STLNavigator-0.1.24-macOS.zip`
-   - `STLNavigator-0.1.24-Windows.zip`
+   - `STLNavigator-0.1.25-macOS.zip`
+   - `STLNavigator-0.1.25-Windows.zip`
 2. Descompacte numa pasta sua (ex.: `Documentos/STLNavigator`) — **fora** da pasta dos seus modelos.
 3. Rode o instalador:
 
@@ -131,13 +131,19 @@ ambiente Python. **Não apaga** seus modelos nem seus dados.
 
 ---
 
-## Novidades da 0.1.24
+## Novidades da 0.1.25
 
-Correção do fatiador no Windows (fatiador não encontrado) e limites editáveis a qualquer hora.
+Galeria de fotos, capas melhores, 3D colorido e animações opcionais na interface.
 
-- **Fatiador não encontrado (Windows):** o fatiamento sempre rodava o caminho padrão do Snapmaker Orca e ignorava o fatiador escolhido em Sistema; quem usa OrcaSlicer ou Bambu Studio via um erro `[WinError 2]` com traceback. Agora usa o caminho do `config.json` se existir, depois o fatiador escolhido em Sistema e, por fim, qualquer fatiador instalado com linha de comando. O log mostra `Fatiador: <caminho> (<origem>)`.
-- **Parada limpa:** sem nenhum fatiador (ou se ele falhar ao iniciar), o fatiamento para com uma mensagem clara dizendo o que fazer, em vez de traceback, e o arquivo **não** fica mais marcado como erro/“suspeito”.
-- **Limites do fatiamento no quadro “Esta máquina”:** o editor de limites (RAM do Orca, RAM livre mínima, tempo por arquivo) saiu da caixa “Em andamento”, que só existe com o fatiador rodando, e passou para **💻 Esta máquina** (Tarefas › Executar). Dá para deixar os limites prontos antes de começar a fatiar. Na caixa de controle ficou o resumo dos limites e o botão “Ajustar em Esta máquina”.
+- **Preferência “Animações” (A1):** em Painel › Tarefas › Sistema › Estilo (e no passo 5 do assistente), Automático / Reduzidas / Desligadas e um interruptor para o contador animado. O padrão é Automático (segue o pedido de “reduzir movimento” do sistema) ([TODO](docs/todo/2026-12-17-animacoes-ui.md)).
+- **Passo 0 das animações (CSS puro):** anel de pontos (Dot Ring) nos carregamentos sem percentual e no Personalizar, “✓ Copiado” nos botões de copiar e “✓ Baixado” nos de exportar/CSV; o Personalizar agora respeita a preferência de animações. Corrigido: “Copiado” aparecia mesmo quando a cópia falhava.
+- **Passo 1 das animações (calculadora):** os valores grandes (preço, custo, lucro, pedido) sobem até o número novo e a quantidade ganhou botões − e +. Respeita Animações e o interruptor “Contador animado”. Novo componente de terceiros: Anime.js 5.1.0 (MIT, 40 KB) em `vendor/anime`.
+- **Passo 2 das animações (catálogo):** o botão ❤ Favorito, na janela do modelo, ganha uma mola curta ao favoritar (só com animações completas).
+- **Passo 3 das animações (janela do modelo):** os botões de status (Quero imprimir, Já imprimi, Falhou) ganham a mesma mola curta ao serem ativados.
+- **Galeria de fotos do modelo:** a aba Fotos virou galeria. Dá para **colar** uma imagem da área de transferência (⌘V / Ctrl+V), **escolher arquivos**, arrastar e **importar as fotos que vêm dentro do 3MF** (a do designer; o print do perfil só se pedir). A foto do 3MF passa a ser a capa preferida (antes era o print da placa). Recorte quadrado com arrastar e zoom ao usar como capa, e ⭐ numa foto a torna capa. A vista do 3D pode ser guardada na galeria (🖼 Salvar vista).
+- **Painel › Tarefas › Importar capas dos projetos originais:** mostra quantos modelos podem melhorar e roda em lote, em segundo plano, trocando só capas automáticas ou antigas (as suas ficam) e importando as fotos extras dos 3MF. Registra o que mudou e **desfaz** (a capa anterior fica guardada).
+- **🎨 3D Colorido ⚠:** novo botão ao lado de 🧊 Ver em 3D, que mostra o 3MF com as cores dos filamentos do projeto (leitor próprio num Web Worker: o Goku, com 2,6 milhões de triângulos, abre em ~1,5 s com a janela livre). Pede confirmação em arquivo grande, tem Cancelar, legenda clicável (esconde uma cor), seletor de placa (confere se cabe na mesa) e cai no 3D verde se o arquivo não trouxer cores. “Usar como capa” e “Salvar vista” saem coloridos.
+- **Painel › Tarefas › Refazer capas 3D com as cores:** refaz, coloridas, só as capas que o navegador gerou sozinho em verde (3MF até 60 MB); nunca as suas, de fotos ou do 3MF.
 
 Histórico completo: [CHANGELOG.md](CHANGELOG.md).
 
